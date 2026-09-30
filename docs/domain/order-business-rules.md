@@ -124,15 +124,16 @@ It contains order items and manages the order lifecycle from creation to fulfill
 
 ---
 
-#### Rule 3.2: Cannot Re-confirm
+#### Rule 3.2: Idempotent Order Confirmation
 **As a** system  
-**I want to** prevent re-confirming orders  
-**So that** we don't duplicate processing
+**I want to** allow confirming already confirmed orders idempotently  
+**So that** duplicate or retry requests do not cause errors or publish duplicate events
 
-- ❌ Confirmed order cannot be confirmed again
-- ❌ Throws `OrderStateException`
+- ✅ Confirmed order remains in `CONFIRMED` status
+- ✅ No exception is thrown
+- ✅ No additional `OrderConfirmedEvent` is published
 
-**Test:** `should_throw_exception_when_confirming_already_confirmed_order()`
+**Test:** `should_be_idempotent_when_confirming_already_confirmed_order()`
 
 ---
 
@@ -159,6 +160,32 @@ It contains order items and manages the order lifecycle from creation to fulfill
 - ❌ Message: "Cannot cancel confirmed order"
 
 **Test:** `should_throw_exception_when_cancelling_confirmed_order()`
+
+---
+
+#### Rule 3.5: Idempotent Order Cancellation
+**As a** system  
+**I want to** allow cancelling already cancelled orders idempotently  
+**So that** duplicate cancellation requests do not cause errors or publish duplicate events
+
+- ✅ Cancelled order remains in `CANCELLED` status
+- ✅ No exception is thrown
+- ✅ No additional `OrderCancelledEvent` is published
+
+**Test:** `should_be_idempotent_when_cancelling_already_cancelled_order()`
+
+---
+
+#### Rule 3.6: Cannot Confirm Cancelled Order
+**As a** system  
+**I want to** prevent confirming cancelled orders  
+**So that** cancelled orders are not fulfilled
+
+- ❌ Cancelled order cannot be confirmed
+- ❌ Throws `OrderStateException`
+- ❌ Message: "Cannot confirm cancelled order"
+
+**Test:** `should_throw_exception_when_confirming_cancelled_order()`
 
 ---
 
@@ -208,8 +235,6 @@ It contains order items and manages the order lifecycle from creation to fulfill
 - An order in CANCELLED state cannot be confirmed
 - Once in a terminal state (CONFIRMED or CANCELLED), only idempotent operations are allowed
 
-```
-
 ## Invariants (Always True)
 
 1. Order ID is never null or empty
@@ -256,11 +281,7 @@ It contains order items and manages the order lifecycle from creation to fulfill
 ---
 
 ## Related Documentation
-
-- [Project Setup Chat](../project-setup-chat.md)
-- [DDD Architecture Overview](../ecommerce-ddd-monolith.txt)
 - [Order Aggregate Implementation](../../src/main/java/com/ecommerce/order/domain/Order.java) *(once created)*
-
 ---
 
 ## Change Log
