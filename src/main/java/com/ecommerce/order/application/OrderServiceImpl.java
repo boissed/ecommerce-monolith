@@ -5,6 +5,7 @@ import com.ecommerce.order.domain.OrderId;
 import com.ecommerce.order.domain.OrderItem;
 import com.ecommerce.order.domain.OrderRepository;
 import com.ecommerce.product.application.ProductService;
+import com.ecommerce.product.domain.exception.ProductNotFoundException;
 import com.ecommerce.shared.domain.Money;
 import com.ecommerce.shared.domain.ProductId;
 
@@ -30,8 +31,13 @@ public class OrderServiceImpl implements OrderService {
         Map<ProductId, Money> prices = productService.getProductPrices(productIds);
 
         List<OrderItem> orderItems = command.items().stream()
-                .map(item -> new OrderItem(item.productId(),
-                        prices.get(item.productId()), item.quantity()))
+                .map(item -> {
+                    Money price = prices.get(item.productId());
+                    if (price == null) {
+                        throw new ProductNotFoundException(item.productId());
+                    }
+                    return new OrderItem(item.productId(), price, item.quantity());
+                })
                 .toList();
 
         Order order = Order.create(command.customerId(), orderItems);

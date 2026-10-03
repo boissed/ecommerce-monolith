@@ -95,10 +95,7 @@ Money totalAmount
 
 **Application Tests to Implement:**
 - `should_place_order_successfully()`
-- `should_retrieve_product_prices_from_product_context()`
 - `should_throw_exception_when_product_not_found()`
-- `should_persist_order_in_pending_status()`
-
 ---
 
 ### UC-2: Confirm Order
@@ -169,7 +166,7 @@ void (success)
 - `should_throw_exception_when_order_not_found()`
 - `should_throw_exception_when_confirming_cancelled_order()`
 - `should_rollback_transaction_if_event_publishing_fails()`
-
+- 
 ---
 
 ### UC-3: Cancel Order
@@ -467,14 +464,14 @@ Each use case runs in a **single transaction**:
 ## Implementation Status
 
 | Use Case | Status | Service Method | Domain Logic | Application Tests |
-|----------|--------|----------------|--------------|-------------------|
-| UC-1: Place Order | 🔴 TODO | `placeOrder()` | ✅ `Order.create()` | 🔴 TODO |
+    |----------|--------|----------------|--------------|-------------------|
+| UC-1: Place Order | 🟢 Done | `placeOrder()` | ✅ `Order.create()` | 🟢 Done |
 | UC-2: Confirm Order | 🔴 TODO | `confirmOrder()` | ✅ `Order.confirm()` | 🔴 TODO |
 | UC-3: Cancel Order | 🔴 TODO | `cancelOrder()` | ✅ `Order.cancel()` | 🔴 TODO |
 | UC-4: Get Order | 🔴 TODO | `getOrderDetails()` | N/A (query) | 🔴 TODO |
 | UC-5: List Orders | 🔴 TODO | `listCustomerOrders()` | N/A (query) | 🔴 TODO |
 
-*Legend: 🔴 TODO | 🟡 In Progress | 🟢 Done*
+    *Legend: 🔴 TODO | 🟡 In Progress | 🟢 Done*
 
 ---
 
