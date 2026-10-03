@@ -51,9 +51,9 @@ class OrderServiceTest {
         ProductId productId1 = new ProductId(101L);
         ProductId productId2 = new ProductId(102L);
 
-        List<OrderItemRequest> items = List.of(
-                new OrderItemRequest(productId1, new Quantity(2)),
-                new OrderItemRequest(productId2, new Quantity(1))
+        List<OrderItemCommand> items = List.of(
+                new OrderItemCommand(productId1, new Quantity(2)),
+                new OrderItemCommand(productId2, new Quantity(1))
         );
 
         PlaceOrderCommand command = new PlaceOrderCommand(customerId, items);

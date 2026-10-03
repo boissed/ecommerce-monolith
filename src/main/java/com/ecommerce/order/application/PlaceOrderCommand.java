@@ -4,5 +4,5 @@ import com.ecommerce.shared.domain.CustomerId;
 
 import java.util.List;
 
-public record PlaceOrderCommand(CustomerId customerId, List<OrderItemRequest> items) {
+public record PlaceOrderCommand(CustomerId customerId, List<OrderItemCommand> items) {
 }

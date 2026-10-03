@@ -7,7 +7,6 @@ import com.ecommerce.order.domain.OrderRepository;
 import com.ecommerce.product.application.ProductService;
 import com.ecommerce.shared.domain.Money;
 import com.ecommerce.shared.domain.ProductId;
-import com.ecommerce.shared.domain.Quantity;
 
 import java.util.List;
 import java.util.Map;
@@ -25,13 +24,14 @@ public class OrderServiceImpl implements OrderService {
     @Override
     public OrderId placeOrder(PlaceOrderCommand command) {
         List<ProductId> productIds = command.items().stream()
-                .map(OrderItemRequest::productId)
+                .map(OrderItemCommand::productId)
                 .toList();
 
         Map<ProductId, Money> prices = productService.getProductPrices(productIds);
 
         List<OrderItem> orderItems = command.items().stream()
-                .map(item -> new OrderItem(item.productId(), prices.get(item.productId()), item.quantity()))
+                .map(item -> new OrderItem(item.productId(),
+                        prices.get(item.productId()), item.quantity()))
                 .toList();
 
         Order order = Order.create(command.customerId(), orderItems);
@@ -40,3 +40,4 @@ public class OrderServiceImpl implements OrderService {
         return savedOrder.id();
     }
 }
+
