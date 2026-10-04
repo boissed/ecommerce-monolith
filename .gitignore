@@ -42,8 +42,8 @@ application.yml
 application-*.yml
 
 ### docs
-project-setup-chat.md
-ecommerce-ddd-monolith.txt
-application-layer.md
+**/project-setup-chat.md
+**/ecommerce-ddd-monolith.txt
+**/application-layer.md
 
 HELP.md
