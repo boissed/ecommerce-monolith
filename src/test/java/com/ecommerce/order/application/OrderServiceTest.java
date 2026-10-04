@@ -1,9 +1,7 @@
 package com.ecommerce.order.application;
 
-import com.ecommerce.order.domain.Order;
-import com.ecommerce.order.domain.OrderId;
-import com.ecommerce.order.domain.OrderRepository;
-import com.ecommerce.order.domain.OrderStatus;
+import com.ecommerce.order.domain.*;
+import com.ecommerce.order.domain.event.OrderConfirmedEvent;
 import com.ecommerce.product.application.ProductService;
 import com.ecommerce.product.domain.exception.ProductNotFoundException;
 import com.ecommerce.shared.domain.CustomerId;
@@ -17,10 +15,12 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -28,7 +28,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-@DisplayName("Order Application Service - Place Order Tests")
+@DisplayName("Order Application Service Tests")
 class OrderServiceTest {
 
     @Mock
@@ -37,11 +37,14 @@ class OrderServiceTest {
     @Mock
     private ProductService productService;
 
+    @Mock
+    private ApplicationEventPublisher eventPublisher;
+
     private OrderService orderService;
 
     @BeforeEach
     void setUp() {
-        orderService = new OrderServiceImpl(orderRepository, productService);
+        orderService = new OrderServiceImpl(orderRepository, productService, eventPublisher);
     }
 
     @Test
@@ -113,5 +116,34 @@ class OrderServiceTest {
 
         // Verify order is never saved when product lookup fails
         verify(orderRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("should confirm pending order, save changes, and publish OrderConfirmedEvent")
+    void should_confirm_order_and_publish_event() {
+        // Given
+        CustomerId customerId = new CustomerId(1L);
+        List<OrderItem> items = List.of(
+                new OrderItem(new ProductId(101L), new Money(new BigDecimal("10.00")), new Quantity(2))
+        );
+        Order pendingOrder = Order.create(customerId, items);
+        OrderId orderId = pendingOrder.id();
+
+        when(orderRepository.findById(orderId)).thenReturn(Optional.of(pendingOrder));
+
+        ConfirmOrderCommand command = new ConfirmOrderCommand(orderId);
+
+        // When
+        orderService.confirmOrder(command);
+
+        // Then
+        assertThat(pendingOrder.status()).isEqualTo(OrderStatus.CONFIRMED);
+        verify(orderRepository).save(pendingOrder);
+
+        ArgumentCaptor<OrderConfirmedEvent> eventCaptor = ArgumentCaptor.forClass(OrderConfirmedEvent.class);
+        verify(eventPublisher).publishEvent(eventCaptor.capture());
+
+        OrderConfirmedEvent publishedEvent = eventCaptor.getValue();
+        assertThat(publishedEvent.orderId()).isEqualTo(orderId);
     }
 }

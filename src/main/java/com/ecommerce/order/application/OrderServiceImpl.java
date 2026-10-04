@@ -8,6 +8,7 @@ import com.ecommerce.product.application.ProductService;
 import com.ecommerce.product.domain.exception.ProductNotFoundException;
 import com.ecommerce.shared.domain.Money;
 import com.ecommerce.shared.domain.ProductId;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.util.List;
 import java.util.Map;
@@ -16,10 +17,14 @@ public class OrderServiceImpl implements OrderService {
 
     private final OrderRepository orderRepository;
     private final ProductService productService;
+    private final ApplicationEventPublisher eventPublisher;
 
-    public OrderServiceImpl(OrderRepository orderRepository, ProductService productService) {
+    public OrderServiceImpl(OrderRepository orderRepository,
+                            ProductService productService,
+                            ApplicationEventPublisher eventPublisher) {
         this.orderRepository = orderRepository;
         this.productService = productService;
+        this.eventPublisher = eventPublisher;
     }
 
     @Override
@@ -45,5 +50,15 @@ public class OrderServiceImpl implements OrderService {
 
         return savedOrder.id();
     }
-}
 
+    @Override
+    public void confirmOrder(ConfirmOrderCommand command) {
+        Order order = orderRepository.findById(command.orderId())
+                .orElseThrow(() -> new IllegalArgumentException("Order not found: " + command.orderId().value()));
+
+        order.confirm();
+        orderRepository.save(order);
+
+        order.domainEvents().forEach(eventPublisher::publishEvent);
+    }
+}
