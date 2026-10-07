@@ -1,7 +1,10 @@
 package com.ecommerce.order.application;
 
 import com.ecommerce.order.domain.*;
+import com.ecommerce.order.domain.event.OrderCancelledEvent;
 import com.ecommerce.order.domain.event.OrderConfirmedEvent;
+import com.ecommerce.order.domain.exception.OrderNotFoundException;
+import com.ecommerce.order.domain.exception.OrderStateException;
 import com.ecommerce.product.application.ProductService;
 import com.ecommerce.product.domain.exception.ProductNotFoundException;
 import com.ecommerce.shared.domain.CustomerId;
@@ -144,6 +147,105 @@ class OrderServiceTest {
         verify(eventPublisher).publishEvent(eventCaptor.capture());
 
         OrderConfirmedEvent publishedEvent = eventCaptor.getValue();
+        assertThat(publishedEvent.orderId()).isEqualTo(orderId);
+    }
+
+    @Test
+    @DisplayName("should throw OrderNotFoundException when confirming non-existent order")
+    void should_throw_exception_when_order_not_found() {
+        // Given
+        OrderId nonExistentOrderId = OrderId.generate();
+        when(orderRepository.findById(nonExistentOrderId)).thenReturn(Optional.empty());
+
+        ConfirmOrderCommand command = new ConfirmOrderCommand(nonExistentOrderId);
+
+        // When & Then
+        assertThatThrownBy(() -> orderService.confirmOrder(command))
+                .isInstanceOf(OrderNotFoundException.class)
+                .hasMessageContaining(nonExistentOrderId.value().toString());
+
+        verify(orderRepository, never()).save(any());
+        verify(eventPublisher, never()).publishEvent(any());
+    }
+
+    @Test
+    @DisplayName("should be idempotent when confirming an already confirmed order and publish no new events")
+    void should_be_idempotent_when_order_already_confirmed() {
+        // Given
+        CustomerId customerId = new CustomerId(1L);
+        List<OrderItem> items = List.of(
+                new OrderItem(new ProductId(101L), new Money(new BigDecimal("10.00")), new Quantity(2))
+        );
+        Order order = Order.create(customerId, items);
+        order.confirm(); // Already confirmed
+        order.clearDomainEvents();
+        OrderId orderId = order.id();
+
+        when(orderRepository.findById(orderId)).thenReturn(Optional.of(order));
+
+        ConfirmOrderCommand command = new ConfirmOrderCommand(orderId);
+
+        // When
+        orderService.confirmOrder(command);
+
+        // Then
+        assertThat(order.status()).isEqualTo(OrderStatus.CONFIRMED);
+        verify(orderRepository).save(order);
+        // Since it was already confirmed, no new OrderConfirmedEvent should be registered or published
+        verify(eventPublisher, never()).publishEvent(any(OrderConfirmedEvent.class));
+    }
+
+    @Test
+    @DisplayName("should throw OrderStateException when attempting to confirm a cancelled order")
+    void should_throw_exception_when_confirming_cancelled_order() {
+        // Given
+        CustomerId customerId = new CustomerId(1L);
+        List<OrderItem> items = List.of(
+                new OrderItem(new ProductId(101L), new Money(new BigDecimal("10.00")), new Quantity(2))
+        );
+        Order cancelledOrder = Order.create(customerId, items);
+        cancelledOrder.cancel();
+        cancelledOrder.clearDomainEvents();
+        OrderId orderId = cancelledOrder.id();
+
+        when(orderRepository.findById(orderId)).thenReturn(Optional.of(cancelledOrder));
+
+        ConfirmOrderCommand command = new ConfirmOrderCommand(orderId);
+
+        // When & Then
+        assertThatThrownBy(() -> orderService.confirmOrder(command))
+                .isInstanceOf(OrderStateException.class)
+                .hasMessageContaining("Cannot confirm cancelled order");
+
+        verify(eventPublisher, never()).publishEvent(any(OrderConfirmedEvent.class));
+    }
+
+    @Test
+    @DisplayName("should cancel pending order, save changes, and publish OrderCancelledEvent")
+    void should_cancel_order_and_publish_event() {
+        // Given
+        CustomerId customerId = new CustomerId(1L);
+        List<OrderItem> items = List.of(
+                new OrderItem(new ProductId(101L), new Money(new BigDecimal("10.00")), new Quantity(2))
+        );
+        Order pendingOrder = Order.create(customerId, items);
+        OrderId orderId = pendingOrder.id();
+
+        when(orderRepository.findById(orderId)).thenReturn(Optional.of(pendingOrder));
+
+        CancelOrderCommand command = new CancelOrderCommand(orderId, customerId, "Changed my mind");
+
+        // When
+        orderService.cancelOrder(command);
+
+        // Then
+        assertThat(pendingOrder.status()).isEqualTo(OrderStatus.CANCELLED);
+        verify(orderRepository).save(pendingOrder);
+
+        ArgumentCaptor<OrderCancelledEvent> eventCaptor = ArgumentCaptor.forClass(OrderCancelledEvent.class);
+        verify(eventPublisher).publishEvent(eventCaptor.capture());
+
+        OrderCancelledEvent publishedEvent = eventCaptor.getValue();
         assertThat(publishedEvent.orderId()).isEqualTo(orderId);
     }
 }

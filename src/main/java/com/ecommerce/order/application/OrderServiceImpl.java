@@ -4,6 +4,7 @@ import com.ecommerce.order.domain.Order;
 import com.ecommerce.order.domain.OrderId;
 import com.ecommerce.order.domain.OrderItem;
 import com.ecommerce.order.domain.OrderRepository;
+import com.ecommerce.order.domain.exception.OrderNotFoundException;
 import com.ecommerce.product.application.ProductService;
 import com.ecommerce.product.domain.exception.ProductNotFoundException;
 import com.ecommerce.shared.domain.Money;
@@ -54,11 +55,24 @@ public class OrderServiceImpl implements OrderService {
     @Override
     public void confirmOrder(ConfirmOrderCommand command) {
         Order order = orderRepository.findById(command.orderId())
-                .orElseThrow(() -> new IllegalArgumentException("Order not found: " + command.orderId().value()));
+                .orElseThrow(() -> new OrderNotFoundException(command.orderId()));
 
         order.confirm();
         orderRepository.save(order);
 
         order.domainEvents().forEach(eventPublisher::publishEvent);
+        order.clearDomainEvents();
+    }
+
+    @Override
+    public void cancelOrder(CancelOrderCommand command) {
+        Order order = orderRepository.findById(command.orderId())
+                .orElseThrow(() -> new OrderNotFoundException(command.orderId()));
+
+        order.cancel();
+        orderRepository.save(order);
+
+        order.domainEvents().forEach(eventPublisher::publishEvent);
+        order.clearDomainEvents();
     }
 }

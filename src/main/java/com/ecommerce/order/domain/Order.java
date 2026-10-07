@@ -122,6 +122,10 @@ public class Order {
         return Collections.unmodifiableList(domainEvents);
     }
 
+    public void clearDomainEvents() {
+        this.domainEvents.clear();
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

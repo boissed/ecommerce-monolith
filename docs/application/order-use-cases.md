@@ -165,8 +165,6 @@ void (success)
 - `should_be_idempotent_when_order_already_confirmed()`
 - `should_throw_exception_when_order_not_found()`
 - `should_throw_exception_when_confirming_cancelled_order()`
-- `should_rollback_transaction_if_event_publishing_fails()`
-- 
 ---
 
 ### UC-3: Cancel Order
@@ -463,13 +461,13 @@ Each use case runs in a **single transaction**:
 
 ## Implementation Status
 
-| Use Case | Status | Service Method | Domain Logic | Application Tests |
+    | Use Case | Status | Service Method | Domain Logic | Application Tests |
     |----------|--------|----------------|--------------|-------------------|
-| UC-1: Place Order | 🟢 Done | `placeOrder()` | ✅ `Order.create()` | 🟢 Done |
-| UC-2: Confirm Order | 🔴 TODO | `confirmOrder()` | ✅ `Order.confirm()` | 🔴 TODO |
-| UC-3: Cancel Order | 🔴 TODO | `cancelOrder()` | ✅ `Order.cancel()` | 🔴 TODO |
-| UC-4: Get Order | 🔴 TODO | `getOrderDetails()` | N/A (query) | 🔴 TODO |
-| UC-5: List Orders | 🔴 TODO | `listCustomerOrders()` | N/A (query) | 🔴 TODO |
+    | UC-1: Place Order | 🟢 Done | `placeOrder()` | ✅ `Order.create()` | 🟢 Done |
+    | UC-2: Confirm Order | 🟢 Done | `confirmOrder()` | ✅ `Order.confirm()` | 🟢 Done |
+    | UC-3: Cancel Order | 🔴 TODO | `cancelOrder()` | ✅ `Order.cancel()` | 🔴 TODO |
+    | UC-4: Get Order | 🔴 TODO | `getOrderDetails()` | N/A (query) | 🔴 TODO |
+    | UC-5: List Orders | 🔴 TODO | `listCustomerOrders()` | N/A (query) | 🔴 TODO |
 
     *Legend: 🔴 TODO | 🟡 In Progress | 🟢 Done*
 
