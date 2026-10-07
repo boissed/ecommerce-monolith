@@ -3,6 +3,7 @@ package com.ecommerce.order.application;
 import com.ecommerce.order.domain.*;
 import com.ecommerce.order.domain.event.OrderCancelledEvent;
 import com.ecommerce.order.domain.event.OrderConfirmedEvent;
+import com.ecommerce.order.domain.exception.OrderAccessDeniedException;
 import com.ecommerce.order.domain.exception.OrderNotFoundException;
 import com.ecommerce.order.domain.exception.OrderStateException;
 import com.ecommerce.product.application.ProductService;
@@ -247,5 +248,31 @@ class OrderServiceTest {
 
         OrderCancelledEvent publishedEvent = eventCaptor.getValue();
         assertThat(publishedEvent.orderId()).isEqualTo(orderId);
+    }
+
+    @Test
+    @DisplayName("should throw OrderAccessDeniedException when customer does not own the order")
+    void should_throw_exception_when_customer_does_not_own_order() {
+        // Given
+        CustomerId orderOwnerId = new CustomerId(1L);
+        CustomerId differentCustomerId = new CustomerId(2L);
+
+        List<OrderItem> items = List.of(
+                new OrderItem(new ProductId(101L), new Money(new BigDecimal("10.00")), new Quantity(2))
+        );
+        Order pendingOrder = Order.create(orderOwnerId, items);
+        OrderId orderId = pendingOrder.id();
+
+        when(orderRepository.findById(orderId)).thenReturn(Optional.of(pendingOrder));
+
+        CancelOrderCommand command = new CancelOrderCommand(orderId, differentCustomerId, "Unauthorized cancel");
+
+        // When & Then
+        assertThatThrownBy(() -> orderService.cancelOrder(command))
+                .isInstanceOf(OrderAccessDeniedException.class)
+                .hasMessageContaining("does not have permission to modify order");
+
+        verify(orderRepository, never()).save(any());
+        verify(eventPublisher, never()).publishEvent(any());
     }
 }

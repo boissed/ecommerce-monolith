@@ -4,6 +4,7 @@ import com.ecommerce.order.domain.Order;
 import com.ecommerce.order.domain.OrderId;
 import com.ecommerce.order.domain.OrderItem;
 import com.ecommerce.order.domain.OrderRepository;
+import com.ecommerce.order.domain.exception.OrderAccessDeniedException;
 import com.ecommerce.order.domain.exception.OrderNotFoundException;
 import com.ecommerce.product.application.ProductService;
 import com.ecommerce.product.domain.exception.ProductNotFoundException;
@@ -68,6 +69,10 @@ public class OrderServiceImpl implements OrderService {
     public void cancelOrder(CancelOrderCommand command) {
         Order order = orderRepository.findById(command.orderId())
                 .orElseThrow(() -> new OrderNotFoundException(command.orderId()));
+
+        if (!order.customerId().equals(command.requestingCustomerId())) {
+            throw new OrderAccessDeniedException(command.requestingCustomerId(), command.orderId());
+        }
 
         order.cancel();
         orderRepository.save(order);
