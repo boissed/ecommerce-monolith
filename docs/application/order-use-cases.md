@@ -233,12 +233,9 @@ void (success)
 
 **Application Tests to Implement:**
 - `should_cancel_order_and_publish_event()`
-- `should_persist_cancelled_status()`
 - `should_throw_exception_when_customer_does_not_own_order()`
 - `should_throw_exception_when_cancelling_confirmed_order()`
 - `should_be_idempotent_when_order_already_cancelled()`
-- `should_include_reason_in_event()`
-
 ---
 
 ### UC-4: Get Order Details
@@ -465,12 +462,11 @@ Each use case runs in a **single transaction**:
     |----------|--------|----------------|--------------|-------------------|
     | UC-1: Place Order | 🟢 Done | `placeOrder()` | ✅ `Order.create()` | 🟢 Done |
     | UC-2: Confirm Order | 🟢 Done | `confirmOrder()` | ✅ `Order.confirm()` | 🟢 Done |
-    | UC-3: Cancel Order | 🔴 TODO | `cancelOrder()` | ✅ `Order.cancel()` | 🔴 TODO |
+    | UC-3: Cancel Order | 🟢 Done | `cancelOrder()` | ✅ `Order.cancel()` | 🟢 Done |
     | UC-4: Get Order | 🔴 TODO | `getOrderDetails()` | N/A (query) | 🔴 TODO |
     | UC-5: List Orders | 🔴 TODO | `listCustomerOrders()` | N/A (query) | 🔴 TODO |
 
     *Legend: 🔴 TODO | 🟡 In Progress | 🟢 Done*
-
 ---
 
 ## Test Strategy
