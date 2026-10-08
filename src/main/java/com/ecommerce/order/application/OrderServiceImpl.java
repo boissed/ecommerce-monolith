@@ -80,4 +80,38 @@ public class OrderServiceImpl implements OrderService {
         order.domainEvents().forEach(eventPublisher::publishEvent);
         order.clearDomainEvents();
     }
+
+    @Override
+    public OrderDTO getOrderDetails(GetOrderQuery query) {
+        Order order = orderRepository.findById(query.orderId())
+                .orElseThrow(() -> new OrderNotFoundException(query.orderId()));
+
+        if (!order.customerId().equals(query.requestingCustomerId())) {
+            throw new OrderAccessDeniedException(query.requestingCustomerId(), query.orderId());
+        }
+
+        List<ProductId> productIds = order.items().stream()
+                .map(OrderItem::productId)
+                .toList();
+
+        Map<ProductId, String> productNames = productService.getProductNames(productIds);
+
+        List<OrderItemDTO> itemDTOs = order.items().stream()
+                .map(item -> new OrderItemDTO(
+                        item.productId(),
+                        productNames.getOrDefault(item.productId(), "Unknown Product"),
+                        item.price(),
+                        item.quantity(),
+                        item.subtotal()
+                ))
+                .toList();
+
+        return new OrderDTO(
+                order.id(),
+                order.customerId(),
+                order.status(),
+                order.totalAmount(),
+                itemDTOs
+        );
+    }
 }

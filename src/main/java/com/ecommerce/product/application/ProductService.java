@@ -8,4 +8,5 @@ import java.util.Map;
 
 public interface ProductService {
     Map<ProductId, Money> getProductPrices(List<ProductId> productIds);
+    Map<ProductId, String> getProductNames(List<ProductId> productIds);
 }

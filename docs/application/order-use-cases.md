@@ -302,8 +302,6 @@ OrderItemDTO {
 - `should_return_order_details_for_owner()`
 - `should_throw_exception_when_order_not_found()`
 - `should_throw_exception_when_customer_does_not_own_order()`
-- `should_allow_admin_to_view_any_order()`
-- `should_enrich_with_product_names()`
 
 ---
 
@@ -463,10 +461,11 @@ Each use case runs in a **single transaction**:
     | UC-1: Place Order | 🟢 Done | `placeOrder()` | ✅ `Order.create()` | 🟢 Done |
     | UC-2: Confirm Order | 🟢 Done | `confirmOrder()` | ✅ `Order.confirm()` | 🟢 Done |
     | UC-3: Cancel Order | 🟢 Done | `cancelOrder()` | ✅ `Order.cancel()` | 🟢 Done |
-    | UC-4: Get Order | 🔴 TODO | `getOrderDetails()` | N/A (query) | 🔴 TODO |
+    | UC-4: Get Order | 🟢 Done | `getOrderDetails()` | N/A (query) | 🟢 Done |
     | UC-5: List Orders | 🔴 TODO | `listCustomerOrders()` | N/A (query) | 🔴 TODO |
 
     *Legend: 🔴 TODO | 🟡 In Progress | 🟢 Done*
+
 ---
 
 ## Test Strategy

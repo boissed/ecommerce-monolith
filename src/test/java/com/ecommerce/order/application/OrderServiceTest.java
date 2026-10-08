@@ -347,4 +347,95 @@ class OrderServiceTest {
         // No new OrderCancelledEvent should be published
         verify(eventPublisher, never()).publishEvent(any(OrderCancelledEvent.class));
     }
+
+    @Test
+    @DisplayName("should return order details enriched with product names for the owner")
+    void should_return_order_details_for_owner() {
+        // Given
+        CustomerId customerId = new CustomerId(1L);
+        ProductId productId1 = new ProductId(101L);
+        ProductId productId2 = new ProductId(102L);
+
+        List<OrderItem> items = List.of(
+                new OrderItem(productId1, new Money(new BigDecimal("10.00")), new Quantity(2)),
+                new OrderItem(productId2, new Money(new BigDecimal("25.00")), new Quantity(1))
+        );
+        Order order = Order.create(customerId, items);
+        OrderId orderId = order.id();
+
+        when(orderRepository.findById(orderId)).thenReturn(Optional.of(order));
+
+        when(productService.getProductNames(List.of(productId1, productId2)))
+                .thenReturn(Map.of(
+                        productId1, "Product A",
+                        productId2, "Product B"
+                ));
+
+        GetOrderQuery query = new GetOrderQuery(orderId, customerId);
+
+        // When
+        OrderDTO orderDTO = orderService.getOrderDetails(query);
+
+        // Then
+        assertThat(orderDTO).isNotNull();
+        assertThat(orderDTO.orderId()).isEqualTo(orderId);
+        assertThat(orderDTO.customerId()).isEqualTo(customerId);
+        assertThat(orderDTO.status()).isEqualTo(OrderStatus.PENDING);
+        assertThat(orderDTO.totalAmount()).isEqualTo(new Money(new BigDecimal("45.00")));
+        assertThat(orderDTO.items()).hasSize(2);
+
+        OrderItemDTO item1 = orderDTO.items().stream()
+                .filter(i -> i.productId().equals(productId1))
+                .findFirst()
+                .orElseThrow();
+        assertThat(item1.productName()).isEqualTo("Product A");
+        assertThat(item1.price()).isEqualTo(new Money(new BigDecimal("10.00")));
+        assertThat(item1.quantity()).isEqualTo(new Quantity(2));
+        assertThat(item1.subtotal()).isEqualTo(new Money(new BigDecimal("20.00")));
+    }
+
+    @Test
+    @DisplayName("should throw OrderNotFoundException when querying non-existent order")
+    void should_throw_exception_when_querying_non_existent_order() {
+        // Given
+        OrderId nonExistentOrderId = OrderId.generate();
+        CustomerId customerId = new CustomerId(1L);
+
+        when(orderRepository.findById(nonExistentOrderId)).thenReturn(Optional.empty());
+
+        GetOrderQuery query = new GetOrderQuery(nonExistentOrderId, customerId);
+
+        // When & Then
+        assertThatThrownBy(() -> orderService.getOrderDetails(query))
+                .isInstanceOf(OrderNotFoundException.class)
+                .hasMessageContaining(nonExistentOrderId.value().toString());
+
+        verify(productService, never()).getProductNames(any());
+    }
+
+    @Test
+    @DisplayName("should throw OrderAccessDeniedException when customer queries an order they do not own")
+    void should_throw_exception_when_customer_does_not_own_queried_order() {
+        // Given
+        CustomerId ownerId = new CustomerId(1L);
+        CustomerId differentCustomerId = new CustomerId(2L);
+
+        List<OrderItem> items = List.of(
+                new OrderItem(new ProductId(101L), new Money(new BigDecimal("10.00")), new Quantity(2))
+        );
+        Order order = Order.create(ownerId, items);
+        OrderId orderId = order.id();
+
+        when(orderRepository.findById(orderId)).thenReturn(Optional.of(order));
+
+        GetOrderQuery query = new GetOrderQuery(orderId, differentCustomerId);
+
+        // When & Then
+        assertThatThrownBy(() -> orderService.getOrderDetails(query))
+                .isInstanceOf(OrderAccessDeniedException.class)
+                .hasMessageContaining("does not have permission to modify order");
+
+        verify(productService, never()).getProductNames(any());
+    }
 }
+

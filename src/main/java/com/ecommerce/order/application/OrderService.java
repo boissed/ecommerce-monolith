@@ -6,4 +6,5 @@ public interface OrderService {
     OrderId placeOrder(PlaceOrderCommand command);
     void confirmOrder(ConfirmOrderCommand command);
     void cancelOrder(CancelOrderCommand command);
+    OrderDTO getOrderDetails(GetOrderQuery query);
 }
