@@ -11,6 +11,7 @@ import com.ecommerce.product.domain.exception.ProductNotFoundException;
 import com.ecommerce.shared.domain.Money;
 import com.ecommerce.shared.domain.ProductId;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.Page;
 
 import java.util.List;
 import java.util.Map;
@@ -113,5 +114,30 @@ public class OrderServiceImpl implements OrderService {
                 order.totalAmount(),
                 itemDTOs
         );
+    }
+
+    @Override
+    public Page<OrderSummaryDTO> listCustomerOrders(ListCustomerOrdersQuery query) {
+        Page<Order> ordersPage;
+
+        if (query.statusFilter() != null) {
+            ordersPage = orderRepository.findByCustomerIdAndStatus(
+                    query.customerId(),
+                    query.statusFilter(),
+                    query.pageable()
+            );
+        } else {
+            ordersPage = orderRepository.findByCustomerId(
+                    query.customerId(),
+                    query.pageable()
+            );
+        }
+
+        return ordersPage.map(order -> new OrderSummaryDTO(
+                order.id(),
+                order.status(),
+                order.totalAmount(),
+                order.items().size()
+        ));
     }
 }

@@ -20,6 +20,10 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -437,5 +441,37 @@ class OrderServiceTest {
 
         verify(productService, never()).getProductNames(any());
     }
-}
 
+    @Test
+    @DisplayName("should return paginated list of order summaries for a customer")
+    void should_return_customer_orders() {
+        // Given
+        CustomerId customerId = new CustomerId(1L);
+        List<OrderItem> items = List.of(
+                new OrderItem(new ProductId(101L), new Money(new BigDecimal("10.00")), new Quantity(2))
+        );
+        Order order1 = Order.create(customerId, items);
+        Order order2 = Order.create(customerId, items);
+
+        Pageable pageable = PageRequest.of(0, 10);
+        Page<Order> orderPage = new PageImpl<>(List.of(order1, order2), pageable, 2);
+
+        when(orderRepository.findByCustomerId(customerId, pageable)).thenReturn(orderPage);
+
+        ListCustomerOrdersQuery query = new ListCustomerOrdersQuery(customerId, null, pageable);
+
+        // When
+        Page<OrderSummaryDTO> result = orderService.listCustomerOrders(query);
+
+        // Then
+        assertThat(result).isNotNull();
+        assertThat(result.getTotalElements()).isEqualTo(2);
+        assertThat(result.getContent()).hasSize(2);
+
+        OrderSummaryDTO summary1 = result.getContent().get(0);
+        assertThat(summary1.orderId()).isEqualTo(order1.id());
+        assertThat(summary1.status()).isEqualTo(OrderStatus.PENDING);
+        assertThat(summary1.totalAmount()).isEqualTo(new Money(new BigDecimal("20.00")));
+        assertThat(summary1.itemCount()).isEqualTo(1);
+    }
+}
