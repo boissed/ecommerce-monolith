@@ -544,7 +544,7 @@ class OrderServiceTest {
 
 ## Related Documentation
 
-- [Order Business Rules](../domain/order-business-rules.md) - Domain layer rules and invariants
+- [Order Business Rules](order-business-rules.md) - Domain layer rules and invariants
 - [Project Setup Chat](../project-setup-chat.md) - Initial project setup
 - [DDD Architecture Overview](../ecommerce-ddd-monolith.txt) - Overall architecture
 
