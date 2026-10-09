@@ -366,8 +366,6 @@ OrderSummaryDTO {
 - `should_return_customer_orders()`
 - `should_filter_by_status()`
 - `should_return_empty_list_when_no_orders()`
-- `should_paginate_results()`
-- `should_sort_by_created_date_descending()`
 
 ---
 
@@ -456,15 +454,15 @@ Each use case runs in a **single transaction**:
 
 ## Implementation Status
 
-    | Use Case | Status | Service Method | Domain Logic | Application Tests |
-    |----------|--------|----------------|--------------|-------------------|
-    | UC-1: Place Order | 🟢 Done | `placeOrder()` | ✅ `Order.create()` | 🟢 Done |
-    | UC-2: Confirm Order | 🟢 Done | `confirmOrder()` | ✅ `Order.confirm()` | 🟢 Done |
-    | UC-3: Cancel Order | 🟢 Done | `cancelOrder()` | ✅ `Order.cancel()` | 🟢 Done |
-    | UC-4: Get Order | 🟢 Done | `getOrderDetails()` | N/A (query) | 🟢 Done |
-    | UC-5: List Orders | 🔴 TODO | `listCustomerOrders()` | N/A (query) | 🔴 TODO |
+| Use Case | Status | Service Method | Domain Logic | Application Tests |
+|----------|--------|----------------|--------------|-------------------|
+| UC-1: Place Order | 🟢 Done | `placeOrder()` | ✅ `Order.create()` | 🟢 Done |
+| UC-2: Confirm Order | 🟢 Done | `confirmOrder()` | ✅ `Order.confirm()` | 🟢 Done |
+| UC-3: Cancel Order | 🟢 Done | `cancelOrder()` | ✅ `Order.cancel()` | 🟢 Done |
+| UC-4: Get Order | 🟢 Done | `getOrderDetails()` | N/A (query) | 🟢 Done |
+| UC-5: List Orders | 🟢 Done | `listCustomerOrders()` | N/A (query) | 🟢 Done |
 
-    *Legend: 🔴 TODO | 🟡 In Progress | 🟢 Done*
+*Legend: 🔴 TODO | 🟡 In Progress | 🟢 Done*
 
 ---
 

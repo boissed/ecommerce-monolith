@@ -474,4 +474,60 @@ class OrderServiceTest {
         assertThat(summary1.totalAmount()).isEqualTo(new Money(new BigDecimal("20.00")));
         assertThat(summary1.itemCount()).isEqualTo(1);
     }
+
+    @Test
+    @DisplayName("should filter customer orders by status when statusFilter is provided")
+    void should_filter_by_status() {
+        // Given
+        CustomerId customerId = new CustomerId(1L);
+        List<OrderItem> items = List.of(
+                new OrderItem(new ProductId(101L), new Money(new BigDecimal("10.00")), new Quantity(2))
+        );
+        Order confirmedOrder = Order.create(customerId, items);
+        confirmedOrder.confirm();
+        confirmedOrder.clearDomainEvents();
+
+        Pageable pageable = PageRequest.of(0, 5);
+        Page<Order> orderPage = new PageImpl<>(List.of(confirmedOrder), pageable, 1);
+
+        when(orderRepository.findByCustomerIdAndStatus(customerId, OrderStatus.CONFIRMED, pageable))
+                .thenReturn(orderPage);
+
+        ListCustomerOrdersQuery query = new ListCustomerOrdersQuery(customerId, OrderStatus.CONFIRMED, pageable);
+
+        // When
+        Page<OrderSummaryDTO> result = orderService.listCustomerOrders(query);
+
+        // Then
+        assertThat(result).isNotNull();
+        assertThat(result.getTotalElements()).isEqualTo(1);
+        assertThat(result.getContent()).hasSize(1);
+        assertThat(result.getContent().get(0).status()).isEqualTo(OrderStatus.CONFIRMED);
+
+        verify(orderRepository).findByCustomerIdAndStatus(customerId, OrderStatus.CONFIRMED, pageable);
+        verify(orderRepository, never()).findByCustomerId(any(), any());
+    }
+
+    @Test
+    @DisplayName("should return empty page when customer has no orders")
+    void should_return_empty_page_when_no_orders() {
+        // Given
+        CustomerId customerId = new CustomerId(99L);
+        Pageable pageable = PageRequest.of(0, 10);
+        Page<Order> emptyPage = new PageImpl<>(List.of(), pageable, 0);
+
+        when(orderRepository.findByCustomerId(customerId, pageable)).thenReturn(emptyPage);
+
+        ListCustomerOrdersQuery query = new ListCustomerOrdersQuery(customerId, null, pageable);
+
+        // When
+        Page<OrderSummaryDTO> result = orderService.listCustomerOrders(query);
+
+        // Then
+        assertThat(result).isNotNull();
+        assertThat(result.isEmpty()).isTrue();
+        assertThat(result.getTotalElements()).isZero();
+        assertThat(result.getContent()).isEmpty();
+    }
 }
+
