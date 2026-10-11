@@ -507,51 +507,8 @@ class OrderServiceTest {
     }
 }
 ```
-
----
-
-## Next Steps
-
-### Phase 1: Commands & DTOs (Current Phase)
-1. ✅ Define all Commands (PlaceOrder, Confirm, Cancel)
-2. ✅ Define all Queries (GetOrder, ListOrders)
-3. ✅ Define all DTOs (OrderDTO, OrderSummaryDTO, OrderItemDTO)
-
-### Phase 2: OrderService Implementation
-1. Create `OrderService` interface
-2. Implement `OrderServiceImpl`
-3. Add `@Transactional` annotations
-4. Implement event publishing
-
-### Phase 3: Application Tests (TDD)
-1. Write tests for UC-1 (Place Order)
-2. Write tests for UC-2 (Confirm Order)
-3. Write tests for UC-3 (Cancel Order)
-4. Write tests for UC-4, UC-5 (Queries)
-
-### Phase 4: Infrastructure Layer
-1. Create `OrderRepository` (Spring Data JPA)
-2. Map `Order` aggregate to ORDERS/ORDER_ITEMS tables
-3. Implement event publishing infrastructure
-
-### Phase 5: API Layer
-1. Create `OrderController` (REST)
-2. Map HTTP requests to commands/queries
-3. Add OpenAPI documentation
-4. Add API integration tests
-
 ---
 
 ## Related Documentation
-
-- [Order Business Rules](order-business-rules.md) - Domain layer rules and invariants
-- [Project Setup Chat](../project-setup-chat.md) - Initial project setup
-- [DDD Architecture Overview](../ecommerce-ddd-monolith.txt) - Overall architecture
-
----
-
-## Change Log
-
-| Date | Author | Change |
-|------|--------|--------|
-| 2026-05-24 | You | Initial use cases defined |
+- [Order Domain Rules](order-domain.md)
+- [Order Infrastructure](order-infrastructure.md)

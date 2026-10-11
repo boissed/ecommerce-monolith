@@ -281,7 +281,7 @@ It contains order items and manages the order lifecycle from creation to fulfill
 ---
 
 ## Related Documentation
-- [Order Aggregate Implementation](../../src/main/java/com/ecommerce/order/domain/Order.java) *(once created)*
+- [Order Aggregate Implementation](../../../src/main/java/com/ecommerce/order/domain/Order.java) *(once created)*
 ---
 
 ## Change Log
