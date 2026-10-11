@@ -1,4 +1,4 @@
-package com.ecommerce.order.infrasctucture;
+package com.ecommerce.order.infrastructure;
 
 import com.ecommerce.order.domain.Order;
 import com.ecommerce.order.domain.OrderItem;
@@ -13,8 +13,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
-import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.context.annotation.Import;
 
 import java.math.BigDecimal;
@@ -32,7 +30,7 @@ class OrderRepositoryIntegrationTest {
     private OrderRepository orderRepository;
 
     @Test
-    @DisplayName("Should save a new order and find it by OrderId")
+    @DisplayName("IT-1: Should save a new order and find it by OrderId")
     void should_save_and_find_order_by_id() {
         // Given
         CustomerId customerId = new CustomerId(1L);

@@ -40,6 +40,20 @@ public class Order {
         return order;
     }
 
+    // Reconstitution method for persistence/infrastructure layer
+    public static Order reconstitute(OrderId id, CustomerId customerId, List<OrderItem> items, OrderStatus status) {
+        validateCustomerId(customerId);
+        validateItems(items);
+
+        Order order = new Order();
+        order.id = id;
+        order.customerId = customerId;
+        order.items = new ArrayList<>(items);
+        order.status = status;
+        order.calculateTotal();
+        return order;
+    }
+
     // Business logic: Confirm the order (idempotent)
     public void confirm() {
         // Idempotent: If already confirmed, do nothing

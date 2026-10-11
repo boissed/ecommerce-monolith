@@ -246,6 +246,19 @@ It contains order items and manages the order lifecycle from creation to fulfill
 7. Once CANCELLED, cannot transition to CONFIRMED
 
 ---
+## Future Lifecycle Enhancements & Cross-Context Statuses
+
+The underlying Oracle `CO` database schema supports additional fulfillment statuses:
+`OPEN`, `PAID`, `COMPLETE`, `SHIPPED`, `CANCELLED`, `REFUNDED`.
+
+- **`PENDING` (Domain)** maps to database `OPEN`.
+- **`CONFIRMED` (Domain)** maps to database `PAID`.
+- **`COMPLETE` / `SHIPPED` (Database)**: To be integrated in Phase 6+ when the **Shipping Bounded Context** handles package dispatch and delivery confirmation.
+- **`REFUNDED` (Database)**: To be integrated when the **Payment/Refund Bounded Context** handles monetary return workflows after cancellation.
+
+---
+
+
 ## Implementation Status
 
 | Rule | Status | Test | Code |
@@ -276,16 +289,10 @@ It contains order items and manages the order lifecycle from creation to fulfill
 - All lifecycle transitions are tested, including idempotent behavior
 - Total calculation has dedicated test with multiple items and decimal values
 
-
-
 ---
 
 ## Related Documentation
-- [Order Aggregate Implementation](../../../src/main/java/com/ecommerce/order/domain/Order.java) *(once created)*
+- [Order Application Layer](order-application.md) - Use cases and orchestration
+- [Order Infrastructure Layer](order-infrastructure.md) - Database mappings and persistence adapters
+
 ---
-
-## Change Log
-
-| Date | Author | Change |
-|------|--------|--------|
-| 2026-05-21 | You | Initial business rules defined |
