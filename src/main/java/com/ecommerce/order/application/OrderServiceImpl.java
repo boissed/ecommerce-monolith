@@ -12,10 +12,12 @@ import com.ecommerce.shared.domain.Money;
 import com.ecommerce.shared.domain.ProductId;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Map;
 
+@Service
 public class OrderServiceImpl implements OrderService {
 
     private final OrderRepository orderRepository;
