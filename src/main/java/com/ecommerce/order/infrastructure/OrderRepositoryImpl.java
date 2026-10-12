@@ -18,8 +18,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
-import java.time.Instant;
-import java.util.ArrayList;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -41,7 +40,7 @@ public class OrderRepositoryImpl implements OrderRepository {
                     .orElseGet(OrderJpaEntity::new);
         } else {
             entity = new OrderJpaEntity();
-            entity.setOrderTms(Instant.now());
+            entity.setOrderTms(LocalDateTime.now());
             entity.setStoreId(DEFAULT_STORE_ID);
         }
 

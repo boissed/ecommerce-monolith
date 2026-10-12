@@ -146,17 +146,23 @@ create table ORDER_ITEMS (
     - Queries `ORDERS` where `CUSTOMER_ID = :customerId AND ORDER_STATUS = :status`.
     - Applies Spring Data `Pageable` for pagination and sorting.
 
+
 ## Implementation Status
 
 | Operation | Status | Repository Method | Target Implementation | Test Case |
 | --- | --- | --- | --- | --- |
-| INFRA-1: Save Order | 🔴 TODO | `save(Order)` | `OrderRepositoryImpl` | `should_save_and_find_order_by_id()` |
-| INFRA-2: Update Order Status | 🔴 TODO | `save(Order)` | `OrderRepositoryImpl` | `should_update_order_status_when_persisted()` |
-| INFRA-3: Find by ID (Not Found) | 🔴 TODO | `findById(OrderId)` | `OrderRepositoryImpl` | `should_return_empty_when_order_not_found()` |
-| INFRA-4: Find by Customer ID | 🔴 TODO | `findByCustomerId()` | `OrderRepositoryImpl` | `should_find_orders_by_customer_id_paginated()` |
-| INFRA-5: Find by Customer ID & Status | 🔴 TODO | `findByCustomerIdAndStatus()` | `OrderRepositoryImpl` | `should_find_orders_by_customer_id_and_status()` |
+| INFRA-1: Save Order | 🟢 Done | `save(Order)` | `OrderRepositoryImpl` | ✅ `should_save_and_find_order_by_id()` |
+| INFRA-2: Update Order Status | 🟢 Done | `save(Order)` | `OrderRepositoryImpl` | ✅ `should_update_order_status_when_persisted()` |
+| INFRA-3: Find by ID (Not Found) | 🟢 Done | `findById(OrderId)` | `OrderRepositoryImpl` | ✅ `should_return_empty_when_order_not_found()` |
+| INFRA-4: Find by Customer ID | 🟢 Done | `findByCustomerId()` | `OrderRepositoryImpl` | ✅ `should_find_orders_by_customer_id_paginated()` |
+| INFRA-5: Find by Customer ID & Status | 🟢 Done | `findByCustomerIdAndStatus()` | `OrderRepositoryImpl` | ✅ `should_find_orders_by_customer_id_and_status()` |
 
 *Legend: 🔴 TODO | 🟡 In Progress | 🟢 Done*
+
+---
+
+## Test Strategy (Infrastructure Integration Tests)
+// ... existing code ...
 
 ## Test Strategy (Infrastructure Integration Tests)
 - with running against local Oracle instance (`FREEPDB1`). **Test Slice:**`@DataJpaTest``@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)`

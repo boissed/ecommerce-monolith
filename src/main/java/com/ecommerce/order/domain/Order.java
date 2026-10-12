@@ -41,7 +41,8 @@ public class Order {
     }
 
     // Reconstitution method for persistence/infrastructure layer
-    public static Order reconstitute(OrderId id, CustomerId customerId, List<OrderItem> items, OrderStatus status) {
+    public static Order reconstitute(OrderId id, CustomerId customerId, List<OrderItem> items,
+                                     OrderStatus status) {
         validateCustomerId(customerId);
         validateItems(items);
 

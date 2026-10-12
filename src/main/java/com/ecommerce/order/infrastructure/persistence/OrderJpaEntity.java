@@ -13,7 +13,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -31,7 +31,7 @@ public class OrderJpaEntity {
     private Long id;
 
     @Column(name = "ORDER_TMS", nullable = false)
-    private Instant orderTms;
+    private LocalDateTime orderTms;
 
     @Column(name = "CUSTOMER_ID", nullable = false)
     private Long customerId;
