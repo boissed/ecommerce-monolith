@@ -307,4 +307,22 @@ class OrderControllerTest {
                     .andExpect(jsonPath("$.detail").value("Cannot cancel confirmed order"));
         }
     }
+
+    @Nested
+    @DisplayName("POST /api/orders/{orderId}/confirm - Confirm Order")
+    class ConfirmOrderTests {
+
+        @Test
+        @DisplayName("API-8: should return 204 No Content when confirming order successfully")
+        void should_return_204_when_confirming_order() throws Exception {
+            // Given
+            String orderId = "1001";
+
+            // When & Then
+            mockMvc.perform(post("/api/orders/{orderId}/confirm", orderId))
+                    .andExpect(status().isNoContent());
+
+            verify(orderService).confirmOrder(new ConfirmOrderCommand(new OrderId(orderId)));
+        }
+    }
 }

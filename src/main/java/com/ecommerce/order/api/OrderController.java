@@ -93,4 +93,11 @@ public class OrderController {
         orderService.cancelOrder(command);
         return ResponseEntity.noContent().build();
     }
+
+    @PostMapping("/{orderId}/confirm")
+    public ResponseEntity<Void> confirmOrder(@PathVariable String orderId) {
+        ConfirmOrderCommand command = new ConfirmOrderCommand(new OrderId(orderId));
+        orderService.confirmOrder(command);
+        return ResponseEntity.noContent().build();
+    }
 }
