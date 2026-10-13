@@ -3,6 +3,8 @@ package com.ecommerce.order.api;
 import com.ecommerce.order.application.*;
 import com.ecommerce.order.domain.OrderId;
 import com.ecommerce.order.domain.OrderStatus;
+import com.ecommerce.order.domain.exception.OrderAccessDeniedException;
+import com.ecommerce.order.domain.exception.OrderNotFoundException;
 import com.ecommerce.shared.api.GlobalExceptionHandler;
 import com.ecommerce.shared.domain.CustomerId;
 import com.ecommerce.shared.domain.Money;
@@ -199,6 +201,47 @@ class OrderControllerTest {
                     .andExpect(jsonPath("$.items[0].unitPrice").value(99.99))
                     .andExpect(jsonPath("$.items[0].quantity").value(2))
                     .andExpect(jsonPath("$.items[0].subtotal").value(199.98));
+        }
+
+        @Test
+        @DisplayName("should return 404 Not Found when order does not exist")
+        void should_return_404_when_order_not_found() throws Exception {
+            // Given
+            String nonExistentOrderId = "9999";
+            Long customerId = 100L;
+
+            when(orderService.getOrderDetails(new GetOrderQuery(new OrderId(nonExistentOrderId),
+                    new CustomerId(customerId))))
+                    .thenThrow(new OrderNotFoundException(new OrderId(nonExistentOrderId)));
+
+            // When & Then
+            mockMvc.perform(get("/api/orders/{orderId}", nonExistentOrderId)
+                            .header("X-Customer-Id", customerId))
+                    .andExpect(status().isNotFound())
+                    .andExpect(jsonPath("$.status").value(404))
+                    .andExpect(jsonPath("$.title").value("Not Found"))
+                    .andExpect(jsonPath("$.detail").value("Order not found with ID: " + nonExistentOrderId));
+        }
+
+        @Test
+        @DisplayName("should return 403 Forbidden when customer does not own the order")
+        void should_return_403_when_customer_access_denied() throws Exception {
+            // Given
+            String orderId = "1001";
+            Long unauthorizedCustomerId = 200L;
+
+            when(orderService.getOrderDetails(new GetOrderQuery(new OrderId(orderId),
+                    new CustomerId(unauthorizedCustomerId))))
+                    .thenThrow(new OrderAccessDeniedException(new CustomerId(unauthorizedCustomerId),
+                            new OrderId(orderId)));
+
+            // When & Then
+            mockMvc.perform(get("/api/orders/{orderId}", orderId)
+                            .header("X-Customer-Id", unauthorizedCustomerId))
+                    .andExpect(status().isForbidden())
+                    .andExpect(jsonPath("$.status").value(403))
+                    .andExpect(jsonPath("$.title").value("Forbidden"))
+                    .andExpect(jsonPath("$.detail").value("Customer " + unauthorizedCustomerId + " does not have permission to modify order " + orderId));
         }
     }
 }

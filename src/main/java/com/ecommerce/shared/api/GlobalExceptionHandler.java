@@ -1,5 +1,7 @@
 package com.ecommerce.shared.api;
 
+import com.ecommerce.order.domain.exception.OrderAccessDeniedException;
+import com.ecommerce.order.domain.exception.OrderNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.validation.FieldError;
@@ -16,6 +18,16 @@ import java.util.Map;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    @ExceptionHandler(OrderNotFoundException.class)
+    public ProblemDetail handleOrderNotFoundException(OrderNotFoundException ex) {
+        return buildProblemDetail(HttpStatus.NOT_FOUND, "Not Found", ex.getMessage());
+    }
+
+    @ExceptionHandler(OrderAccessDeniedException.class)
+    public ProblemDetail handleOrderAccessDeniedException(OrderAccessDeniedException ex) {
+        return buildProblemDetail(HttpStatus.FORBIDDEN, "Forbidden", ex.getMessage());
+    }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ProblemDetail handleValidationException(MethodArgumentNotValidException ex) {
