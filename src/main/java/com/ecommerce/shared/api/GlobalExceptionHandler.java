@@ -2,6 +2,7 @@ package com.ecommerce.shared.api;
 
 import com.ecommerce.order.domain.exception.OrderAccessDeniedException;
 import com.ecommerce.order.domain.exception.OrderNotFoundException;
+import com.ecommerce.order.domain.exception.OrderStateException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.validation.FieldError;
@@ -27,6 +28,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(OrderAccessDeniedException.class)
     public ProblemDetail handleOrderAccessDeniedException(OrderAccessDeniedException ex) {
         return buildProblemDetail(HttpStatus.FORBIDDEN, "Forbidden", ex.getMessage());
+    }
+
+    @ExceptionHandler(OrderStateException.class)
+    public ProblemDetail handleOrderStateException(OrderStateException ex) {
+        return buildProblemDetail(HttpStatus.CONFLICT, "Conflict", ex.getMessage());
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

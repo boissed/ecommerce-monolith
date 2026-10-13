@@ -75,4 +75,22 @@ public class OrderController {
 
         return ResponseEntity.ok(response);
     }
+
+    @PostMapping("/{orderId}/cancel")
+    public ResponseEntity<Void> cancelOrder(
+            @PathVariable String orderId,
+            @RequestHeader("X-Customer-Id") Long customerId,
+            @RequestBody(required = false) CancelOrderRequest request) {
+
+        String reason = (request != null) ? request.reason() : null;
+
+        CancelOrderCommand command = new CancelOrderCommand(
+                new OrderId(orderId),
+                new CustomerId(customerId),
+                reason
+        );
+
+        orderService.cancelOrder(command);
+        return ResponseEntity.noContent().build();
+    }
 }

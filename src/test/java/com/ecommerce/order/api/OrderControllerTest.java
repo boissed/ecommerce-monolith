@@ -5,6 +5,7 @@ import com.ecommerce.order.domain.OrderId;
 import com.ecommerce.order.domain.OrderStatus;
 import com.ecommerce.order.domain.exception.OrderAccessDeniedException;
 import com.ecommerce.order.domain.exception.OrderNotFoundException;
+import com.ecommerce.order.domain.exception.OrderStateException;
 import com.ecommerce.shared.api.GlobalExceptionHandler;
 import com.ecommerce.shared.domain.CustomerId;
 import com.ecommerce.shared.domain.Money;
@@ -74,7 +75,6 @@ class OrderControllerTest {
                     .andExpect(jsonPath("$.orderId").value(generatedOrderId));
         }
     }
-
 
     @Test
     @DisplayName("should return 400 Bad Request when customerId is missing")
@@ -242,6 +242,69 @@ class OrderControllerTest {
                     .andExpect(jsonPath("$.status").value(403))
                     .andExpect(jsonPath("$.title").value("Forbidden"))
                     .andExpect(jsonPath("$.detail").value("Customer " + unauthorizedCustomerId + " does not have permission to modify order " + orderId));
+        }
+    }
+
+    @Nested
+    @DisplayName("POST /api/orders/{orderId}/cancel - Cancel Order")
+    class CancelOrderTests {
+
+        @Test
+        @DisplayName("API-6: should return 204 No Content when cancelling pending order")
+        void should_return_204_when_cancelling_order() throws Exception {
+            // Given
+            String orderId = "1001";
+            Long customerId = 100L;
+            String requestBody = """
+                    {
+                        "reason": "Changed my mind"
+                    }
+                    """;
+
+            // When & Then
+            mockMvc.perform(post("/api/orders/{orderId}/cancel", orderId)
+                            .header("X-Customer-Id", customerId)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(requestBody))
+                    .andExpect(status().isNoContent());
+
+            verify(orderService).cancelOrder(new CancelOrderCommand(
+                    new OrderId(orderId),
+                    new CustomerId(customerId),
+                    "Changed my mind"
+            ));
+        }
+
+        @Test
+        @DisplayName("API-7: should return 409 Conflict when attempting to cancel confirmed order")
+        void should_return_409_when_cancelling_confirmed_order() throws Exception {
+            // Given
+            String orderId = "1001";
+            Long customerId = 100L;
+            CancelOrderCommand command = new CancelOrderCommand(
+                    new OrderId(orderId),
+                    new CustomerId(customerId),
+                    "Changed my mind"
+            );
+
+            org.mockito.Mockito.doThrow(new OrderStateException("Cannot cancel confirmed order"))
+                    .when(orderService).cancelOrder(command);
+
+            String requestBody = """
+                    {
+                        "reason": "Changed my mind"
+                    }
+                    """;
+
+            // When & Then
+            mockMvc.perform(post("/api/orders/{orderId}/cancel", orderId)
+                            .header("X-Customer-Id", customerId)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(requestBody))
+                    .andExpect(status().isConflict())
+                    .andExpect(jsonPath("$.status").value(409))
+                    .andExpect(jsonPath("$.title").value("Conflict"))
+                    .andExpect(jsonPath("$.detail").value("Cannot cancel confirmed order"));
         }
     }
 }
