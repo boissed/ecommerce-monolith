@@ -1,9 +1,13 @@
 package com.ecommerce.order.api;
 
-import com.ecommerce.order.application.OrderService;
-import com.ecommerce.order.application.PlaceOrderCommand;
+import com.ecommerce.order.application.*;
 import com.ecommerce.order.domain.OrderId;
+import com.ecommerce.order.domain.OrderStatus;
 import com.ecommerce.shared.api.GlobalExceptionHandler;
+import com.ecommerce.shared.domain.CustomerId;
+import com.ecommerce.shared.domain.Money;
+import com.ecommerce.shared.domain.ProductId;
+import com.ecommerce.shared.domain.Quantity;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -14,8 +18,12 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.math.BigDecimal;
+import java.util.List;
+
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -143,5 +151,54 @@ class OrderControllerTest {
                 .andExpect(jsonPath("$.errors['items[0].quantity']").exists());
 
         verify(orderService, never()).placeOrder(any());
+    }
+
+    @Nested
+    @DisplayName("GET /api/orders/{orderId} - Get Order Details")
+    class GetOrderDetailsTests {
+
+        @Test
+        @DisplayName("should return 200 OK with order details when order exists and customer matches")
+        void should_return_200_and_order_details_when_order_exists() throws Exception {
+            // Given
+            String orderId = "1001";
+            Long customerId = 100L;
+
+            List<OrderItemDTO> items = List.of(
+                    new OrderItemDTO(
+                            new ProductId(10L),
+                            "Wireless Mouse",
+                            new Money(new BigDecimal("99.99")),
+                            new Quantity(2),
+                            new Money(new BigDecimal("199.98"))
+                    )
+            );
+
+            OrderDTO orderDTO = new OrderDTO(
+                    new OrderId(orderId),
+                    new CustomerId(customerId),
+                    OrderStatus.PENDING,
+                    new Money(new BigDecimal("199.98")),
+                    items
+            );
+
+            when(orderService.getOrderDetails(new GetOrderQuery(new OrderId(orderId),
+                    new CustomerId(customerId)))).thenReturn(orderDTO);
+
+            // When & Then
+            mockMvc.perform(get("/api/orders/{orderId}", orderId)
+                            .header("X-Customer-Id", customerId))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.orderId").value(orderId))
+                    .andExpect(jsonPath("$.customerId").value(customerId))
+                    .andExpect(jsonPath("$.status").value("PENDING"))
+                    .andExpect(jsonPath("$.totalAmount").value(199.98))
+                    .andExpect(jsonPath("$.items").isArray())
+                    .andExpect(jsonPath("$.items[0].productId").value(10))
+                    .andExpect(jsonPath("$.items[0].productName").value("Wireless Mouse"))
+                    .andExpect(jsonPath("$.items[0].unitPrice").value(99.99))
+                    .andExpect(jsonPath("$.items[0].quantity").value(2))
+                    .andExpect(jsonPath("$.items[0].subtotal").value(199.98));
+        }
     }
 }

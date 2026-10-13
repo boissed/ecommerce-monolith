@@ -1,18 +1,13 @@
 package com.ecommerce.order.api;
 
-import com.ecommerce.order.application.OrderItemCommand;
-import com.ecommerce.order.application.OrderService;
-import com.ecommerce.order.application.PlaceOrderCommand;
+import com.ecommerce.order.application.*;
 import com.ecommerce.order.domain.OrderId;
 import com.ecommerce.shared.domain.CustomerId;
 import com.ecommerce.shared.domain.ProductId;
 import com.ecommerce.shared.domain.Quantity;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
 import java.util.List;
@@ -46,5 +41,38 @@ public class OrderController {
 
         return ResponseEntity.created(location)
                 .body(new OrderIdResponse(orderId.value()));
+    }
+
+    @GetMapping("/{orderId}")
+    public ResponseEntity<OrderResponse> getOrderDetails(
+            @PathVariable String orderId,
+            @RequestHeader("X-Customer-Id") Long customerId) {
+
+        GetOrderQuery query = new GetOrderQuery(
+                new OrderId(orderId),
+                new CustomerId(customerId)
+        );
+
+        OrderDTO dto = orderService.getOrderDetails(query);
+
+        List<OrderItemResponse> itemResponses = dto.items().stream()
+                .map(item -> new OrderItemResponse(
+                        item.productId().value(),
+                        item.productName(),
+                        item.price().amount(),
+                        item.quantity().value(),
+                        item.subtotal().amount()
+                ))
+                .toList();
+
+        OrderResponse response = new OrderResponse(
+                dto.orderId().value(),
+                dto.customerId().value(),
+                dto.status().name(),
+                dto.totalAmount().amount(),
+                itemResponses
+        );
+
+        return ResponseEntity.ok(response);
     }
 }
