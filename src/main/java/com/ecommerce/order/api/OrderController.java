@@ -2,10 +2,13 @@ package com.ecommerce.order.api;
 
 import com.ecommerce.order.application.*;
 import com.ecommerce.order.domain.OrderId;
+import com.ecommerce.order.domain.OrderStatus;
 import com.ecommerce.shared.domain.CustomerId;
 import com.ecommerce.shared.domain.ProductId;
 import com.ecommerce.shared.domain.Quantity;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -99,5 +102,29 @@ public class OrderController {
         ConfirmOrderCommand command = new ConfirmOrderCommand(new OrderId(orderId));
         orderService.confirmOrder(command);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping
+    public ResponseEntity<Page<OrderSummaryResponse>> listCustomerOrders(
+            @RequestParam Long customerId,
+            @RequestParam(required = false) OrderStatus status,
+            Pageable pageable) {
+
+        ListCustomerOrdersQuery query = new ListCustomerOrdersQuery(
+                new CustomerId(customerId),
+                status,
+                pageable
+        );
+
+        Page<OrderSummaryDTO> summaryDTOPage = orderService.listCustomerOrders(query);
+
+        Page<OrderSummaryResponse> responsePage = summaryDTOPage.map(dto -> new OrderSummaryResponse(
+                dto.orderId().value(),
+                dto.status().name(),
+                dto.totalAmount().amount(),
+                dto.itemCount()
+        ));
+
+        return ResponseEntity.ok(responsePage);
     }
 }

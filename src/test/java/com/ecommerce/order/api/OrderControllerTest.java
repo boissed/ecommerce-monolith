@@ -17,6 +17,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -323,6 +327,94 @@ class OrderControllerTest {
                     .andExpect(status().isNoContent());
 
             verify(orderService).confirmOrder(new ConfirmOrderCommand(new OrderId(orderId)));
+        }
+    }
+
+
+    @Nested
+    @DisplayName("GET /api/orders - List Customer Orders")
+    class ListCustomerOrdersTests {
+
+        @Test
+        @DisplayName("API-9: should return 200 OK with paginated list of customer orders")
+        void should_return_200_paginated_customer_orders() throws Exception {
+            // Given
+            Long customerId = 100L;
+            Pageable pageable = PageRequest.of(0, 10);
+
+            OrderSummaryDTO summary1 = new OrderSummaryDTO(
+                    new OrderId("1001"),
+                    OrderStatus.PENDING,
+                    new Money(new BigDecimal("199.98")),
+                    2
+            );
+            OrderSummaryDTO summary2 = new OrderSummaryDTO(
+                    new OrderId("1002"),
+                    OrderStatus.CONFIRMED,
+                    new Money(new BigDecimal("50.00")),
+                    1
+            );
+
+            Page<OrderSummaryDTO> pageResult = new PageImpl<>(List.of(summary1, summary2), pageable, 2);
+
+            when(orderService.listCustomerOrders(new ListCustomerOrdersQuery(
+                    new CustomerId(customerId),
+                    null,
+                    pageable
+            ))).thenReturn(pageResult);
+
+            // When & Then
+            mockMvc.perform(get("/api/orders")
+                            .param("customerId", customerId.toString())
+                            .param("page", "0")
+                            .param("size", "10"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.content").isArray())
+                    .andExpect(jsonPath("$.content.length()").value(2))
+                    .andExpect(jsonPath("$.content[0].orderId").value("1001"))
+                    .andExpect(jsonPath("$.content[0].status").value("PENDING"))
+                    .andExpect(jsonPath("$.content[0].totalAmount").value(199.98))
+                    .andExpect(jsonPath("$.content[0].itemCount").value(2))
+                    .andExpect(jsonPath("$.content[1].orderId").value("1002"))
+                    .andExpect(jsonPath("$.content[1].status").value("CONFIRMED"))
+                    .andExpect(jsonPath("$.content[1].totalAmount").value(50.00))
+                    .andExpect(jsonPath("$.content[1].itemCount").value(1))
+                    .andExpect(jsonPath("$.totalElements").value(2));
+        }
+
+        @Test
+        @DisplayName("API-9: should filter customer orders by status when status parameter is present")
+        void should_filter_customer_orders_by_status() throws Exception {
+            // Given
+            Long customerId = 100L;
+            Pageable pageable = PageRequest.of(0, 10);
+
+            OrderSummaryDTO summary = new OrderSummaryDTO(
+                    new OrderId("1002"),
+                    OrderStatus.CONFIRMED,
+                    new Money(new BigDecimal("50.00")),
+                    1
+            );
+
+            Page<OrderSummaryDTO> pageResult = new PageImpl<>(List.of(summary), pageable, 1);
+
+            when(orderService.listCustomerOrders(new ListCustomerOrdersQuery(
+                    new CustomerId(customerId),
+                    OrderStatus.CONFIRMED,
+                    pageable
+            ))).thenReturn(pageResult);
+
+            // When & Then
+            mockMvc.perform(get("/api/orders")
+                            .param("customerId", customerId.toString())
+                            .param("status", "CONFIRMED")
+                            .param("page", "0")
+                            .param("size", "10"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.content.length()").value(1))
+                    .andExpect(jsonPath("$.content[0].orderId").value("1002"))
+                    .andExpect(jsonPath("$.content[0].status").value("CONFIRMED"))
+                    .andExpect(jsonPath("$.totalElements").value(1));
         }
     }
 }

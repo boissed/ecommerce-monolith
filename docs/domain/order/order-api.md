@@ -125,16 +125,16 @@ All errors return `application/problem+json`:
 ## TDD Implementation Plan
 
 | Step | Test Case | Target Component | Status |
-| :--- | :--- | :--- | :--- |
-| **API-1** | `should_return_201_when_place_order_is_valid()` | `OrderController.placeOrder` | 🔴 Red |
-| **API-2** | `should_return_400_when_place_order_request_is_invalid()` | Validation Handler / DTO annotations | 🔴 Red |
-| **API-3** | `should_return_200_and_order_details_when_order_exists()` | `OrderController.getOrder` | 🔴 Red |
-| **API-4** | `should_return_404_when_order_not_found()` | Exception Advice (`OrderNotFoundException`) | 🔴 Red |
-| **API-5** | `should_return_403_when_customer_access_denied()` | Exception Advice (`OrderAccessDeniedException`) | 🔴 Red |
-| **API-6** | `should_return_204_when_cancelling_order()` | `OrderController.cancelOrder` | 🔴 Red |
-| **API-7** | `should_return_409_when_cancelling_confirmed_order()` | Exception Advice (`OrderStateException`) | 🔴 Red |
-| **API-8** | `should_return_204_when_confirming_order()` | `OrderController.confirmOrder` | 🔴 Red |
-| **API-9** | `should_return_200_paginated_customer_orders()` | `OrderController.listCustomerOrders` | 🔴 Red |
+| :--- | :--- | :--- |:-------|
+| **API-1** | `should_return_201_when_place_order_is_valid()` | `OrderController.placeOrder` | ✅     |
+| **API-2** | `should_return_400_when_place_order_request_is_invalid()` | Validation Handler / DTO annotations | ✅     |
+| **API-3** | `should_return_200_and_order_details_when_order_exists()` | `OrderController.getOrder` | ✅     |
+| **API-4** | `should_return_404_when_order_not_found()` | Exception Advice (`OrderNotFoundException`) | ✅     |
+| **API-5** | `should_return_403_when_customer_access_denied()` | Exception Advice (`OrderAccessDeniedException`) | ✅     |
+| **API-6** | `should_return_204_when_cancelling_order()` | `OrderController.cancelOrder` | ✅     |
+| **API-7** | `should_return_409_when_cancelling_confirmed_order()` | Exception Advice (`OrderStateException`) | ✅     |
+| **API-8** | `should_return_204_when_confirming_order()` | `OrderController.confirmOrder` | ✅     |
+| **API-9** | `should_return_200_paginated_customer_orders()` | `OrderController.listCustomerOrders` | ✅     |
 
 ## Related Documentation
 - [Order Domain Rules](order-domain.md) - Domain layer business rules and invariants
