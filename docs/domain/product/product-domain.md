@@ -148,9 +148,9 @@ It encapsulates product details, pricing, metadata (JSON attributes), and media 
 | Rule | Status | Test | Code |
 |:---|:---|:---|:---|
 | **Category 1: Product Creation** |
-| 1.1 - Valid Product Creation | 🔴 TODO | `should_create_product_with_valid_attributes()` | 🔴 Pending |
-| 1.2 - Product Name Invariant | 🔴 TODO | `should_throw_exception_when_product_name_is_invalid()` | 🔴 Pending |
-| 1.3 - Unit Price Invariant | 🔴 TODO | `should_throw_exception_when_unit_price_is_null()` | 🔴 Pending |
+| 1.1 - Valid Product Creation | 🟢 Done | ✅ `should_create_product_with_valid_attributes()`<br>✅ `should_create_transient_product_without_id()`<br>✅ `should_reconstitute_product()` | ✅ Implemented |
+| 1.2 - Product Name Invariant | 🟢 Done | ✅ `should_throw_exception_when_product_name_is_invalid()` | ✅ Implemented |
+| 1.3 - Unit Price Invariant | 🟢 Done | ✅ `should_throw_exception_when_unit_price_is_null()` | ✅ Implemented |
 | **Category 2: Price & Details** |
 | 2.1 - Update Product Price | 🔴 TODO | `should_update_product_price()` | 🔴 Pending |
 | 2.2 - Update Product Details | 🔴 TODO | `should_update_product_details()` | 🔴 Pending |
