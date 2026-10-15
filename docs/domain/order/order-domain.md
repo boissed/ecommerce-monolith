@@ -1,10 +1,7 @@
 # Order Aggregate - Business Rules
 
 **Bounded Context:** Order Management  
-**Aggregate Root:** Order  
-**Last Updated:** 2026-05-21  
-**Status:** In Development
-
+**Aggregate Root:** Order
 ---
 
 ## Overview
