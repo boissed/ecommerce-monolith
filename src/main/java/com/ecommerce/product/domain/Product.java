@@ -11,15 +11,27 @@ public class Product {
     private ProductId id;
     private String name;
     private Money unitPrice;
-    private byte[] details;
+    private ProductDetails details;
     private byte[] image;
 
     // Private constructor - use factory / reconstitution methods
     private Product() {
     }
 
-    // Factory method (creates new Product)
+    // Factory methods (creates new Product)
     public static Product create(ProductId id, String name, Money unitPrice) {
+        return create(id, name, unitPrice, null);
+    }
+
+    public static Product create(String name, Money unitPrice) {
+        return create(null, name, unitPrice, null);
+    }
+
+    public static Product create(String name, Money unitPrice, ProductDetails details) {
+        return create(null, name, unitPrice, details);
+    }
+
+    public static Product create(ProductId id, String name, Money unitPrice, ProductDetails details) {
         validateName(name);
         validateUnitPrice(unitPrice);
 
@@ -27,15 +39,12 @@ public class Product {
         product.id = id;
         product.name = name;
         product.unitPrice = unitPrice;
+        product.details = details;
         return product;
     }
 
-    public static Product create(String name, Money unitPrice) {
-        return create(null, name, unitPrice);
-    }
-
     // Reconstitution method for persistence/infrastructure layer
-    public static Product reconstitute(ProductId id, String name, Money unitPrice, byte[] details, byte[] image) {
+    public static Product reconstitute(ProductId id, String name, Money unitPrice, ProductDetails details, byte[] image) {
         validateName(name);
         validateUnitPrice(unitPrice);
 
@@ -46,6 +55,17 @@ public class Product {
         product.details = details;
         product.image = image;
         return product;
+    }
+
+    // Business Logic: Update product price
+    public void changePrice(Money newPrice) {
+        validateUnitPrice(newPrice);
+        this.unitPrice = newPrice;
+    }
+
+    // Business Logic: Update product details (JSON)
+    public void updateDetails(ProductDetails details) {
+        this.details = details;
     }
 
     private static void validateName(String name) {
@@ -76,7 +96,7 @@ public class Product {
         return unitPrice;
     }
 
-    public byte[] details() {
+    public ProductDetails details() {
         return details;
     }
 

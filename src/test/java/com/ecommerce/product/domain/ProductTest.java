@@ -21,15 +21,15 @@ class ProductTest {
         @Test
         @DisplayName("Rule 1.1: should create product with valid attributes")
         void should_create_product_with_valid_attributes() {
-            // Arrange
+            // Given
             ProductId productId = new ProductId(1L);
             String name = "Wireless Mechanical Keyboard";
             Money price = new Money(new BigDecimal("129.99"));
 
-            // Act
+            // When
             Product product = Product.create(productId, name, price);
 
-            // Assert
+            // Then
             assertThat(product).isNotNull();
             assertThat(product.id()).isEqualTo(productId);
             assertThat(product.name()).isEqualTo(name);
@@ -41,14 +41,14 @@ class ProductTest {
         @Test
         @DisplayName("Rule 1.1: should create transient product without id")
         void should_create_transient_product_without_id() {
-            // Arrange
+            // Given
             String name = "Wireless Mouse";
             Money price = new Money(new BigDecimal("49.99"));
 
-            // Act
+            // When
             Product product = Product.create(name, price);
 
-            // Assert
+            // Then
             assertThat(product).isNotNull();
             assertThat(product.id()).isNull();
             assertThat(product.name()).isEqualTo(name);
@@ -56,19 +56,38 @@ class ProductTest {
         }
 
         @Test
+        @DisplayName("Rule 1.1: should create product with initial details")
+        void should_create_product_with_initial_details() {
+            // Given
+            ProductId productId = new ProductId(1L);
+            String name = "Wireless Keyboard";
+            Money price = new Money(new BigDecimal("99.99"));
+            ProductDetails details = ProductDetails.of("{\"layout\":\"US\"}");
+
+            // When
+            Product product = Product.create(productId, name, price, details);
+
+            // Then
+            assertThat(product.id()).isEqualTo(productId);
+            assertThat(product.name()).isEqualTo(name);
+            assertThat(product.unitPrice()).isEqualTo(price);
+            assertThat(product.details()).isEqualTo(details);
+        }
+
+        @Test
         @DisplayName("Rule 1.1: should reconstitute existing product with all attributes")
         void should_reconstitute_product() {
-            // Arrange
+            // Given
             ProductId productId = new ProductId(10L);
             String name = "Gaming Monitor";
             Money price = new Money(new BigDecimal("299.99"));
-            byte[] details = "{\"brand\":\"Dell\"}".getBytes();
+            ProductDetails details = ProductDetails.of("{\"brand\":\"Dell\"}");
             byte[] image = new byte[]{1, 2, 3};
 
-            // Act
+            // When
             Product product = Product.reconstitute(productId, name, price, details, image);
 
-            // Assert
+            // Then
             assertThat(product.id()).isEqualTo(productId);
             assertThat(product.name()).isEqualTo(name);
             assertThat(product.unitPrice()).isEqualTo(price);
@@ -104,6 +123,83 @@ class ProductTest {
             assertThatThrownBy(() -> Product.create(productId, "Valid Name", null))
                     .isInstanceOf(ProductValidationException.class)
                     .hasMessage("Unit price cannot be null");
+        }
+    }
+
+    @Nested
+    @DisplayName("Category 2: Price & Details Management")
+    class PriceAndDetailsManagementTests {
+
+        @Test
+        @DisplayName("Rule 2.1: should successfully update product price")
+        void should_update_product_price() {
+            // Given
+            Product product = Product.create(new ProductId(1L), "Wireless Keyboard", new Money(new BigDecimal("99.99")));
+            Money newPrice = new Money(new BigDecimal("79.99"));
+
+            // When
+            product.changePrice(newPrice);
+
+            // Then
+            assertThat(product.unitPrice()).isEqualTo(newPrice);
+        }
+
+        @Test
+        @DisplayName("Rule 2.1: should throw exception when updating price to null")
+        void should_throw_exception_when_updating_price_to_null() {
+            // Given
+            Product product = Product.create(new ProductId(1L), "Wireless Keyboard", new Money(new BigDecimal("99.99")));
+
+            // When & Then
+            assertThatThrownBy(() -> product.changePrice(null))
+                    .isInstanceOf(ProductValidationException.class)
+                    .hasMessage("Unit price cannot be null");
+        }
+
+        @Test
+        @DisplayName("Rule 2.2: should update product details with valid JSON")
+        void should_update_product_details() {
+            // Given
+            Product product = Product.create(new ProductId(1L), "Wireless Keyboard", new Money(new BigDecimal("99.99")));
+            ProductDetails details = ProductDetails.of("{\"brand\":\"Logitech\",\"wireless\":true}");
+
+            // When
+            product.updateDetails(details);
+
+            // Then
+            assertThat(product.details()).isEqualTo(details);
+            assertThat(product.details().value()).isEqualTo("{\"brand\":\"Logitech\",\"wireless\":true}");
+        }
+
+        @Test
+        @DisplayName("Rule 2.2: should allow clearing product details by setting to null")
+        void should_clear_product_details() {
+            // Given
+            Product product = Product.create(new ProductId(1L), "Wireless Keyboard", new Money(new BigDecimal("99.99")));
+            product.updateDetails(ProductDetails.of("{\"brand\":\"Logitech\"}"));
+
+            // When
+            product.updateDetails(null);
+
+            // Then
+            assertThat(product.details()).isNull();
+        }
+
+        @Test
+        @DisplayName("Rule 2.2: should throw exception when creating ProductDetails with invalid JSON or blank")
+        void should_throw_exception_when_product_details_json_is_invalid() {
+            // When & Then
+            assertThatThrownBy(() -> ProductDetails.of(null))
+                    .isInstanceOf(ProductValidationException.class)
+                    .hasMessage("Product details JSON cannot be blank");
+
+            assertThatThrownBy(() -> ProductDetails.of("   "))
+                    .isInstanceOf(ProductValidationException.class)
+                    .hasMessage("Product details JSON cannot be blank");
+
+            assertThatThrownBy(() -> ProductDetails.of("not a json string"))
+                    .isInstanceOf(ProductValidationException.class)
+                    .hasMessage("Product details must be valid JSON");
         }
     }
 }

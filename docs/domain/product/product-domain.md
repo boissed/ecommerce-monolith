@@ -148,12 +148,12 @@ It encapsulates product details, pricing, metadata (JSON attributes), and media 
 | Rule | Status | Test | Code |
 |:---|:---|:---|:---|
 | **Category 1: Product Creation** |
-| 1.1 - Valid Product Creation | 🟢 Done | ✅ `should_create_product_with_valid_attributes()`<br>✅ `should_create_transient_product_without_id()`<br>✅ `should_reconstitute_product()` | ✅ Implemented |
+| 1.1 - Valid Product Creation | 🟢 Done | ✅ `should_create_product_with_valid_attributes()`<br>✅ `should_create_transient_product_without_id()`<br>✅ `should_create_product_with_initial_details()`<br>✅ `should_reconstitute_product()` | ✅ Implemented |
 | 1.2 - Product Name Invariant | 🟢 Done | ✅ `should_throw_exception_when_product_name_is_invalid()` | ✅ Implemented |
 | 1.3 - Unit Price Invariant | 🟢 Done | ✅ `should_throw_exception_when_unit_price_is_null()` | ✅ Implemented |
 | **Category 2: Price & Details** |
-| 2.1 - Update Product Price | 🔴 TODO | `should_update_product_price()` | 🔴 Pending |
-| 2.2 - Update Product Details | 🔴 TODO | `should_update_product_details()` | 🔴 Pending |
+| 2.1 - Update Product Price | 🟢 Done | ✅ `should_update_product_price()`<br>✅ `should_throw_exception_when_updating_price_to_null()` | ✅ Implemented |
+| 2.2 - Update Product Details | 🟢 Done | ✅ `should_update_product_details()`<br>✅ `should_clear_product_details()`<br>✅ `should_throw_exception_when_product_details_json_is_invalid()` | ✅ Implemented |
 | **Category 3: Image Management**|
 | 3.1 - Attach Product Image | 🔴 TODO | `should_attach_product_image()` | 🔴 Pending |
 | 3.2 - Remove Product Image | 🔴 TODO | `should_remove_product_image()` | 🔴 Pending |
