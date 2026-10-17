@@ -12,26 +12,14 @@ public class Product {
     private String name;
     private Money unitPrice;
     private ProductDetails details;
-    private byte[] image;
+    private ProductImage image;
 
     // Private constructor - use factory / reconstitution methods
     private Product() {
     }
 
-    // Factory methods (creates new Product)
+    // Factory method: Creates a new Product with a pre-assigned ID (fixtures, migrations)
     public static Product create(ProductId id, String name, Money unitPrice) {
-        return create(id, name, unitPrice, null);
-    }
-
-    public static Product create(String name, Money unitPrice) {
-        return create(null, name, unitPrice, null);
-    }
-
-    public static Product create(String name, Money unitPrice, ProductDetails details) {
-        return create(null, name, unitPrice, details);
-    }
-
-    public static Product create(ProductId id, String name, Money unitPrice, ProductDetails details) {
         validateName(name);
         validateUnitPrice(unitPrice);
 
@@ -39,12 +27,17 @@ public class Product {
         product.id = id;
         product.name = name;
         product.unitPrice = unitPrice;
-        product.details = details;
         return product;
     }
 
+    // Factory method: Creates a new Product (database-generated ID)
+    public static Product create(String name, Money unitPrice) {
+        return create(null, name, unitPrice);
+    }
+
     // Reconstitution method for persistence/infrastructure layer
-    public static Product reconstitute(ProductId id, String name, Money unitPrice, ProductDetails details, byte[] image) {
+    public static Product reconstitute(ProductId id, String name, Money unitPrice, ProductDetails details, ProductImage image) {
+        validateId(id);
         validateName(name);
         validateUnitPrice(unitPrice);
 
@@ -66,6 +59,21 @@ public class Product {
     // Business Logic: Update product details (JSON)
     public void updateDetails(ProductDetails details) {
         this.details = details;
+    }
+
+    // Business Logic: Image management
+    public void attachImage(ProductImage image) {
+        this.image = image;
+    }
+
+    public void removeImage() {
+        this.image = null;
+    }
+
+    private static void validateId(ProductId id) {
+        if (id == null) {
+            throw new ProductValidationException("Product ID cannot be null when reconstituting");
+        }
     }
 
     private static void validateName(String name) {
@@ -100,7 +108,7 @@ public class Product {
         return details;
     }
 
-    public byte[] image() {
+    public ProductImage image() {
         return image;
     }
 
