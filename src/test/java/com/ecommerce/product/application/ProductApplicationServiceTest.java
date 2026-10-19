@@ -248,4 +248,65 @@ class ProductApplicationServiceTest {
 
         verify(productRepository, never()).save(any());
     }
+
+    @Test
+    @DisplayName("Should attach product image successfully and save updated entity")
+    void should_attach_product_image_successfully() {
+        // Given
+        ProductId productId = new ProductId(100L);
+        Product product = Product.reconstitute(
+                productId,
+                "Mechanical Keyboard",
+                new Money(new BigDecimal("129.99")),
+                null,
+                null
+        );
+
+        when(productRepository.findById(productId)).thenReturn(Optional.of(product));
+
+        byte[] content = new byte[]{1, 2, 3, 4};
+        AttachProductImageCommand command = new AttachProductImageCommand(
+                productId,
+                content,
+                "image/png",
+                "keyboard.png",
+                "UTF-8"
+        );
+
+        // When
+        productService.attachProductImage(command);
+
+        // Then
+        assertThat(product.image()).isNotNull();
+        assertThat(product.image().content()).isEqualTo(content);
+        assertThat(product.image().mimeType()).isEqualTo("image/png");
+        assertThat(product.image().filename()).isEqualTo("keyboard.png");
+        assertThat(product.image().charset()).isEqualTo("UTF-8");
+        assertThat(product.image().lastUpdated()).isNotNull();
+        verify(productRepository).save(product);
+    }
+
+    @Test
+    @DisplayName("Should throw ProductNotFoundException when attaching image to non-existent product")
+    void should_throw_exception_when_attaching_image_to_non_existent_product() {
+        // Given
+        ProductId nonExistentId = new ProductId(999L);
+        when(productRepository.findById(nonExistentId)).thenReturn(Optional.empty());
+
+        AttachProductImageCommand command = new AttachProductImageCommand(
+                nonExistentId,
+                new byte[]{1, 2, 3},
+                "image/jpeg",
+                "photo.jpg",
+                "UTF-8"
+        );
+
+        // When & Then
+        assertThatThrownBy(() -> productService.attachProductImage(command))
+                .isInstanceOf(ProductNotFoundException.class)
+                .hasMessageContaining("999");
+
+        verify(productRepository, never()).save(any());
+    }
 }
+

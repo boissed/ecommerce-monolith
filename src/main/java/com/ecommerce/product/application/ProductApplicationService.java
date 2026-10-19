@@ -7,4 +7,5 @@ public interface ProductApplicationService {
     ProductResponse getProduct(GetProductQuery query);
     void changeProductPrice(ChangeProductPriceCommand command);
     void updateProductDetails(UpdateProductDetailsCommand command);
+    void attachProductImage(AttachProductImageCommand command);
 }

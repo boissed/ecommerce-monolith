@@ -2,6 +2,7 @@ package com.ecommerce.product.application;
 
 import com.ecommerce.product.domain.Product;
 import com.ecommerce.product.domain.ProductDetails;
+import com.ecommerce.product.domain.ProductImage;
 import com.ecommerce.product.domain.ProductRepository;
 import com.ecommerce.product.domain.exception.ProductNotFoundException;
 import com.ecommerce.shared.domain.ProductId;
@@ -57,6 +58,23 @@ public class ProductApplicationServiceImpl implements ProductApplicationService 
         } else {
             product.updateDetails(null);
         }
+        productRepository.save(product);
+    }
+
+    @Override
+    @Transactional
+    public void attachProductImage(AttachProductImageCommand command) {
+        Product product = productRepository.findById(command.productId())
+                .orElseThrow(() -> new ProductNotFoundException("Product not found with ID: " + command.productId().value()));
+
+        ProductImage image = ProductImage.of(
+                command.content(),
+                command.mimeType(),
+                command.filename(),
+                command.charset()
+        );
+
+        product.attachImage(image);
         productRepository.save(product);
     }
 }
