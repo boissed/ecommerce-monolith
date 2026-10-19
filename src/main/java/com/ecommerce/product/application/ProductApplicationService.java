@@ -2,7 +2,7 @@ package com.ecommerce.product.application;
 
 import com.ecommerce.shared.domain.ProductId;
 
-public interface ProductApplicationService {
+public interface ProductApplicationService extends ProductService {
     ProductId createProduct(CreateProductCommand command);
     ProductResponse getProduct(GetProductQuery query);
     void changeProductPrice(ChangeProductPriceCommand command);

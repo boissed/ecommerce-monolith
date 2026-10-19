@@ -5,10 +5,15 @@ import com.ecommerce.product.domain.ProductDetails;
 import com.ecommerce.product.domain.ProductImage;
 import com.ecommerce.product.domain.ProductRepository;
 import com.ecommerce.product.domain.exception.ProductNotFoundException;
+import com.ecommerce.shared.domain.Money;
 import com.ecommerce.shared.domain.ProductId;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -77,5 +82,24 @@ public class ProductApplicationServiceImpl implements ProductApplicationService 
         product.attachImage(image);
         productRepository.save(product);
     }
-}
 
+    @Override
+    @Transactional(readOnly = true)
+    public Map<ProductId, Money> getProductPrices(List<ProductId> productIds) {
+        if (productIds == null || productIds.isEmpty()) {
+            return Map.of();
+        }
+        return productRepository.findAllById(productIds).stream()
+                .collect(Collectors.toMap(Product::id, Product::unitPrice));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<ProductId, String> getProductNames(List<ProductId> productIds) {
+        if (productIds == null || productIds.isEmpty()) {
+            return Map.of();
+        }
+        return productRepository.findAllById(productIds).stream()
+                .collect(Collectors.toMap(Product::id, Product::name));
+    }
+}

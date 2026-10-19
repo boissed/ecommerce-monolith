@@ -17,6 +17,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -308,5 +310,60 @@ class ProductApplicationServiceTest {
 
         verify(productRepository, never()).save(any());
     }
-}
 
+    @Test
+    @DisplayName("Should return batch product prices for requested product IDs")
+    void should_get_product_prices_in_batch() {
+        // Given
+        ProductId id1 = new ProductId(101L);
+        ProductId id2 = new ProductId(102L);
+
+        Product p1 = Product.reconstitute(id1, "Keyboard",
+                new Money(new BigDecimal("129.99")), null, null);
+        Product p2 = Product.reconstitute(id2, "Mouse",
+                new Money(new BigDecimal("49.99")), null, null);
+
+        when(productRepository.findAllById(List.of(id1, id2))).thenReturn(List.of(p1, p2));
+
+        // When
+        Map<ProductId, Money> prices = productService.getProductPrices(List.of(id1, id2));
+
+        // Then
+        assertThat(prices).hasSize(2)
+                .containsEntry(id1, new Money(new BigDecimal("129.99")))
+                .containsEntry(id2, new Money(new BigDecimal("49.99")));
+    }
+
+    @Test
+    @DisplayName("Should return batch product names for requested product IDs")
+    void should_get_product_names_in_batch() {
+        // Given
+        ProductId id1 = new ProductId(101L);
+        ProductId id2 = new ProductId(102L);
+
+        Product p1 = Product.reconstitute(id1, "Mechanical Keyboard",
+                new Money(new BigDecimal("129.99")), null, null);
+        Product p2 = Product.reconstitute(id2, "Wireless Mouse",
+                new Money(new BigDecimal("49.99")), null, null);
+
+        when(productRepository.findAllById(List.of(id1, id2))).thenReturn(List.of(p1, p2));
+
+        // When
+        Map<ProductId, String> names = productService.getProductNames(List.of(id1, id2));
+
+        // Then
+        assertThat(names).hasSize(2)
+                .containsEntry(id1, "Mechanical Keyboard")
+                .containsEntry(id2, "Wireless Mouse");
+    }
+
+    @Test
+    @DisplayName("Should return empty map when requested product IDs list is empty or null")
+    void should_return_empty_map_when_product_ids_is_empty_or_null() {
+        // When & Then
+        assertThat(productService.getProductPrices(List.of())).isEmpty();
+        assertThat(productService.getProductPrices(null)).isEmpty();
+        assertThat(productService.getProductNames(List.of())).isEmpty();
+        assertThat(productService.getProductNames(null)).isEmpty();
+    }
+}

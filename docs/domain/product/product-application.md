@@ -201,7 +201,7 @@ void
 | UC-3: Change Product Price | 🟢 Done | `changeProductPrice()` | `Product.changePrice()` | 🟢 Done |
 | UC-4: Update Product Details | 🟢 Done | `updateProductDetails()` | `Product.updateDetails()` | 🟢 Done |
 | UC-5: Attach Product Image | 🟢 Done | `attachProductImage()` | `Product.attachImage()` | 🟢 Done |
-| UC-6: Cross-Context Queries | 🔴 TODO | `getProductPrices()`, `getProductNames()` | Repository Batch Read | 🔴 TODO |
+| UC-6: Cross-Context Queries | 🟢 Done | `getProductPrices()`, `getProductNames()` | Repository Batch Read | 🟢 Done |
 
 *Legend: 🔴 TODO | 🟡 In Progress | 🟢 Done*
 
