@@ -1,0 +1,29 @@
+package com.ecommerce.product.application;
+
+import com.ecommerce.product.domain.Product;
+import com.ecommerce.product.domain.ProductDetails;
+import com.ecommerce.product.domain.ProductRepository;
+import com.ecommerce.shared.domain.ProductId;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+public class ProductApplicationServiceImpl implements ProductApplicationService {
+
+    private final ProductRepository productRepository;
+
+    @Override
+    @Transactional
+    public ProductId createProduct(CreateProductCommand command) {
+        Product product = Product.create(command.name(), command.unitPrice());
+
+        if (command.detailsJson() != null && !command.detailsJson().isBlank()) {
+            product.updateDetails(ProductDetails.of(command.detailsJson()));
+        }
+
+        Product savedProduct = productRepository.save(product);
+        return savedProduct.id();
+    }
+}

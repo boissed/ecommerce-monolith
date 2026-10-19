@@ -1,10 +1,7 @@
 # Product Application Layer - Use Cases
 
 **Bounded Context:** Product Catalog  
-**Layer:** Application Layer  
-**Last Updated:** 2026-10-17  
-**Status:** In Development
-
+**Layer:** Application Layer
 ---
 
 ## Overview
@@ -195,11 +192,12 @@ void
 ```
 (Note: Cross-context queries are exposed via ProductService interface)
 
+
 ## Implementation Status
 
 | Use Case | Status | Service Method | Domain Logic | Application Tests |
 |:---|:---|:---|:---|:---|
-| UC-1: Create Product | 🔴 TODO | `createProduct()` | `Product.create()` | 🔴 TODO |
+| UC-1: Create Product | 🟢 Done | `createProduct()` | `Product.create()` | 🟢 Done |
 | UC-2: Get Product by ID | 🔴 TODO | `getProduct()` | Repository Read | 🔴 TODO |
 | UC-3: Change Product Price | 🔴 TODO | `changeProductPrice()` | `Product.changePrice()` | 🔴 TODO |
 | UC-4: Update Product Details | 🔴 TODO | `updateProductDetails()` | `Product.updateDetails()` | 🔴 TODO |
@@ -207,6 +205,7 @@ void
 | UC-6: Cross-Context Queries | 🔴 TODO | `getProductPrices()`, `getProductNames()` | Repository Batch Read | 🔴 TODO |
 
 *Legend: 🔴 TODO | 🟡 In Progress | 🟢 Done*
+// ... existing code ...
 
 ## Related Documentation
 - [Product Domain Business Rules](product-domain.md)
