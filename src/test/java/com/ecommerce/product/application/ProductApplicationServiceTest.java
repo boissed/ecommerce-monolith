@@ -1,7 +1,10 @@
 package com.ecommerce.product.application;
 
 import com.ecommerce.product.domain.Product;
+import com.ecommerce.product.domain.ProductDetails;
+import com.ecommerce.product.domain.ProductImage;
 import com.ecommerce.product.domain.ProductRepository;
+import com.ecommerce.product.domain.exception.ProductNotFoundException;
 import com.ecommerce.shared.domain.Money;
 import com.ecommerce.shared.domain.ProductId;
 import org.junit.jupiter.api.BeforeEach;
@@ -13,8 +16,11 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -69,5 +75,60 @@ class ProductApplicationServiceTest {
         assertThat(savedProduct.unitPrice()).isEqualTo(new Money(new BigDecimal("129.99")));
         assertThat(savedProduct.details()).isNotNull();
         assertThat(savedProduct.details().value()).isEqualTo("{\"switch\": \"Cherry MX Brown\"}");
+    }
+
+    @Test
+    @DisplayName("Should return ProductResponse when product exists")
+    void should_get_product_successfully() {
+        // Given
+        ProductId productId = new ProductId(100L);
+        ProductDetails details = ProductDetails.of("{\"brand\": \"Logitech\"}");
+        ProductImage image = ProductImage.reconstitute(
+                new byte[]{1, 2, 3},
+                "image/png",
+                "keyboard.png",
+                "UTF-8",
+                LocalDateTime.now()
+        );
+
+        Product product = Product.reconstitute(
+                productId,
+                "Wireless Mouse",
+                new Money(new BigDecimal("49.99")),
+                details,
+                image
+        );
+
+        when(productRepository.findById(productId)).thenReturn(Optional.of(product));
+
+        GetProductQuery query = new GetProductQuery(productId);
+
+        // When
+        ProductResponse response = productService.getProduct(query);
+
+        // Then
+        assertThat(response).isNotNull();
+        assertThat(response.id()).isEqualTo(productId);
+        assertThat(response.name()).isEqualTo("Wireless Mouse");
+        assertThat(response.unitPrice()).isEqualTo(new Money(new BigDecimal("49.99")));
+        assertThat(response.detailsJson()).isEqualTo("{\"brand\": \"Logitech\"}");
+        assertThat(response.hasImage()).isTrue();
+        assertThat(response.imageFilename()).isEqualTo("keyboard.png");
+        assertThat(response.imageMimeType()).isEqualTo("image/png");
+    }
+
+    @Test
+    @DisplayName("Should throw ProductNotFoundException when product does not exist")
+    void should_throw_exception_when_product_not_found() {
+        // Given
+        ProductId nonExistentId = new ProductId(999L);
+        when(productRepository.findById(nonExistentId)).thenReturn(Optional.empty());
+
+        GetProductQuery query = new GetProductQuery(nonExistentId);
+
+        // When & Then
+        assertThatThrownBy(() -> productService.getProduct(query))
+                .isInstanceOf(ProductNotFoundException.class)
+                .hasMessageContaining("999");
     }
 }

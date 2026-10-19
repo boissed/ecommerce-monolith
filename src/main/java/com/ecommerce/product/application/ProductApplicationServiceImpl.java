@@ -3,6 +3,7 @@ package com.ecommerce.product.application;
 import com.ecommerce.product.domain.Product;
 import com.ecommerce.product.domain.ProductDetails;
 import com.ecommerce.product.domain.ProductRepository;
+import com.ecommerce.product.domain.exception.ProductNotFoundException;
 import com.ecommerce.shared.domain.ProductId;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -25,5 +26,13 @@ public class ProductApplicationServiceImpl implements ProductApplicationService 
 
         Product savedProduct = productRepository.save(product);
         return savedProduct.id();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ProductResponse getProduct(GetProductQuery query) {
+        Product product = productRepository.findById(query.productId())
+                .orElseThrow(() -> new ProductNotFoundException("Product not found with ID: " + query.productId().value()));
+        return ProductResponse.from(product);
     }
 }
