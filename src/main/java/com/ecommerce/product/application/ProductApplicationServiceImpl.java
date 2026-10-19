@@ -35,4 +35,29 @@ public class ProductApplicationServiceImpl implements ProductApplicationService 
                 .orElseThrow(() -> new ProductNotFoundException("Product not found with ID: " + query.productId().value()));
         return ProductResponse.from(product);
     }
+
+    @Override
+    @Transactional
+    public void changeProductPrice(ChangeProductPriceCommand command) {
+        Product product = productRepository.findById(command.productId())
+                .orElseThrow(() -> new ProductNotFoundException("Product not found with ID: " + command.productId().value()));
+
+        product.changePrice(command.newPrice());
+        productRepository.save(product);
+    }
+
+    @Override
+    @Transactional
+    public void updateProductDetails(UpdateProductDetailsCommand command) {
+        Product product = productRepository.findById(command.productId())
+                .orElseThrow(() -> new ProductNotFoundException("Product not found with ID: " + command.productId().value()));
+
+        if (command.detailsJson() != null && !command.detailsJson().isBlank()) {
+            product.updateDetails(ProductDetails.of(command.detailsJson()));
+        } else {
+            product.updateDetails(null);
+        }
+        productRepository.save(product);
+    }
 }
+

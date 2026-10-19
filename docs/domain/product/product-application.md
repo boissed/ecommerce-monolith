@@ -198,8 +198,8 @@ void
 |:---|:---|:---|:---|:---|
 | UC-1: Create Product | 🟢 Done | `createProduct()` | `Product.create()` | 🟢 Done |
 | UC-2: Get Product by ID | 🟢 Done | `getProduct()` | Repository Read | 🟢 Done |
-| UC-3: Change Product Price | 🔴 TODO | `changeProductPrice()` | `Product.changePrice()` | 🔴 TODO |
-| UC-4: Update Product Details | 🔴 TODO | `updateProductDetails()` | `Product.updateDetails()` | 🔴 TODO |
+| UC-3: Change Product Price | 🟢 Done | `changeProductPrice()` | `Product.changePrice()` | 🟢 Done |
+| UC-4: Update Product Details | 🟢 Done | `updateProductDetails()` | `Product.updateDetails()` | 🟢 Done |
 | UC-5: Attach Product Image | 🔴 TODO | `attachProductImage()` | `Product.attachImage()` | 🔴 TODO |
 | UC-6: Cross-Context Queries | 🔴 TODO | `getProductPrices()`, `getProductNames()` | Repository Batch Read | 🔴 TODO |
 

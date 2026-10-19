@@ -22,8 +22,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("Product Application Service - Unit Tests")
@@ -130,5 +129,123 @@ class ProductApplicationServiceTest {
         assertThatThrownBy(() -> productService.getProduct(query))
                 .isInstanceOf(ProductNotFoundException.class)
                 .hasMessageContaining("999");
+    }
+
+    @Test
+    @DisplayName("Should change product price successfully and save updated entity")
+    void should_change_product_price_successfully() {
+        // Given
+        ProductId productId = new ProductId(100L);
+        Product product = Product.reconstitute(
+                productId,
+                "Mechanical Keyboard",
+                new Money(new BigDecimal("129.99")),
+                null,
+                null
+        );
+
+        when(productRepository.findById(productId)).thenReturn(Optional.of(product));
+
+        Money newPrice = new Money(new BigDecimal("149.99"));
+        ChangeProductPriceCommand command = new ChangeProductPriceCommand(productId, newPrice);
+
+        // When
+        productService.changeProductPrice(command);
+
+        // Then
+        assertThat(product.unitPrice()).isEqualTo(newPrice);
+        verify(productRepository).save(product);
+    }
+
+    @Test
+    @DisplayName("Should throw ProductNotFoundException when changing price of non-existent product")
+    void should_throw_exception_when_changing_price_of_non_existent_product() {
+        // Given
+        ProductId nonExistentId = new ProductId(999L);
+        when(productRepository.findById(nonExistentId)).thenReturn(Optional.empty());
+
+        ChangeProductPriceCommand command = new ChangeProductPriceCommand(
+                nonExistentId,
+                new Money(new BigDecimal("99.99"))
+        );
+
+        // When & Then
+        assertThatThrownBy(() -> productService.changeProductPrice(command))
+                .isInstanceOf(ProductNotFoundException.class)
+                .hasMessageContaining("999");
+
+        verify(productRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("Should update product details successfully and save updated entity")
+    void should_update_product_details_successfully() {
+        // Given
+        ProductId productId = new ProductId(100L);
+        Product product = Product.reconstitute(
+                productId,
+                "Mechanical Keyboard",
+                new Money(new BigDecimal("129.99")),
+                null,
+                null
+        );
+
+        when(productRepository.findById(productId)).thenReturn(Optional.of(product));
+
+        String detailsJson = "{\"layout\": \"ANSI\", \"wireless\": true}";
+        UpdateProductDetailsCommand command = new UpdateProductDetailsCommand(productId, detailsJson);
+
+        // When
+        productService.updateProductDetails(command);
+
+        // Then
+        assertThat(product.details()).isNotNull();
+        assertThat(product.details().value()).isEqualTo(detailsJson);
+        verify(productRepository).save(product);
+    }
+
+    @Test
+    @DisplayName("Should clear product details when details JSON is null or blank")
+    void should_clear_product_details_when_json_is_null() {
+        // Given
+        ProductId productId = new ProductId(100L);
+        Product product = Product.reconstitute(
+                productId,
+                "Mechanical Keyboard",
+                new Money(new BigDecimal("129.99")),
+                ProductDetails.of("{\"layout\": \"ANSI\"}"),
+                null
+        );
+
+        when(productRepository.findById(productId)).thenReturn(Optional.of(product));
+
+        UpdateProductDetailsCommand command = new UpdateProductDetailsCommand(productId, null);
+
+        // When
+        productService.updateProductDetails(command);
+
+        // Then
+        assertThat(product.details()).isNull();
+        verify(productRepository).save(product);
+    }
+
+    @Test
+    @DisplayName("Should throw ProductNotFoundException when updating details of non-existent product")
+    void should_throw_exception_when_updating_details_of_non_existent_product() {
+        // Given
+        ProductId nonExistentId = new ProductId(999L);
+        when(productRepository.findById(nonExistentId)).thenReturn(Optional.empty());
+
+        UpdateProductDetailsCommand command = new UpdateProductDetailsCommand(
+                nonExistentId,
+                "{\"color\": \"black\"}"
+        );
+
+        // When & Then
+        assertThatThrownBy(() -> productService.updateProductDetails(command))
+                .isInstanceOf(ProductNotFoundException.class)
+                .hasMessageContaining("999");
+
+        verify(productRepository, never()).save(any());
     }
 }
