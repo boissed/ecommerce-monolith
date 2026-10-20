@@ -162,9 +162,6 @@ create table ORDER_ITEMS (
 ---
 
 ## Test Strategy (Infrastructure Integration Tests)
-// ... existing code ...
-
-## Test Strategy (Infrastructure Integration Tests)
 - with running against local Oracle instance (`FREEPDB1`). **Test Slice:**`@DataJpaTest``@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)`
 - **Transaction Rollback:** Automatic rollback on each test via `@Transactional`.
 - **Scope:** Verify entity mappings, table/column constraints, cascade operations, and converter transformations.
