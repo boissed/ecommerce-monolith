@@ -2,7 +2,7 @@ package com.ecommerce.product.infrastructure.persistence;
 
 import jakarta.persistence.*;
 import java.math.BigDecimal;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "PRODUCTS")
@@ -37,7 +37,7 @@ public class ProductJpaEntity {
     private String imageCharset;
 
     @Column(name = "IMAGE_LAST_UPDATED")
-    private LocalDate imageLastUpdated;
+    private LocalDateTime imageLastUpdated;
 
     public Long getId() {
         return id;
@@ -103,11 +103,9 @@ public class ProductJpaEntity {
         this.imageCharset = imageCharset;
     }
 
-    public LocalDate getImageLastUpdated() {
-        return imageLastUpdated;
-    }
+    public LocalDateTime getImageLastUpdated() {return imageLastUpdated; }
 
-    public void setImageLastUpdated(LocalDate imageLastUpdated) {
+    public void setImageLastUpdated(LocalDateTime imageLastUpdated) {
         this.imageLastUpdated = imageLastUpdated;
     }
 }
