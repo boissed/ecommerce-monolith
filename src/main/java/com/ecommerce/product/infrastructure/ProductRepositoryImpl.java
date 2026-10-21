@@ -31,6 +31,9 @@ public class ProductRepositoryImpl implements ProductRepository {
 
     @Override
     public Optional<Product> findById(ProductId id) {
+        if (id == null || id.value() == null) {
+            return Optional.empty();
+        }
         return jpaRepository.findById(id.value()).map(this::toDomain);
     }
 

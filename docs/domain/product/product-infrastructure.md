@@ -122,18 +122,21 @@ create table PRODUCTS (
 - **Behavior:**
     - Extracts numeric Long IDs and executes batch query (`IN (:ids)`).
     - Maps resulting entities to a list of domain aggregates.
+---
 
 ## Implementation Status
 
 | Operation | Status | Repository Method | Target Implementation | Test Case |
 | :--- | :--- | :--- | :--- | :--- |
-| INFRA-1: Save New Product | 🔴 TODO | `save(Product)` | `ProductRepositoryImpl` | `should_save_new_product_and_return_with_generated_id()` |
-| INFRA-2: Save with Details & Image | 🔴 TODO | `save(Product)` | `ProductRepositoryImpl` | `should_save_and_retrieve_product_with_details_and_image()` |
-| INFRA-3: Update Existing Product | 🔴 TODO | `save(Product)` | `ProductRepositoryImpl` | `should_update_existing_product()` |
-| INFRA-4: Find by ID | 🔴 TODO | `findById(ProductId)` | `ProductRepositoryImpl` | `should_find_product_by_id()`<br>`should_return_empty_when_product_not_found()` |
-| INFRA-5: Find All by IDs (Batch) | 🔴 TODO | `findAllById(Iterable<ProductId>)` | `ProductRepositoryImpl` | `should_find_all_products_by_ids()` |
+| INFRA-1: Save New Product | 🟢 Done | `save(Product)` | `ProductRepositoryImpl` | ✅ `should_save_new_product_and_return_with_generated_id()` |
+| INFRA-2: Save with Details & Image | 🟢 Done | `save(Product)` | `ProductRepositoryImpl` | ✅ `should_save_and_retrieve_product_with_details_and_image()` |
+| INFRA-3: Update Existing Product | 🟢 Done | `save(Product)` | `ProductRepositoryImpl` | ✅ `should_update_existing_product()` |
+| INFRA-4: Find by ID | 🟢 Done | `findById(ProductId)` | `ProductRepositoryImpl` | ✅ `should_find_product_by_id()`<br>✅ `should_return_empty_when_product_not_found()` |
+| INFRA-5: Find All by IDs (Batch) | 🟢 Done | `findAllById(Iterable<ProductId>)` | `ProductRepositoryImpl` | ✅ `should_find_all_products_by_ids()` |
 
 *Legend: 🔴 TODO | 🟡 In Progress | 🟢 Done*
+
+---
 
 ### Test Strategy (Infrastructure Integration Tests)
 
@@ -147,4 +150,3 @@ create table PRODUCTS (
 - [Product Domain Business Rules](product-domain.md) - Domain layer business rules and invariants
 - [Product Application Layer](product-application.md) - Use cases and orchestration
 - [Product API Layer](product-api.md) *(Upcoming)*
- 
