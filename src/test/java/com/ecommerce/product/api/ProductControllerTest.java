@@ -260,6 +260,58 @@ class ProductControllerTest {
             verify(productService, never()).changeProductPrice(any());
         }
     }
+
+    @Nested
+    @DisplayName("PUT /api/products/{id}/details - Update Product Details")
+    class UpdateProductDetailsTests {
+
+        @Test
+        @DisplayName("API-7: should return 204 No Content when updating product details successfully")
+        void should_return_204_when_updating_product_details() throws Exception {
+            // Given
+            Long productId = 1001L;
+            String detailsJson = "{\"switch\":\"linear\",\"connectivity\":\"wireless\"}";
+            String requestBody = """
+                    {
+                        "detailsJson": "{\\"switch\\":\\"linear\\",\\"connectivity\\":\\"wireless\\"}"
+                    }
+                    """;
+
+            // When & Then
+            mockMvc.perform(put("/api/products/{id}/details", productId)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(requestBody))
+                    .andExpect(status().isNoContent());
+
+            verify(productService).updateProductDetails(new UpdateProductDetailsCommand(
+                    new ProductId(productId),
+                    detailsJson
+            ));
+        }
+
+        @Test
+        @DisplayName("API-7: should return 204 No Content when clearing product details with null")
+        void should_return_204_when_clearing_product_details() throws Exception {
+            // Given
+            Long productId = 1001L;
+            String requestBody = """
+                    {
+                        "detailsJson": null
+                    }
+                    """;
+
+            // When & Then
+            mockMvc.perform(put("/api/products/{id}/details", productId)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(requestBody))
+                    .andExpect(status().isNoContent());
+
+            verify(productService).updateProductDetails(new UpdateProductDetailsCommand(
+                    new ProductId(productId),
+                    null
+            ));
+        }
+    }
 }
 
 

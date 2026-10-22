@@ -46,4 +46,16 @@ public class ProductController {
         productService.changeProductPrice(command);
         return ResponseEntity.noContent().build();
     }
+
+    @PutMapping("/{id}/details")
+    public ResponseEntity<Void> updateDetails(
+            @PathVariable Long id,
+            @RequestBody UpdateProductDetailsRequest request) {
+        UpdateProductDetailsCommand command = new UpdateProductDetailsCommand(
+                new ProductId(id),
+                request.detailsJson()
+        );
+        productService.updateProductDetails(command);
+        return ResponseEntity.noContent().build();
+    }
 }
