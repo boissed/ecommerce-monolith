@@ -1,9 +1,6 @@
 package com.ecommerce.product.api;
 
-import com.ecommerce.product.application.CreateProductCommand;
-import com.ecommerce.product.application.GetProductQuery;
-import com.ecommerce.product.application.ProductApplicationService;
-import com.ecommerce.product.application.ProductResponse;
+import com.ecommerce.product.application.*;
 import com.ecommerce.product.domain.exception.ProductNotFoundException;
 import com.ecommerce.shared.api.GlobalExceptionHandler;
 import com.ecommerce.shared.domain.Money;
@@ -22,8 +19,7 @@ import java.math.BigDecimal;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -194,6 +190,35 @@ class ProductControllerTest {
                     .andExpect(jsonPath("$.detail").value("Product not found with ID: " + nonExistentId));
         }
     }
+
+    @Nested
+    @DisplayName("PATCH /api/products/{id}/price - Change Product Price")
+    class ChangeProductPriceTests {
+
+        @Test
+        @DisplayName("API-5: should return 204 No Content when changing product price successfully")
+        void should_return_204_when_changing_product_price() throws Exception {
+            // Given
+            Long productId = 1001L;
+            String requestBody = """
+                    {
+                        "unitPrice": 149.99
+                    }
+                    """;
+
+            // When & Then
+            mockMvc.perform(patch("/api/products/{id}/price", productId)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(requestBody))
+                    .andExpect(status().isNoContent());
+
+            verify(productService).changeProductPrice(new ChangeProductPriceCommand(
+                    new ProductId(productId),
+                    new Money(new BigDecimal("149.99"))
+            ));
+        }
+    }
 }
+
 
 

@@ -130,11 +130,13 @@ All errors return `application/problem+json`:
 | **API-2** | `should_return_400_when_create_product_request_is_invalid()` | Validation Handler / Request DTO | 🟢 Done |
 | **API-3** | `should_return_200_and_product_details_when_product_exists()` | `ProductController.getProduct` | 🟢 Done |
 | **API-4** | `should_return_404_when_product_not_found()` | Exception Advice (`ProductNotFoundException`) | 🟢 Done |
-| **API-5** | `should_return_204_when_changing_product_price()` | `ProductController.changePrice` | 🔴 TODO |
+| **API-5** | `should_return_204_when_changing_product_price()` | `ProductController.changePrice` | 🟢 Done |
 | **API-6** | `should_return_400_when_change_price_request_is_invalid()` | Validation Handler / Request DTO | 🔴 TODO |
 | **API-7** | `should_return_204_when_updating_product_details()` | `ProductController.updateDetails` | 🔴 TODO |
 | **API-8** | `should_return_204_when_uploading_product_image()` | `ProductController.attachImage` | 🔴 TODO |
 | **API-9** | `should_return_400_when_domain_validation_fails()` | Exception Advice (`ProductValidationException`) | 🔴 TODO |
+
+*Legend: 🔴 TODO | 🟡 In Progress | 🟢 Done*
 
 *Legend: 🔴 TODO | 🟡 In Progress | 🟢 Done*
 
