@@ -12,10 +12,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
@@ -312,6 +314,39 @@ class ProductControllerTest {
             ));
         }
     }
+
+    @Nested
+    @DisplayName("POST /api/products/{id}/image - Attach Product Image")
+    class AttachProductImageTests {
+
+        @Test
+        @DisplayName("API-8: should return 204 No Content when uploading product image successfully")
+        void should_return_204_when_uploading_product_image() throws Exception {
+            // Given
+            Long productId = 1001L;
+            byte[] imageBytes = new byte[]{1, 2, 3, 4};
+            MockMultipartFile file = new MockMultipartFile(
+                    "file",
+                    "keyboard.png",
+                    "image/png",
+                    imageBytes
+            );
+
+            // When & Then
+            mockMvc.perform(multipart("/api/products/{id}/image", productId)
+                            .file(file))
+                    .andExpect(status().isNoContent());
+
+            verify(productService).attachProductImage(new AttachProductImageCommand(
+                    new ProductId(productId),
+                    imageBytes,
+                    "image/png",
+                    "keyboard.png",
+                    StandardCharsets.UTF_8.name()
+            ));
+        }
+    }
 }
+
 
 

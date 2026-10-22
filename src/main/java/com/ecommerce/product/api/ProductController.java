@@ -5,10 +5,14 @@ import com.ecommerce.shared.domain.Money;
 import com.ecommerce.shared.domain.ProductId;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.net.URI;
+import java.nio.charset.StandardCharsets;
 
 @RestController
 @RequestMapping("/api/products")
@@ -56,6 +60,21 @@ public class ProductController {
                 request.detailsJson()
         );
         productService.updateProductDetails(command);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping(value = "/{id}/image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<Void> attachImage(
+            @PathVariable Long id,
+            @RequestParam("file") MultipartFile file) throws IOException {
+        AttachProductImageCommand command = new AttachProductImageCommand(
+                new ProductId(id),
+                file.getBytes(),
+                file.getContentType(),
+                file.getOriginalFilename(),
+                StandardCharsets.UTF_8.name()
+        );
+        productService.attachProductImage(command);
         return ResponseEntity.noContent().build();
     }
 }

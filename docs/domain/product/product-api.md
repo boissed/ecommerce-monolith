@@ -133,7 +133,7 @@ All errors return `application/problem+json`:
 | **API-5** | `should_return_204_when_changing_product_price()` | `ProductController.changePrice` | 🟢 Done |
 | **API-6** | `should_return_400_when_change_price_request_is_invalid()` | Validation Handler / Request DTO | 🟢 Done |
 | **API-7** | `should_return_204_when_updating_product_details()` | `ProductController.updateDetails` | 🟢 Done |
-| **API-8** | `should_return_204_when_uploading_product_image()` | `ProductController.attachImage` | 🔴 TODO |
+| **API-8** | `should_return_204_when_uploading_product_image()` | `ProductController.attachImage` | 🟢 Done |
 | **API-9** | `should_return_400_when_domain_validation_fails()` | Exception Advice (`ProductValidationException`) | 🔴 TODO |
 
 *Legend: 🔴 TODO | 🟡 In Progress | 🟢 Done*
