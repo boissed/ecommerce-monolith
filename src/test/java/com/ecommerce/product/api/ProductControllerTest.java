@@ -18,8 +18,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.math.BigDecimal;
 
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -68,6 +67,74 @@ class ProductControllerTest {
                     new Money(new BigDecimal("129.99")),
                     "{\"switch\":\"tactile\"}"
             ));
+        }
+
+        @Test
+        @DisplayName("API-2: should return 400 Bad Request when name is blank")
+        void should_return_400_when_name_is_blank() throws Exception {
+            // Given
+            String invalidRequestBody = """
+                    {
+                        "name": "",
+                        "unitPrice": 129.99
+                    }
+                    """;
+
+            // When & Then
+            mockMvc.perform(post("/api/products")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(invalidRequestBody))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.status").value(400))
+                    .andExpect(jsonPath("$.title").value("Bad Request"))
+                    .andExpect(jsonPath("$.errors.name").value("Product name cannot be blank"));
+
+            verify(productService, never()).createProduct(any());
+        }
+
+        @Test
+        @DisplayName("API-2: should return 400 Bad Request when unitPrice is null")
+        void should_return_400_when_unit_price_is_null() throws Exception {
+            // Given
+            String invalidRequestBody = """
+                    {
+                        "name": "Wireless Mechanical Keyboard"
+                    }
+                    """;
+
+            // When & Then
+            mockMvc.perform(post("/api/products")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(invalidRequestBody))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.status").value(400))
+                    .andExpect(jsonPath("$.title").value("Bad Request"))
+                    .andExpect(jsonPath("$.errors.unitPrice").value("Unit price cannot be null"));
+
+            verify(productService, never()).createProduct(any());
+        }
+
+        @Test
+        @DisplayName("API-2: should return 400 Bad Request when unitPrice is not positive")
+        void should_return_400_when_unit_price_is_not_positive() throws Exception {
+            // Given
+            String invalidRequestBody = """
+                    {
+                        "name": "Wireless Mechanical Keyboard",
+                        "unitPrice": 0.00
+                    }
+                    """;
+
+            // When & Then
+            mockMvc.perform(post("/api/products")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(invalidRequestBody))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.status").value(400))
+                    .andExpect(jsonPath("$.title").value("Bad Request"))
+                    .andExpect(jsonPath("$.errors.unitPrice").value("Unit price must be positive"));
+
+            verify(productService, never()).createProduct(any());
         }
     }
 }
