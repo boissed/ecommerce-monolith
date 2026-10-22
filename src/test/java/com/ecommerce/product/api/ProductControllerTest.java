@@ -2,6 +2,7 @@ package com.ecommerce.product.api;
 
 import com.ecommerce.product.application.*;
 import com.ecommerce.product.domain.exception.ProductNotFoundException;
+import com.ecommerce.product.domain.exception.ProductValidationException;
 import com.ecommerce.shared.api.GlobalExceptionHandler;
 import com.ecommerce.shared.domain.Money;
 import com.ecommerce.shared.domain.ProductId;
@@ -346,7 +347,37 @@ class ProductControllerTest {
             ));
         }
     }
+
+    @Nested
+    @DisplayName("Domain Validation Exception Handling")
+    class DomainValidationExceptionTests {
+
+        @Test
+        @DisplayName("API-9: should return 400 Bad Request when domain validation fails on update details")
+        void should_return_400_when_domain_validation_fails() throws Exception {
+            // Given
+            Long productId = 1001L;
+            String invalidJson = "invalid-json";
+            String requestBody = """
+                    {
+                        "detailsJson": "invalid-json"
+                    }
+                    """;
+
+            doThrow(new ProductValidationException("Product details must be valid JSON"))
+                    .when(productService).updateProductDetails(new UpdateProductDetailsCommand(
+                            new ProductId(productId),
+                            invalidJson
+                    ));
+
+            // When & Then
+            mockMvc.perform(put("/api/products/{id}/details", productId)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(requestBody))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.status").value(400))
+                    .andExpect(jsonPath("$.title").value("Bad Request"))
+                    .andExpect(jsonPath("$.detail").value("Product details must be valid JSON"));
+        }
+    }
 }
-
-
-
