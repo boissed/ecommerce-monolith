@@ -126,7 +126,7 @@ All errors return `application/problem+json`:
 
 | Step | Test Case | Target Component | Status |
 | :--- | :--- | :--- | :--- |
-| **API-1** | `should_return_201_when_create_product_is_valid()` | `ProductController.createProduct` | 🔴 TODO |
+| **API-1** | `should_return_201_when_create_product_is_valid()` | `ProductController.createProduct` | 🟢 Done |
 | **API-2** | `should_return_400_when_create_product_request_is_invalid()` | Validation Handler / Request DTO | 🔴 TODO |
 | **API-3** | `should_return_200_and_product_details_when_product_exists()` | `ProductController.getProduct` | 🔴 TODO |
 | **API-4** | `should_return_404_when_product_not_found()` | Exception Advice (`ProductNotFoundException`) | 🔴 TODO |
