@@ -4,6 +4,7 @@ import com.ecommerce.product.application.CreateProductCommand;
 import com.ecommerce.product.application.GetProductQuery;
 import com.ecommerce.product.application.ProductApplicationService;
 import com.ecommerce.product.application.ProductResponse;
+import com.ecommerce.product.domain.exception.ProductNotFoundException;
 import com.ecommerce.shared.api.GlobalExceptionHandler;
 import com.ecommerce.shared.domain.Money;
 import com.ecommerce.shared.domain.ProductId;
@@ -176,6 +177,23 @@ class ProductControllerTest {
 
             verify(productService).getProduct(new GetProductQuery(new ProductId(productId)));
         }
+
+        @Test
+        @DisplayName("API-4: should return 404 Not Found when product does not exist")
+        void should_return_404_when_product_not_found() throws Exception {
+            // Given
+            Long nonExistentId = 9999L;
+            when(productService.getProduct(new GetProductQuery(new ProductId(nonExistentId))))
+                    .thenThrow(new ProductNotFoundException(new ProductId(nonExistentId)));
+
+            // When & Then
+            mockMvc.perform(get("/api/products/{id}", nonExistentId))
+                    .andExpect(status().isNotFound())
+                    .andExpect(jsonPath("$.status").value(404))
+                    .andExpect(jsonPath("$.title").value("Not Found"))
+                    .andExpect(jsonPath("$.detail").value("Product not found with ID: " + nonExistentId));
+        }
     }
 }
+
 
