@@ -1,7 +1,9 @@
 package com.ecommerce.product.api;
 
 import com.ecommerce.product.application.CreateProductCommand;
+import com.ecommerce.product.application.GetProductQuery;
 import com.ecommerce.product.application.ProductApplicationService;
+import com.ecommerce.product.application.ProductResponse;
 import com.ecommerce.shared.api.GlobalExceptionHandler;
 import com.ecommerce.shared.domain.Money;
 import com.ecommerce.shared.domain.ProductId;
@@ -19,6 +21,7 @@ import java.math.BigDecimal;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -137,4 +140,42 @@ class ProductControllerTest {
             verify(productService, never()).createProduct(any());
         }
     }
+
+    @Nested
+    @DisplayName("GET /api/products/{id} - Get Product Details")
+    class GetProductDetailsTests {
+
+        @Test
+        @DisplayName("API-3: should return 200 OK and product details when product exists")
+        void should_return_200_and_product_details_when_product_exists() throws Exception {
+            // Given
+            Long productId = 1001L;
+            ProductResponse responseDto = new ProductResponse(
+                    new ProductId(productId),
+                    "Wireless Mechanical Keyboard",
+                    new Money(new BigDecimal("129.99")),
+                    "{\"switch\":\"tactile\"}",
+                    true,
+                    "keyboard.png",
+                    "image/png"
+            );
+
+            when(productService.getProduct(new GetProductQuery(new ProductId(productId))))
+                    .thenReturn(responseDto);
+
+            // When & Then
+            mockMvc.perform(get("/api/products/{id}", productId))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.id").value(productId))
+                    .andExpect(jsonPath("$.name").value("Wireless Mechanical Keyboard"))
+                    .andExpect(jsonPath("$.unitPrice").value(129.99))
+                    .andExpect(jsonPath("$.detailsJson").value("{\"switch\":\"tactile\"}"))
+                    .andExpect(jsonPath("$.hasImage").value(true))
+                    .andExpect(jsonPath("$.imageFilename").value("keyboard.png"))
+                    .andExpect(jsonPath("$.imageMimeType").value("image/png"));
+
+            verify(productService).getProduct(new GetProductQuery(new ProductId(productId)));
+        }
+    }
 }
+
