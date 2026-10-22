@@ -217,8 +217,49 @@ class ProductControllerTest {
                     new Money(new BigDecimal("149.99"))
             ));
         }
+
+        @Test
+        @DisplayName("API-6: should return 400 Bad Request when unitPrice is null")
+        void should_return_400_when_unit_price_is_null() throws Exception {
+            // Given
+            Long productId = 1001L;
+            String invalidRequestBody = "{}";
+
+            // When & Then
+            mockMvc.perform(patch("/api/products/{id}/price", productId)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(invalidRequestBody))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.status").value(400))
+                    .andExpect(jsonPath("$.title").value("Bad Request"))
+                    .andExpect(jsonPath("$.errors.unitPrice").value("Unit price cannot be null"));
+
+            verify(productService, never()).changeProductPrice(any());
+        }
+
+        @Test
+        @DisplayName("API-6: should return 400 Bad Request when unitPrice is zero or negative")
+        void should_return_400_when_unit_price_is_not_positive() throws Exception {
+            // Given
+            Long productId = 1001L;
+            String invalidRequestBody = """
+                    {
+                        "unitPrice": -10.00
+                    }
+                    """;
+
+            // When & Then
+            mockMvc.perform(patch("/api/products/{id}/price", productId)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(invalidRequestBody))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.status").value(400))
+                    .andExpect(jsonPath("$.title").value("Bad Request"))
+                    .andExpect(jsonPath("$.errors.unitPrice").value("Unit price must be positive"));
+
+            verify(productService, never()).changeProductPrice(any());
+        }
     }
 }
-
 
 
