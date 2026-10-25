@@ -17,6 +17,7 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class ProductApplicationServiceImpl implements ProductApplicationService {
 
     private final ProductRepository productRepository;
@@ -35,7 +36,6 @@ public class ProductApplicationServiceImpl implements ProductApplicationService 
     }
 
     @Override
-    @Transactional(readOnly = true)
     public ProductResponse getProduct(GetProductQuery query) {
         Product product = productRepository.findById(query.productId())
                 .orElseThrow(() -> new ProductNotFoundException("Product not found with ID: " + query.productId().value()));
@@ -84,7 +84,6 @@ public class ProductApplicationServiceImpl implements ProductApplicationService 
     }
 
     @Override
-    @Transactional(readOnly = true)
     public Map<ProductId, Money> getProductPrices(List<ProductId> productIds) {
         if (productIds == null || productIds.isEmpty()) {
             return Map.of();
@@ -94,7 +93,6 @@ public class ProductApplicationServiceImpl implements ProductApplicationService 
     }
 
     @Override
-    @Transactional(readOnly = true)
     public Map<ProductId, String> getProductNames(List<ProductId> productIds) {
         if (productIds == null || productIds.isEmpty()) {
             return Map.of();
