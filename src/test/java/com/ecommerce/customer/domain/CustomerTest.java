@@ -121,4 +121,23 @@ class CustomerTest {
         assertThat(customer.email()).isEqualTo("john.doe@example.com");
         assertThat(customer.fullName()).isEqualTo("John Doe");
     }
+
+    @Test
+    void should_verify_customer_equality() {
+        CustomerId customerId = new CustomerId(1L);
+
+        Customer customer = Customer.create(customerId, "john.doe@example.com", "John Doe");
+        Customer sameCustomer = Customer.create(customerId, "john.updated@example.com", "John Updated");
+        Customer differentCustomer = Customer.create(new CustomerId(2L), "jane.doe@example.com", "Jane Doe");
+
+        assertThat(customer).isEqualTo(sameCustomer);
+        assertThat(customer).hasSameHashCodeAs(sameCustomer);
+        assertThat(customer).isNotEqualTo(differentCustomer);
+
+        Customer newCustomer = Customer.create("new.customer@example.com", "New Customer");
+        Customer anotherNewCustomer = Customer.create("new.customer@example.com", "New Customer");
+
+        assertThat(newCustomer).isEqualTo(newCustomer);
+        assertThat(newCustomer).isNotEqualTo(anotherNewCustomer);
+    }
 }

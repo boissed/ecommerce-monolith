@@ -114,7 +114,7 @@ It encapsulates personal identification and contact information, mapping directl
 | **Category 2: Profile Management** | | | |
 | 2.1 - Update Profile | 🟢 Done | ✅ `should_update_customer_profile()`<br>✅ `should_throw_exception_when_updating_profile_with_invalid_attributes()` | `Customer.updateProfile(...)` |
 | **Category 3: Identity & Equality** | | | |
-| 3.1 - Customer Equality | 🔴 TODO | ⬜ `should_verify_customer_equality()` | `Customer.equals()` & `Customer.hashCode()` |
+| 3.1 - Customer Equality | 🟢 Done | ✅ `should_verify_customer_equality()` | `Customer.equals()` & `Customer.hashCode()` |
 
 *Legend: 🔴 TODO | 🟡 In Progress | 🟢 Done*
 

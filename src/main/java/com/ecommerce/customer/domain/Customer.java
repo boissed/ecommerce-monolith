@@ -3,6 +3,7 @@ package com.ecommerce.customer.domain;
 import com.ecommerce.customer.domain.exception.CustomerValidationException;
 import com.ecommerce.shared.domain.CustomerId;
 
+import java.util.Objects;
 import java.util.regex.Pattern;
 
 public class Customer {
@@ -90,5 +91,23 @@ public class Customer {
 
     public String fullName() {
         return fullName;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+
+        Customer customer = (Customer) o;
+        if (id == null || customer.id == null) {
+            return false;
+        }
+
+        return Objects.equals(id, customer.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return id == null ? System.identityHashCode(this) : Objects.hash(id);
     }
 }
