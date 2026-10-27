@@ -13,14 +13,36 @@ public class Customer {
     }
 
     public static Customer create(String email, String fullName) {
+        return create(null, email, fullName);
+    }
+
+    public static Customer create(CustomerId id, String email, String fullName) {
         validateEmail(email);
         validateFullName(fullName);
 
         Customer customer = new Customer();
-        customer.id = null;
+        customer.id = id;
         customer.email = email;
         customer.fullName = fullName;
         return customer;
+    }
+
+    public static Customer reconstitute(CustomerId id, String email, String fullName) {
+        validateIdForReconstitution(id);
+        validateEmail(email);
+        validateFullName(fullName);
+
+        Customer customer = new Customer();
+        customer.id = id;
+        customer.email = email;
+        customer.fullName = fullName;
+        return customer;
+    }
+
+    private static void validateIdForReconstitution(CustomerId id) {
+        if (id == null) {
+            throw new CustomerValidationException("Customer ID cannot be null when reconstituting");
+        }
     }
 
     private static void validateEmail(String email) {

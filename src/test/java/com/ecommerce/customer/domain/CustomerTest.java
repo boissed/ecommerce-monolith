@@ -1,8 +1,11 @@
 package com.ecommerce.customer.domain;
 
+import com.ecommerce.customer.domain.exception.CustomerValidationException;
+import com.ecommerce.shared.domain.CustomerId;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class CustomerTest {
 
@@ -13,5 +16,34 @@ class CustomerTest {
         assertThat(customer.id()).isNull();
         assertThat(customer.email()).isEqualTo("john.doe@example.com");
         assertThat(customer.fullName()).isEqualTo("John Doe");
+    }
+
+    @Test
+    void should_create_customer_with_pre_assigned_id() {
+        CustomerId customerId = new CustomerId(1L);
+
+        Customer customer = Customer.create(customerId, "john.doe@example.com", "John Doe");
+
+        assertThat(customer.id()).isEqualTo(customerId);
+        assertThat(customer.email()).isEqualTo("john.doe@example.com");
+        assertThat(customer.fullName()).isEqualTo("John Doe");
+    }
+
+    @Test
+    void should_reconstitute_customer() {
+        CustomerId customerId = new CustomerId(1L);
+
+        Customer customer = Customer.reconstitute(customerId, "john.doe@example.com", "John Doe");
+
+        assertThat(customer.id()).isEqualTo(customerId);
+        assertThat(customer.email()).isEqualTo("john.doe@example.com");
+        assertThat(customer.fullName()).isEqualTo("John Doe");
+    }
+
+    @Test
+    void should_throw_exception_when_reconstituting_with_null_id() {
+        assertThatThrownBy(() -> Customer.reconstitute(null, "john.doe@example.com", "John Doe"))
+                .isInstanceOf(CustomerValidationException.class)
+                .hasMessage("Customer ID cannot be null when reconstituting");
     }
 }
