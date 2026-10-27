@@ -46,4 +46,31 @@ class CustomerTest {
                 .isInstanceOf(CustomerValidationException.class)
                 .hasMessage("Customer ID cannot be null when reconstituting");
     }
+
+    @Test
+    void should_throw_exception_when_email_is_invalid() {
+        assertThatThrownBy(() -> Customer.create(null, "John Doe"))
+                .isInstanceOf(CustomerValidationException.class)
+                .hasMessage("Email address cannot be null or blank");
+
+        assertThatThrownBy(() -> Customer.create("", "John Doe"))
+                .isInstanceOf(CustomerValidationException.class)
+                .hasMessage("Email address cannot be null or blank");
+
+        assertThatThrownBy(() -> Customer.create("   ", "John Doe"))
+                .isInstanceOf(CustomerValidationException.class)
+                .hasMessage("Email address cannot be null or blank");
+
+        assertThatThrownBy(() -> Customer.create("invalid-email", "John Doe"))
+                .isInstanceOf(CustomerValidationException.class)
+                .hasMessage("Email address format is invalid");
+
+        assertThatThrownBy(() -> Customer.create("john.doe@", "John Doe"))
+                .isInstanceOf(CustomerValidationException.class)
+                .hasMessage("Email address format is invalid");
+
+        assertThatThrownBy(() -> Customer.create("john.doe@example.com".repeat(20), "John Doe"))
+                .isInstanceOf(CustomerValidationException.class)
+                .hasMessage("Email address cannot exceed 255 characters");
+    }
 }

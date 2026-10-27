@@ -109,7 +109,7 @@ It encapsulates personal identification and contact information, mapping directl
 | :--- | :---: | :--- | :--- |
 | **Category 1: Creation & Reconstitution** | | | |
 | 1.1 - Valid Customer Creation | 🟢 Done | ✅ `should_create_customer_with_valid_attributes()`<br>✅ `should_create_customer_with_pre_assigned_id()`<br>✅ `should_reconstitute_customer()`<br>✅ `should_throw_exception_when_reconstituting_with_null_id()` | `Customer.create(...)`<br>`Customer.reconstitute(...)` |
-| 1.2 - Email Address Invariant | 🔴 TODO | ⬜ `should_throw_exception_when_email_is_invalid()` | `EmailAddress` / `Customer` validation |
+| 1.2 - Email Address Invariant | 🟢 Done | ✅ `should_throw_exception_when_email_is_invalid()` | `EmailAddress` / `Customer` validation |
 | 1.3 - Full Name Invariant | 🔴 TODO | ⬜ `should_throw_exception_when_full_name_is_invalid()` | `Customer` name validation |
 | **Category 2: Profile Management** | | | |
 | 2.1 - Update Profile | 🔴 TODO | ⬜ `should_update_customer_profile()`<br>⬜ `should_throw_exception_when_updating_profile_with_invalid_attributes()` | `Customer.updateProfile(...)` |

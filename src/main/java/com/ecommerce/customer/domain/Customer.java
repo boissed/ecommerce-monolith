@@ -3,7 +3,12 @@ package com.ecommerce.customer.domain;
 import com.ecommerce.customer.domain.exception.CustomerValidationException;
 import com.ecommerce.shared.domain.CustomerId;
 
+import java.util.regex.Pattern;
+
 public class Customer {
+
+    private static final int MAX_EMAIL_LENGTH = 255;
+    private static final Pattern EMAIL_PATTERN = Pattern.compile("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$");
 
     private CustomerId id;
     private String email;
@@ -48,6 +53,12 @@ public class Customer {
     private static void validateEmail(String email) {
         if (email == null || email.isBlank()) {
             throw new CustomerValidationException("Email address cannot be null or blank");
+        }
+        if (email.length() > MAX_EMAIL_LENGTH) {
+            throw new CustomerValidationException("Email address cannot exceed 255 characters");
+        }
+        if (!EMAIL_PATTERN.matcher(email).matches()) {
+            throw new CustomerValidationException("Email address format is invalid");
         }
     }
 
