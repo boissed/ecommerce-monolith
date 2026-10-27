@@ -73,4 +73,23 @@ class CustomerTest {
                 .isInstanceOf(CustomerValidationException.class)
                 .hasMessage("Email address cannot exceed 255 characters");
     }
+
+    @Test
+    void should_throw_exception_when_full_name_is_invalid() {
+        assertThatThrownBy(() -> Customer.create("john.doe@example.com", null))
+                .isInstanceOf(CustomerValidationException.class)
+                .hasMessage("Full name cannot be null or blank");
+
+        assertThatThrownBy(() -> Customer.create("john.doe@example.com", ""))
+                .isInstanceOf(CustomerValidationException.class)
+                .hasMessage("Full name cannot be null or blank");
+
+        assertThatThrownBy(() -> Customer.create("john.doe@example.com", "   "))
+                .isInstanceOf(CustomerValidationException.class)
+                .hasMessage("Full name cannot be null or blank");
+
+        assertThatThrownBy(() -> Customer.create("john.doe@example.com", "A".repeat(256)))
+                .isInstanceOf(CustomerValidationException.class)
+                .hasMessage("Full name cannot exceed 255 characters");
+    }
 }

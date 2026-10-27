@@ -8,6 +8,7 @@ import java.util.regex.Pattern;
 public class Customer {
 
     private static final int MAX_EMAIL_LENGTH = 255;
+    private static final int MAX_FULL_NAME_LENGTH = 255;
     private static final Pattern EMAIL_PATTERN = Pattern.compile("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$");
 
     private CustomerId id;
@@ -65,6 +66,9 @@ public class Customer {
     private static void validateFullName(String fullName) {
         if (fullName == null || fullName.isBlank()) {
             throw new CustomerValidationException("Full name cannot be null or blank");
+        }
+        if (fullName.length() > MAX_FULL_NAME_LENGTH) {
+            throw new CustomerValidationException("Full name cannot exceed 255 characters");
         }
     }
 
