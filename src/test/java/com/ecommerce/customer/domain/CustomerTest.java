@@ -92,4 +92,33 @@ class CustomerTest {
                 .isInstanceOf(CustomerValidationException.class)
                 .hasMessage("Full name cannot exceed 255 characters");
     }
+
+    @Test
+    void should_update_customer_profile() {
+        Customer customer = Customer.create("john.doe@example.com", "John Doe");
+
+        customer.updateProfile("jane.doe@example.com", "Jane Doe");
+
+        assertThat(customer.email()).isEqualTo("jane.doe@example.com");
+        assertThat(customer.fullName()).isEqualTo("Jane Doe");
+    }
+
+    @Test
+    void should_throw_exception_when_updating_profile_with_invalid_attributes() {
+        Customer customer = Customer.create("john.doe@example.com", "John Doe");
+
+        assertThatThrownBy(() -> customer.updateProfile("invalid-email", "Jane Doe"))
+                .isInstanceOf(CustomerValidationException.class)
+                .hasMessage("Email address format is invalid");
+
+        assertThat(customer.email()).isEqualTo("john.doe@example.com");
+        assertThat(customer.fullName()).isEqualTo("John Doe");
+
+        assertThatThrownBy(() -> customer.updateProfile("jane.doe@example.com", ""))
+                .isInstanceOf(CustomerValidationException.class)
+                .hasMessage("Full name cannot be null or blank");
+
+        assertThat(customer.email()).isEqualTo("john.doe@example.com");
+        assertThat(customer.fullName()).isEqualTo("John Doe");
+    }
 }

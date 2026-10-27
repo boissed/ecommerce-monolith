@@ -112,7 +112,7 @@ It encapsulates personal identification and contact information, mapping directl
 | 1.2 - Email Address Invariant | 🟢 Done | ✅ `should_throw_exception_when_email_is_invalid()` | `EmailAddress` / `Customer` validation |
 | 1.3 - Full Name Invariant | 🟢 Done | ✅ `should_throw_exception_when_full_name_is_invalid()` | `Customer` name validation |
 | **Category 2: Profile Management** | | | |
-| 2.1 - Update Profile | 🔴 TODO | ⬜ `should_update_customer_profile()`<br>⬜ `should_throw_exception_when_updating_profile_with_invalid_attributes()` | `Customer.updateProfile(...)` |
+| 2.1 - Update Profile | 🟢 Done | ✅ `should_update_customer_profile()`<br>✅ `should_throw_exception_when_updating_profile_with_invalid_attributes()` | `Customer.updateProfile(...)` |
 | **Category 3: Identity & Equality** | | | |
 | 3.1 - Customer Equality | 🔴 TODO | ⬜ `should_verify_customer_equality()` | `Customer.equals()` & `Customer.hashCode()` |
 

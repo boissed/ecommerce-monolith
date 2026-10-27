@@ -45,6 +45,14 @@ public class Customer {
         return customer;
     }
 
+    public void updateProfile(String email, String fullName) {
+        validateEmail(email);
+        validateFullName(fullName);
+
+        this.email = email;
+        this.fullName = fullName;
+    }
+
     private static void validateIdForReconstitution(CustomerId id) {
         if (id == null) {
             throw new CustomerValidationException("Customer ID cannot be null when reconstituting");
