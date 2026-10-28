@@ -2,6 +2,7 @@ package com.ecommerce.customer.application;
 
 import com.ecommerce.customer.domain.Customer;
 import com.ecommerce.customer.domain.CustomerRepository;
+import com.ecommerce.customer.domain.exception.DuplicateCustomerEmailException;
 import com.ecommerce.shared.domain.CustomerId;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -17,7 +18,10 @@ public class CustomerApplicationServiceImpl implements CustomerApplicationServic
     @Override
     @Transactional
     public CustomerId registerCustomer(RegisterCustomerCommand command) {
-        customerRepository.existsByEmail(command.email());
+        if (customerRepository.existsByEmail(command.email())) {
+            throw new DuplicateCustomerEmailException("Customer email already exists: " + command.email());
+        }
+
         Customer customer = Customer.create(command.email(), command.fullName());
         Customer savedCustomer = customerRepository.save(customer);
         return savedCustomer.id();

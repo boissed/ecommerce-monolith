@@ -2,6 +2,7 @@ package com.ecommerce.customer.application;
 
 import com.ecommerce.customer.domain.Customer;
 import com.ecommerce.customer.domain.CustomerRepository;
+import com.ecommerce.customer.domain.exception.DuplicateCustomerEmailException;
 import com.ecommerce.shared.domain.CustomerId;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -12,9 +13,9 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("Customer Application Service - Unit Tests")
@@ -64,5 +65,24 @@ class CustomerApplicationServiceTest {
         assertThat(savedCustomer.id()).isNull();
         assertThat(savedCustomer.email()).isEqualTo("john.doe@example.com");
         assertThat(savedCustomer.fullName()).isEqualTo("John Doe");
+    }
+
+    @Test
+    @DisplayName("Should throw exception when registering with existing email")
+    void should_throw_exception_when_registering_with_existing_email() {
+        // Given
+        RegisterCustomerCommand command = new RegisterCustomerCommand(
+                "john.doe@example.com",
+                "John Doe"
+        );
+
+        when(customerRepository.existsByEmail("john.doe@example.com")).thenReturn(true);
+
+        // When & Then
+        assertThatThrownBy(() -> customerService.registerCustomer(command))
+                .isInstanceOf(DuplicateCustomerEmailException.class)
+                .hasMessage("Customer email already exists: john.doe@example.com");
+
+        verify(customerRepository, never()).save(any(Customer.class));
     }
 }
