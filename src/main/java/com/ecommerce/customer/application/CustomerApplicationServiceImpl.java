@@ -41,4 +41,18 @@ public class CustomerApplicationServiceImpl implements CustomerApplicationServic
                 .orElseThrow(() -> new CustomerNotFoundException("Customer not found with email: " + query.email()));
         return CustomerResponse.from(customer);
     }
+
+    @Override
+    @Transactional
+    public void updateCustomerProfile(UpdateCustomerProfileCommand command) {
+        Customer customer = customerRepository.findById(command.customerId())
+                .orElseThrow(() -> new CustomerNotFoundException("Customer not found with ID: " + command.customerId().value()));
+
+        if (!customer.email().equals(command.email()) && customerRepository.existsByEmail(command.email())) {
+            throw new DuplicateCustomerEmailException("Customer email already exists: " + command.email());
+        }
+
+        customer.updateProfile(command.email(), command.fullName());
+        customerRepository.save(customer);
+    }
 }

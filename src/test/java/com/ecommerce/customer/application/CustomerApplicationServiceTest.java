@@ -167,4 +167,33 @@ class CustomerApplicationServiceTest {
                 .isInstanceOf(CustomerNotFoundException.class)
                 .hasMessage("Customer not found with email: missing.customer@example.com");
     }
+
+    @Test
+    @DisplayName("Should update customer profile")
+    void should_update_customer_profile() {
+        // Given
+        CustomerId customerId = new CustomerId(1L);
+        Customer customer = Customer.reconstitute(
+                customerId,
+                "john.doe@example.com",
+                "John Doe"
+        );
+
+        UpdateCustomerProfileCommand command = new UpdateCustomerProfileCommand(
+                customerId,
+                "john.updated@example.com",
+                "John Updated"
+        );
+
+        when(customerRepository.findById(customerId)).thenReturn(Optional.of(customer));
+        when(customerRepository.existsByEmail("john.updated@example.com")).thenReturn(false);
+
+        // When
+        customerService.updateCustomerProfile(command);
+
+        // Then
+        assertThat(customer.email()).isEqualTo("john.updated@example.com");
+        assertThat(customer.fullName()).isEqualTo("John Updated");
+        verify(customerRepository).save(customer);
+    }
 }
