@@ -12,6 +12,8 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.Optional;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -84,5 +86,29 @@ class CustomerApplicationServiceTest {
                 .hasMessage("Customer email already exists: john.doe@example.com");
 
         verify(customerRepository, never()).save(any(Customer.class));
+    }
+
+    @Test
+    @DisplayName("Should get customer by ID")
+    void should_get_customer_by_id() {
+        // Given
+        CustomerId customerId = new CustomerId(1L);
+        Customer customer = Customer.reconstitute(
+                customerId,
+                "john.doe@example.com",
+                "John Doe"
+        );
+
+        when(customerRepository.findById(customerId)).thenReturn(Optional.of(customer));
+        GetCustomerByIdQuery query = new GetCustomerByIdQuery(customerId);
+
+        // When
+        CustomerResponse response = customerService.getCustomerById(query);
+
+        // Then
+        assertThat(response).isNotNull();
+        assertThat(response.id()).isEqualTo(customerId);
+        assertThat(response.email()).isEqualTo("john.doe@example.com");
+        assertThat(response.fullName()).isEqualTo("John Doe");
     }
 }

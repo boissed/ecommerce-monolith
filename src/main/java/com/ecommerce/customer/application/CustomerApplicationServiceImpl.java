@@ -26,4 +26,10 @@ public class CustomerApplicationServiceImpl implements CustomerApplicationServic
         Customer savedCustomer = customerRepository.save(customer);
         return savedCustomer.id();
     }
+
+    @Override
+    public CustomerResponse getCustomerById(GetCustomerByIdQuery query) {
+        Customer customer = customerRepository.findById(query.customerId()).orElseThrow();
+        return CustomerResponse.from(customer);
+    }
 }
