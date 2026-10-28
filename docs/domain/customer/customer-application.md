@@ -208,7 +208,7 @@ The concrete persistence implementation will be provided in the Customer Infrast
 | Use Case | Status | Test Case | Target / Implementation |
 | :--- | :---: | :--- | :--- |
 | **Category 1: Customer Registration** | | | |
-| APP-1.1 - Register Customer | 🔴 TODO | ⬜ `should_register_customer()` | `CustomerApplicationService.registerCustomer(...)` |
+| APP-1.1 - Register Customer | 🟢 Done | ✅ `should_register_customer()` | `CustomerApplicationService.registerCustomer(...)` |
 | APP-1.2 - Reject Duplicate Email During Registration | 🔴 TODO | ⬜ `should_throw_exception_when_registering_with_existing_email()` | `CustomerApplicationService.registerCustomer(...)` |
 | **Category 2: Customer Retrieval** | | | |
 | APP-2.1 - Get Customer by ID | 🔴 TODO | ⬜ `should_get_customer_by_id()` | `CustomerApplicationService.getCustomerById(...)` |

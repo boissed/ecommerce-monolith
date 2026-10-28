@@ -1,0 +1,68 @@
+package com.ecommerce.customer.application;
+
+import com.ecommerce.customer.domain.Customer;
+import com.ecommerce.customer.domain.CustomerRepository;
+import com.ecommerce.shared.domain.CustomerId;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+@ExtendWith(MockitoExtension.class)
+@DisplayName("Customer Application Service - Unit Tests")
+class CustomerApplicationServiceTest {
+
+    @Mock
+    private CustomerRepository customerRepository;
+
+    private CustomerApplicationService customerService;
+
+    @BeforeEach
+    void setUp() {
+        customerService = new CustomerApplicationServiceImpl(customerRepository);
+    }
+
+    @Test
+    @DisplayName("Should register customer successfully and return assigned CustomerId")
+    void should_register_customer() {
+        // Given
+        RegisterCustomerCommand command = new RegisterCustomerCommand(
+                "john.doe@example.com",
+                "John Doe"
+        );
+
+        CustomerId generatedId = new CustomerId(1L);
+
+        when(customerRepository.existsByEmail("john.doe@example.com")).thenReturn(false);
+        when(customerRepository.save(any(Customer.class))).thenAnswer(invocation -> {
+            Customer customerToSave = invocation.getArgument(0);
+            return Customer.reconstitute(
+                    generatedId,
+                    customerToSave.email(),
+                    customerToSave.fullName()
+            );
+        });
+
+        // When
+        CustomerId actualId = customerService.registerCustomer(command);
+
+        // Then
+        assertThat(actualId).isEqualTo(generatedId);
+
+        ArgumentCaptor<Customer> customerCaptor = ArgumentCaptor.forClass(Customer.class);
+        verify(customerRepository).save(customerCaptor.capture());
+
+        Customer savedCustomer = customerCaptor.getValue();
+        assertThat(savedCustomer.id()).isNull();
+        assertThat(savedCustomer.email()).isEqualTo("john.doe@example.com");
+        assertThat(savedCustomer.fullName()).isEqualTo("John Doe");
+    }
+}
