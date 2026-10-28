@@ -218,4 +218,35 @@ class CustomerApplicationServiceTest {
         verify(customerRepository, never()).existsByEmail(any());
         verify(customerRepository, never()).save(any(Customer.class));
     }
+
+    @Test
+    @DisplayName("Should throw exception when updating profile with existing email")
+    void should_throw_exception_when_updating_profile_with_existing_email() {
+        // Given
+        CustomerId customerId = new CustomerId(1L);
+        Customer customer = Customer.reconstitute(
+                customerId,
+                "john.doe@example.com",
+                "John Doe"
+        );
+
+        UpdateCustomerProfileCommand command = new UpdateCustomerProfileCommand(
+                customerId,
+                "jane.doe@example.com",
+                "John Updated"
+        );
+
+        when(customerRepository.findById(customerId)).thenReturn(Optional.of(customer));
+        when(customerRepository.existsByEmail("jane.doe@example.com")).thenReturn(true);
+
+        // When & Then
+        assertThatThrownBy(() -> customerService.updateCustomerProfile(command))
+                .isInstanceOf(DuplicateCustomerEmailException.class)
+                .hasMessage("Customer email already exists: jane.doe@example.com");
+
+        assertThat(customer.email()).isEqualTo("john.doe@example.com");
+        assertThat(customer.fullName()).isEqualTo("John Doe");
+        verify(customerRepository, never()).save(any(Customer.class));
+    }
 }
+
