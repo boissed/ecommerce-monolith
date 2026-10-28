@@ -196,4 +196,26 @@ class CustomerApplicationServiceTest {
         assertThat(customer.fullName()).isEqualTo("John Updated");
         verify(customerRepository).save(customer);
     }
+
+    @Test
+    @DisplayName("Should throw exception when updating missing customer")
+    void should_throw_exception_when_updating_missing_customer() {
+        // Given
+        CustomerId customerId = new CustomerId(999L);
+        UpdateCustomerProfileCommand command = new UpdateCustomerProfileCommand(
+                customerId,
+                "missing.customer@example.com",
+                "Missing Customer"
+        );
+
+        when(customerRepository.findById(customerId)).thenReturn(Optional.empty());
+
+        // When & Then
+        assertThatThrownBy(() -> customerService.updateCustomerProfile(command))
+                .isInstanceOf(CustomerNotFoundException.class)
+                .hasMessage("Customer not found with ID: 999");
+
+        verify(customerRepository, never()).existsByEmail(any());
+        verify(customerRepository, never()).save(any(Customer.class));
+    }
 }

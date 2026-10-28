@@ -217,12 +217,10 @@ The concrete persistence implementation will be provided in the Customer Infrast
 | APP-2.4 - Reject Missing Customer by Email | 🟢 Done | ✅ `should_throw_exception_when_customer_email_not_found()` | `CustomerApplicationService.getCustomerByEmail(...)` |
 | **Category 3: Customer Profile Management** | | | |
 | APP-3.1 - Update Customer Profile | 🟢 Done | ✅ `should_update_customer_profile()` | `CustomerApplicationService.updateCustomerProfile(...)` |
-| APP-3.2 - Reject Profile Update for Missing Customer | 🔴 TODO | ⬜ `should_throw_exception_when_updating_missing_customer()` | `CustomerApplicationService.updateCustomerProfile(...)` |
+| APP-3.2 - Reject Profile Update for Missing Customer | 🟢 Done | ✅ `should_throw_exception_when_updating_missing_customer()` | `CustomerApplicationService.updateCustomerProfile(...)` |
 | APP-3.3 - Reject Duplicate Email During Profile Update | 🔴 TODO | ⬜ `should_throw_exception_when_updating_profile_with_existing_email()` | `CustomerApplicationService.updateCustomerProfile(...)` |
 
 *Legend: 🔴 TODO | 🟡 In Progress | 🟢 Done*
-
----
 
 ## Related Documentation
 
