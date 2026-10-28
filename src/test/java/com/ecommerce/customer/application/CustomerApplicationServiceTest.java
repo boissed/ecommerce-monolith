@@ -152,4 +152,19 @@ class CustomerApplicationServiceTest {
         assertThat(response.email()).isEqualTo("john.doe@example.com");
         assertThat(response.fullName()).isEqualTo("John Doe");
     }
+
+    @Test
+    @DisplayName("Should throw exception when customer email is not found")
+    void should_throw_exception_when_customer_email_not_found() {
+        // Given
+        String email = "missing.customer@example.com";
+        when(customerRepository.findByEmail(email)).thenReturn(Optional.empty());
+
+        GetCustomerByEmailQuery query = new GetCustomerByEmailQuery(email);
+
+        // When & Then
+        assertThatThrownBy(() -> customerService.getCustomerByEmail(query))
+                .isInstanceOf(CustomerNotFoundException.class)
+                .hasMessage("Customer not found with email: missing.customer@example.com");
+    }
 }

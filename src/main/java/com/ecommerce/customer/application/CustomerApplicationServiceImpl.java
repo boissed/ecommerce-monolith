@@ -37,7 +37,8 @@ public class CustomerApplicationServiceImpl implements CustomerApplicationServic
 
     @Override
     public CustomerResponse getCustomerByEmail(GetCustomerByEmailQuery query) {
-        Customer customer = customerRepository.findByEmail(query.email()).orElseThrow();
+        Customer customer = customerRepository.findByEmail(query.email())
+                .orElseThrow(() -> new CustomerNotFoundException("Customer not found with email: " + query.email()));
         return CustomerResponse.from(customer);
     }
 }

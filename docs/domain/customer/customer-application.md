@@ -214,7 +214,7 @@ The concrete persistence implementation will be provided in the Customer Infrast
 | APP-2.1 - Get Customer by ID | 🟢 Done | ✅ `should_get_customer_by_id()` | `CustomerApplicationService.getCustomerById(...)` |
 | APP-2.2 - Reject Missing Customer by ID | 🟢 Done | ✅ `should_throw_exception_when_customer_id_not_found()` | `CustomerApplicationService.getCustomerById(...)` |
 | APP-2.3 - Get Customer by Email | 🟢 Done | ✅ `should_get_customer_by_email()` | `CustomerApplicationService.getCustomerByEmail(...)` |
-| APP-2.4 - Reject Missing Customer by Email | 🔴 TODO | ⬜ `should_throw_exception_when_customer_email_not_found()` | `CustomerApplicationService.getCustomerByEmail(...)` |
+| APP-2.4 - Reject Missing Customer by Email | 🟢 Done | ✅ `should_throw_exception_when_customer_email_not_found()` | `CustomerApplicationService.getCustomerByEmail(...)` |
 | **Category 3: Customer Profile Management** | | | |
 | APP-3.1 - Update Customer Profile | 🔴 TODO | ⬜ `should_update_customer_profile()` | `CustomerApplicationService.updateCustomerProfile(...)` |
 | APP-3.2 - Reject Profile Update for Missing Customer | 🔴 TODO | ⬜ `should_throw_exception_when_updating_missing_customer()` | `CustomerApplicationService.updateCustomerProfile(...)` |
