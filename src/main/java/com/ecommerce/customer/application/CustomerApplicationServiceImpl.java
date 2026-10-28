@@ -2,6 +2,7 @@ package com.ecommerce.customer.application;
 
 import com.ecommerce.customer.domain.Customer;
 import com.ecommerce.customer.domain.CustomerRepository;
+import com.ecommerce.customer.domain.exception.CustomerNotFoundException;
 import com.ecommerce.customer.domain.exception.DuplicateCustomerEmailException;
 import com.ecommerce.shared.domain.CustomerId;
 import lombok.RequiredArgsConstructor;
@@ -29,7 +30,8 @@ public class CustomerApplicationServiceImpl implements CustomerApplicationServic
 
     @Override
     public CustomerResponse getCustomerById(GetCustomerByIdQuery query) {
-        Customer customer = customerRepository.findById(query.customerId()).orElseThrow();
+        Customer customer = customerRepository.findById(query.customerId())
+                .orElseThrow(() -> new CustomerNotFoundException("Customer not found with ID: " + query.customerId().value()));
         return CustomerResponse.from(customer);
     }
 }

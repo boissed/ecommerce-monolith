@@ -212,7 +212,7 @@ The concrete persistence implementation will be provided in the Customer Infrast
 | APP-1.2 - Reject Duplicate Email During Registration | 🟢 Done | ✅ `should_throw_exception_when_registering_with_existing_email()` | `CustomerApplicationService.registerCustomer(...)` |
 | **Category 2: Customer Retrieval** | | | |
 | APP-2.1 - Get Customer by ID | 🟢 Done | ✅ `should_get_customer_by_id()` | `CustomerApplicationService.getCustomerById(...)` |
-| APP-2.2 - Reject Missing Customer by ID | 🔴 TODO | ⬜ `should_throw_exception_when_customer_id_not_found()` | `CustomerApplicationService.getCustomerById(...)` |
+| APP-2.2 - Reject Missing Customer by ID | 🟢 Done | ✅ `should_throw_exception_when_customer_id_not_found()` | `CustomerApplicationService.getCustomerById(...)` |
 | APP-2.3 - Get Customer by Email | 🔴 TODO | ⬜ `should_get_customer_by_email()` | `CustomerApplicationService.getCustomerByEmail(...)` |
 | APP-2.4 - Reject Missing Customer by Email | 🔴 TODO | ⬜ `should_throw_exception_when_customer_email_not_found()` | `CustomerApplicationService.getCustomerByEmail(...)` |
 | **Category 3: Customer Profile Management** | | | |

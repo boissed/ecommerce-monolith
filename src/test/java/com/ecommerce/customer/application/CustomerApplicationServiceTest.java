@@ -2,6 +2,7 @@ package com.ecommerce.customer.application;
 
 import com.ecommerce.customer.domain.Customer;
 import com.ecommerce.customer.domain.CustomerRepository;
+import com.ecommerce.customer.domain.exception.CustomerNotFoundException;
 import com.ecommerce.customer.domain.exception.DuplicateCustomerEmailException;
 import com.ecommerce.shared.domain.CustomerId;
 import org.junit.jupiter.api.BeforeEach;
@@ -110,5 +111,20 @@ class CustomerApplicationServiceTest {
         assertThat(response.id()).isEqualTo(customerId);
         assertThat(response.email()).isEqualTo("john.doe@example.com");
         assertThat(response.fullName()).isEqualTo("John Doe");
+    }
+
+    @Test
+    @DisplayName("Should throw exception when customer ID is not found")
+    void should_throw_exception_when_customer_id_not_found() {
+        // Given
+        CustomerId customerId = new CustomerId(999L);
+        when(customerRepository.findById(customerId)).thenReturn(Optional.empty());
+
+        GetCustomerByIdQuery query = new GetCustomerByIdQuery(customerId);
+
+        // When & Then
+        assertThatThrownBy(() -> customerService.getCustomerById(query))
+                .isInstanceOf(CustomerNotFoundException.class)
+                .hasMessage("Customer not found with ID: 999");
     }
 }
