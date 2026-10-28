@@ -34,4 +34,10 @@ public class CustomerApplicationServiceImpl implements CustomerApplicationServic
                 .orElseThrow(() -> new CustomerNotFoundException("Customer not found with ID: " + query.customerId().value()));
         return CustomerResponse.from(customer);
     }
+
+    @Override
+    public CustomerResponse getCustomerByEmail(GetCustomerByEmailQuery query) {
+        Customer customer = customerRepository.findByEmail(query.email()).orElseThrow();
+        return CustomerResponse.from(customer);
+    }
 }

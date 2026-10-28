@@ -127,4 +127,29 @@ class CustomerApplicationServiceTest {
                 .isInstanceOf(CustomerNotFoundException.class)
                 .hasMessage("Customer not found with ID: 999");
     }
+
+    @Test
+    @DisplayName("Should get customer by email")
+    void should_get_customer_by_email() {
+        // Given
+        CustomerId customerId = new CustomerId(1L);
+        Customer customer = Customer.reconstitute(
+                customerId,
+                "john.doe@example.com",
+                "John Doe"
+        );
+
+        when(customerRepository.findByEmail("john.doe@example.com")).thenReturn(Optional.of(customer));
+
+        GetCustomerByEmailQuery query = new GetCustomerByEmailQuery("john.doe@example.com");
+
+        // When
+        CustomerResponse response = customerService.getCustomerByEmail(query);
+
+        // Then
+        assertThat(response).isNotNull();
+        assertThat(response.id()).isEqualTo(customerId);
+        assertThat(response.email()).isEqualTo("john.doe@example.com");
+        assertThat(response.fullName()).isEqualTo("John Doe");
+    }
 }
