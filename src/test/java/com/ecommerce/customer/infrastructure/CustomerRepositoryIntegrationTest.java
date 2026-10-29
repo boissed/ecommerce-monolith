@@ -1,0 +1,45 @@
+package com.ecommerce.customer.infrastructure;
+
+import com.ecommerce.customer.domain.Customer;
+import com.ecommerce.customer.domain.CustomerRepository;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
+import org.springframework.context.annotation.Import;
+
+import java.util.Optional;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+@DataJpaTest
+@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
+@Import(CustomerRepositoryImpl.class)
+class CustomerRepositoryIntegrationTest {
+
+    @Autowired
+    private CustomerRepository customerRepository;
+
+    @Test
+    @DisplayName("should save customer and return with database generated id")
+    void should_save_customer() {
+        // Given
+        Customer newCustomer = Customer.create("john.doe@example.com", "John Doe");
+
+        // When
+        Customer savedCustomer = customerRepository.save(newCustomer);
+
+        // Then
+        assertThat(savedCustomer.id()).isNotNull();
+        assertThat(savedCustomer.id().value()).isPositive();
+        assertThat(savedCustomer.email()).isEqualTo("john.doe@example.com");
+        assertThat(savedCustomer.fullName()).isEqualTo("John Doe");
+
+        Optional<Customer> foundCustomer = customerRepository.findById(savedCustomer.id());
+        assertThat(foundCustomer).isPresent();
+        assertThat(foundCustomer.get().id()).isEqualTo(savedCustomer.id());
+        assertThat(foundCustomer.get().email()).isEqualTo("john.doe@example.com");
+        assertThat(foundCustomer.get().fullName()).isEqualTo("John Doe");
+    }
+}
