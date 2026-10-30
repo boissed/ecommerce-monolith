@@ -97,4 +97,22 @@ class CustomerRepositoryIntegrationTest {
         assertThat(notFound).isEmpty();
         assertThat(nullResult).isEmpty();
     }
+
+    @Test
+    @DisplayName("should check customer exists by email and return false when not found or email is null")
+    void should_check_customer_exists_by_email() {
+        // Given
+        Customer customer = Customer.create("bob.jones@example.com", "Bob Jones");
+        customerRepository.save(customer);
+
+        // When
+        boolean exists = customerRepository.existsByEmail("bob.jones@example.com");
+        boolean doesNotExist = customerRepository.existsByEmail("nonexistent@example.com");
+        boolean nullExists = customerRepository.existsByEmail(null);
+
+        // Then
+        assertThat(exists).isTrue();
+        assertThat(doesNotExist).isFalse();
+        assertThat(nullExists).isFalse();
+    }
 }
