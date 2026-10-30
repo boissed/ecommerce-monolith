@@ -96,8 +96,8 @@ create table CUSTOMERS (
 | INFRA-1.3 - Graceful Handling on Null / Missing ID | 🟢 Done | ✅ `should_return_empty_when_customer_id_is_null()` | `CustomerRepositoryImpl` |
 | INFRA-1.4 - Find Customer by Email | 🟢 Done | ✅ `should_find_customer_by_email()` | `CustomerRepositoryImpl` / `SpringDataJpaCustomerRepository` |
 | INFRA-1.5 - Check Customer Existence by Email | 🟢 Done | ✅ `should_check_customer_exists_by_email()` | `CustomerRepositoryImpl` / `SpringDataJpaCustomerRepository` |
-| INFRA-1.6 - Map Domain to JPA Entity | 🔴 TODO | ⬜ `should_map_customer_domain_to_jpa_entity()` | `CustomerRepositoryImpl` |
-| INFRA-1.7 - Map JPA Entity to Domain | 🔴 TODO | ⬜ `should_map_customer_jpa_entity_to_domain()` | `CustomerRepositoryImpl` |
+| INFRA-1.6 - Map Domain to JPA Entity | 🟢 Done | ✅ `should_save_customer()` | `CustomerRepositoryImpl` |
+| INFRA-1.7 - Map JPA Entity to Domain | 🟢 Done | ✅ `should_find_customer_by_id()` | `CustomerRepositoryImpl` |
 
 *Legend: 🔴 TODO | 🟡 In Progress | 🟢 Done*
 
