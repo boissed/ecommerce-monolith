@@ -42,4 +42,21 @@ class CustomerRepositoryIntegrationTest {
         assertThat(foundCustomer.get().email()).isEqualTo("john.doe@example.com");
         assertThat(foundCustomer.get().fullName()).isEqualTo("John Doe");
     }
+
+    @Test
+    @DisplayName("should find customer by id when exists")
+    void should_find_customer_by_id() {
+        // Given
+        Customer customer = Customer.create("jane.doe@example.com", "Jane Doe");
+        Customer saved = customerRepository.save(customer);
+
+        // When
+        Optional<Customer> result = customerRepository.findById(saved.id());
+
+        // Then
+        assertThat(result).isPresent();
+        assertThat(result.get().id()).isEqualTo(saved.id());
+        assertThat(result.get().email()).isEqualTo("jane.doe@example.com");
+        assertThat(result.get().fullName()).isEqualTo("Jane Doe");
+    }
 }
