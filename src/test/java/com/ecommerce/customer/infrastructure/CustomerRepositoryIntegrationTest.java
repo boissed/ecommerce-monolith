@@ -2,6 +2,7 @@ package com.ecommerce.customer.infrastructure;
 
 import com.ecommerce.customer.domain.Customer;
 import com.ecommerce.customer.domain.CustomerRepository;
+import com.ecommerce.shared.domain.CustomerId;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -59,4 +60,20 @@ class CustomerRepositoryIntegrationTest {
         assertThat(result.get().email()).isEqualTo("jane.doe@example.com");
         assertThat(result.get().fullName()).isEqualTo("Jane Doe");
     }
+
+    @Test
+    @DisplayName("should return empty optional when customer id does not exist or is null")
+    void should_return_empty_when_customer_id_is_null() {
+        // Given
+        CustomerId nonExistentId = new CustomerId(999_999_999L);
+
+        // When
+        Optional<Customer> resultNonExistent = customerRepository.findById(nonExistentId);
+        Optional<Customer> resultNull = customerRepository.findById(null);
+
+        // Then
+        assertThat(resultNonExistent).isEmpty();
+        assertThat(resultNull).isEmpty();
+    }
 }
+

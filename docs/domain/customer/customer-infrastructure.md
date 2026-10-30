@@ -93,7 +93,7 @@ create table CUSTOMERS (
 | **Category 1: Customer Persistence & Mapping** | | | |
 | INFRA-1.1 - Save New Customer | 🟢 Done | ✅ `should_save_customer()` | `CustomerRepositoryImpl` / `CustomerJpaEntity` |
 | INFRA-1.2 - Find Customer by ID | 🟢 Done | ✅ `should_find_customer_by_id()` | `CustomerRepositoryImpl` |
-| INFRA-1.3 - Graceful Handling on Null / Missing ID | 🔴 TODO | ⬜ `should_return_empty_when_customer_id_is_null()` | `CustomerRepositoryImpl` |
+| INFRA-1.3 - Graceful Handling on Null / Missing ID | 🟢 Done | ✅ `should_return_empty_when_customer_id_is_null()` | `CustomerRepositoryImpl` |
 | INFRA-1.4 - Find Customer by Email | 🔴 TODO | ⬜ `should_find_customer_by_email()` | `CustomerRepositoryImpl` / `SpringDataJpaCustomerRepository` |
 | INFRA-1.5 - Check Customer Existence by Email | 🔴 TODO | ⬜ `should_check_customer_exists_by_email()` | `CustomerRepositoryImpl` / `SpringDataJpaCustomerRepository` |
 | INFRA-1.6 - Map Domain to JPA Entity | 🔴 TODO | ⬜ `should_map_customer_domain_to_jpa_entity()` | `CustomerRepositoryImpl` |
