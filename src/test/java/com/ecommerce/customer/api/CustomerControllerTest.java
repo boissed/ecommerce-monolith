@@ -5,6 +5,7 @@ import com.ecommerce.customer.application.CustomerResponse;
 import com.ecommerce.customer.application.GetCustomerByEmailQuery;
 import com.ecommerce.customer.application.GetCustomerByIdQuery;
 import com.ecommerce.customer.application.RegisterCustomerCommand;
+import com.ecommerce.customer.application.UpdateCustomerProfileCommand;
 import com.ecommerce.customer.domain.exception.CustomerNotFoundException;
 import com.ecommerce.customer.domain.exception.DuplicateCustomerEmailException;
 import com.ecommerce.shared.api.GlobalExceptionHandler;
@@ -25,6 +26,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -256,6 +258,36 @@ class CustomerControllerTest {
                     .andExpect(jsonPath("$.status").value(404))
                     .andExpect(jsonPath("$.title").value("Not Found"))
                     .andExpect(jsonPath("$.detail").value("Customer with email " + nonExistentEmail + " not found"));
+        }
+    }
+
+    @Nested
+    @DisplayName("PUT /api/customers/{id} - Update Customer Profile")
+    class UpdateCustomerProfileTests {
+
+        @Test
+        @DisplayName("API-3.1: should return 204 No Content when updating customer profile successfully")
+        void should_update_customer_profile_and_return_204_no_content() throws Exception {
+            // Given
+            Long customerId = 1L;
+            String requestBody = """
+                    {
+                        "email": "john.updated@example.com",
+                        "fullName": "John Updated"
+                    }
+                    """;
+
+            // When & Then
+            mockMvc.perform(put("/api/customers/{id}", customerId)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(requestBody))
+                    .andExpect(status().isNoContent());
+
+            verify(customerService).updateCustomerProfile(new UpdateCustomerProfileCommand(
+                    new CustomerId(customerId),
+                    "john.updated@example.com",
+                    "John Updated"
+            ));
         }
     }
 }

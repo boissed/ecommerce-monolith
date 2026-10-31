@@ -45,4 +45,14 @@ public class CustomerController {
         return ResponseEntity.ok(CustomerResponseDto.from(customerResponse));
     }
 
+    @PutMapping("/{id}")
+    public ResponseEntity<Void> updateCustomerProfile(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateCustomerProfileRequest request
+    ) {
+        customerService.updateCustomerProfile(
+                new UpdateCustomerProfileCommand(new CustomerId(id), request.email(), request.fullName())
+        );
+        return ResponseEntity.noContent().build();
+    }
 }
