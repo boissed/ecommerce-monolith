@@ -1,9 +1,6 @@
 package com.ecommerce.customer.api;
 
-import com.ecommerce.customer.application.CustomerApplicationService;
-import com.ecommerce.customer.application.CustomerResponse;
-import com.ecommerce.customer.application.GetCustomerByIdQuery;
-import com.ecommerce.customer.application.RegisterCustomerCommand;
+import com.ecommerce.customer.application.*;
 import com.ecommerce.shared.domain.CustomerId;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -39,4 +36,13 @@ public class CustomerController {
         );
         return ResponseEntity.ok(CustomerResponseDto.from(customerResponse));
     }
+
+    @GetMapping
+    public ResponseEntity<CustomerResponseDto> getCustomerByEmail(@RequestParam String email) {
+        CustomerResponse customerResponse = customerService.getCustomerByEmail(
+                new GetCustomerByEmailQuery(email)
+        );
+        return ResponseEntity.ok(CustomerResponseDto.from(customerResponse));
+    }
+
 }

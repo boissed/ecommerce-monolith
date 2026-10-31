@@ -2,6 +2,7 @@ package com.ecommerce.customer.api;
 
 import com.ecommerce.customer.application.CustomerApplicationService;
 import com.ecommerce.customer.application.CustomerResponse;
+import com.ecommerce.customer.application.GetCustomerByEmailQuery;
 import com.ecommerce.customer.application.GetCustomerByIdQuery;
 import com.ecommerce.customer.application.RegisterCustomerCommand;
 import com.ecommerce.customer.domain.exception.CustomerNotFoundException;
@@ -208,6 +209,36 @@ class CustomerControllerTest {
                     .andExpect(jsonPath("$.status").value(404))
                     .andExpect(jsonPath("$.title").value("Not Found"))
                     .andExpect(jsonPath("$.detail").value("Customer with ID 999 not found"));
+        }
+    }
+
+    @Nested
+    @DisplayName("GET /api/customers?email={email} - Get Customer by Email")
+    class GetCustomerByEmailTests {
+
+        @Test
+        @DisplayName("API-2.3: should return 200 OK and customer details when customer exists by email")
+        void should_get_customer_by_email_and_return_200_ok() throws Exception {
+            // Given
+            String email = "john.doe@example.com";
+            CustomerResponse customerResponse = new CustomerResponse(
+                    new CustomerId(1L),
+                    email,
+                    "John Doe"
+            );
+
+            when(customerService.getCustomerByEmail(new GetCustomerByEmailQuery(email)))
+                    .thenReturn(customerResponse);
+
+            // When & Then
+            mockMvc.perform(get("/api/customers")
+                            .param("email", email))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.id").value(1L))
+                    .andExpect(jsonPath("$.email").value(email))
+                    .andExpect(jsonPath("$.fullName").value("John Doe"));
+
+            verify(customerService).getCustomerByEmail(new GetCustomerByEmailQuery(email));
         }
     }
 }

@@ -133,7 +133,7 @@ The Customer API Layer exposes RESTful HTTP endpoints for customer operations, h
 | **Category 2: Customer Retrieval Endpoints** | | | |
 | API-2.1 - Get Customer by ID (200 OK) | 🟢 Done | ✅ `should_get_customer_by_id_and_return_200_ok()` | `CustomerController.getCustomerById(...)` |
 | API-2.2 - Get Customer by ID Not Found (404 Not Found) | 🟢 Done | ✅ `should_return_404_when_customer_not_found_by_id()` | `CustomerController.getCustomerById(...)` |
-| API-2.3 - Get Customer by Email (200 OK) | 🔴 TODO | ⬜ `should_get_customer_by_email_and_return_200_ok()` | `CustomerController.getCustomerByEmail(...)` |
+| API-2.3 - Get Customer by Email (200 OK) | 🟢 Done | ✅ `should_get_customer_by_email_and_return_200_ok()` | `CustomerController.getCustomerByEmail(...)` |
 | API-2.4 - Get Customer by Email Not Found (404 Not Found) | 🔴 TODO | ⬜ `should_return_404_when_customer_not_found_by_email()` | `CustomerController.getCustomerByEmail(...)` |
 | **Category 3: Customer Profile Update Endpoint** | | | |
 | API-3.1 - Update Customer Profile (204 No Content) | 🔴 TODO | ⬜ `should_update_customer_profile_and_return_204_no_content()` | `CustomerController.updateCustomerProfile(...)` |
@@ -142,7 +142,6 @@ The Customer API Layer exposes RESTful HTTP endpoints for customer operations, h
 | API-3.4 - Update Customer Profile Duplicate Email (409 Conflict) | 🔴 TODO | ⬜ `should_return_409_when_updating_profile_with_duplicate_email()` | `CustomerController.updateCustomerProfile(...)` |
 
 *Legend: 🔴 TODO | 🟡 In Progress | 🟢 Done*
-
 
 ---
 
