@@ -289,5 +289,77 @@ class CustomerControllerTest {
                     "John Updated"
             ));
         }
+
+        @Test
+        @DisplayName("API-3.2: should return 400 Bad Request when updating profile with blank email")
+        void should_return_400_when_updating_profile_with_blank_email() throws Exception {
+            // Given
+            Long customerId = 1L;
+            String requestBody = """
+                    {
+                        "email": "",
+                        "fullName": "John Updated"
+                    }
+                    """;
+
+            // When & Then
+            mockMvc.perform(put("/api/customers/{id}", customerId)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(requestBody))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.status").value(400))
+                    .andExpect(jsonPath("$.title").value("Bad Request"))
+                    .andExpect(jsonPath("$.errors.email").value("Email cannot be blank"));
+
+            verify(customerService, never()).updateCustomerProfile(any());
+        }
+
+        @Test
+        @DisplayName("API-3.2: should return 400 Bad Request when updating profile with invalid email format")
+        void should_return_400_when_updating_profile_with_invalid_email_format() throws Exception {
+            // Given
+            Long customerId = 1L;
+            String requestBody = """
+                    {
+                        "email": "invalid-email-format",
+                        "fullName": "John Updated"
+                    }
+                    """;
+
+            // When & Then
+            mockMvc.perform(put("/api/customers/{id}", customerId)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(requestBody))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.status").value(400))
+                    .andExpect(jsonPath("$.title").value("Bad Request"))
+                    .andExpect(jsonPath("$.errors.email").value("Email must be a valid format"));
+
+            verify(customerService, never()).updateCustomerProfile(any());
+        }
+
+        @Test
+        @DisplayName("API-3.2: should return 400 Bad Request when updating profile with blank full name")
+        void should_return_400_when_updating_profile_with_blank_full_name() throws Exception {
+            // Given
+            Long customerId = 1L;
+            String requestBody = """
+                    {
+                        "email": "john.updated@example.com",
+                        "fullName": ""
+                    }
+                    """;
+
+            // When & Then
+            mockMvc.perform(put("/api/customers/{id}", customerId)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(requestBody))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.status").value(400))
+                    .andExpect(jsonPath("$.title").value("Bad Request"))
+                    .andExpect(jsonPath("$.errors.fullName").value("Full name cannot be blank"));
+
+            verify(customerService, never()).updateCustomerProfile(any());
+        }
     }
 }
