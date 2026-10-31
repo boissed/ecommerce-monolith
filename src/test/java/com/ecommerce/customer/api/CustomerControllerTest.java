@@ -4,6 +4,7 @@ import com.ecommerce.customer.application.CustomerApplicationService;
 import com.ecommerce.customer.application.CustomerResponse;
 import com.ecommerce.customer.application.GetCustomerByIdQuery;
 import com.ecommerce.customer.application.RegisterCustomerCommand;
+import com.ecommerce.customer.domain.exception.CustomerNotFoundException;
 import com.ecommerce.customer.domain.exception.DuplicateCustomerEmailException;
 import com.ecommerce.shared.api.GlobalExceptionHandler;
 import com.ecommerce.shared.domain.CustomerId;
@@ -191,6 +192,22 @@ class CustomerControllerTest {
                     .andExpect(jsonPath("$.fullName").value("John Doe"));
 
             verify(customerService).getCustomerById(new GetCustomerByIdQuery(new CustomerId(customerId)));
+        }
+
+        @Test
+        @DisplayName("API-2.2: should return 404 Not Found when customer does not exist")
+        void should_return_404_when_customer_not_found_by_id() throws Exception {
+            // Given
+            Long nonExistentId = 999L;
+            when(customerService.getCustomerById(new GetCustomerByIdQuery(new CustomerId(nonExistentId))))
+                    .thenThrow(new CustomerNotFoundException("Customer with ID 999 not found"));
+
+            // When & Then
+            mockMvc.perform(get("/api/customers/{id}", nonExistentId))
+                    .andExpect(status().isNotFound())
+                    .andExpect(jsonPath("$.status").value(404))
+                    .andExpect(jsonPath("$.title").value("Not Found"))
+                    .andExpect(jsonPath("$.detail").value("Customer with ID 999 not found"));
         }
     }
 }
