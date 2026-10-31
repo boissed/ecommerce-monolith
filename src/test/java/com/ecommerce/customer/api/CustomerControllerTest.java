@@ -2,6 +2,7 @@ package com.ecommerce.customer.api;
 
 import com.ecommerce.customer.application.CustomerApplicationService;
 import com.ecommerce.customer.application.RegisterCustomerCommand;
+import com.ecommerce.customer.domain.exception.DuplicateCustomerEmailException;
 import com.ecommerce.shared.api.GlobalExceptionHandler;
 import com.ecommerce.shared.domain.CustomerId;
 import org.junit.jupiter.api.DisplayName;
@@ -133,6 +134,31 @@ class CustomerControllerTest {
                     .andExpect(jsonPath("$.errors.fullName").value("Full name cannot be blank"));
 
             verify(customerService, never()).registerCustomer(any());
+        }
+
+        @Test
+        @DisplayName("API-1.3: should return 409 Conflict when registering with duplicate email")
+        void should_return_409_when_registering_with_duplicate_email() throws Exception {
+            // Given
+            String email = "john.doe@example.com";
+            when(customerService.registerCustomer(any(RegisterCustomerCommand.class)))
+                    .thenThrow(new DuplicateCustomerEmailException("Customer with email " + email + " already exists"));
+
+            String requestBody = """
+                    {
+                        "email": "john.doe@example.com",
+                        "fullName": "John Doe"
+                    }
+                    """;
+
+            // When & Then
+            mockMvc.perform(post("/api/customers")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(requestBody))
+                    .andExpect(status().isConflict())
+                    .andExpect(jsonPath("$.status").value(409))
+                    .andExpect(jsonPath("$.title").value("Conflict"))
+                    .andExpect(jsonPath("$.detail").value("Customer with email " + email + " already exists"));
         }
     }
 }

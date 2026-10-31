@@ -1,5 +1,6 @@
 package com.ecommerce.shared.api;
 
+import com.ecommerce.customer.domain.exception.DuplicateCustomerEmailException;
 import com.ecommerce.order.domain.exception.OrderAccessDeniedException;
 import com.ecommerce.order.domain.exception.OrderNotFoundException;
 import com.ecommerce.order.domain.exception.OrderStateException;
@@ -44,6 +45,11 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(OrderStateException.class)
     public ProblemDetail handleOrderStateException(OrderStateException ex) {
+        return buildProblemDetail(HttpStatus.CONFLICT, "Conflict", ex.getMessage());
+    }
+
+    @ExceptionHandler(DuplicateCustomerEmailException.class)
+    public ProblemDetail handleDuplicateCustomerEmailException(DuplicateCustomerEmailException ex) {
         return buildProblemDetail(HttpStatus.CONFLICT, "Conflict", ex.getMessage());
     }
 
