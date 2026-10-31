@@ -15,6 +15,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -37,7 +38,7 @@ class CustomerControllerTest {
     class RegisterCustomerTests {
 
         @Test
-        @DisplayName("API-1: should return 201 Created with id and Location header when request is valid")
+        @DisplayName("API-1.1: should return 201 Created with id and Location header when request is valid")
         void should_return_201_when_register_customer_is_valid() throws Exception {
             // Given
             Long generatedId = 1L;
@@ -63,6 +64,75 @@ class CustomerControllerTest {
                     "john.doe@example.com",
                     "John Doe"
             ));
+        }
+
+        @Test
+        @DisplayName("API-1.2: should return 400 Bad Request when email is blank")
+        void should_return_400_when_email_is_blank() throws Exception {
+            // Given
+            String requestBody = """
+                    {
+                        "email": "",
+                        "fullName": "John Doe"
+                    }
+                    """;
+
+            // When & Then
+            mockMvc.perform(post("/api/customers")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(requestBody))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.status").value(400))
+                    .andExpect(jsonPath("$.title").value("Bad Request"))
+                    .andExpect(jsonPath("$.errors.email").value("Email cannot be blank"));
+
+            verify(customerService, never()).registerCustomer(any());
+        }
+
+        @Test
+        @DisplayName("API-1.2: should return 400 Bad Request when email format is invalid")
+        void should_return_400_when_email_is_invalid_format() throws Exception {
+            // Given
+            String requestBody = """
+                    {
+                        "email": "invalid-email-format",
+                        "fullName": "John Doe"
+                    }
+                    """;
+
+            // When & Then
+            mockMvc.perform(post("/api/customers")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(requestBody))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.status").value(400))
+                    .andExpect(jsonPath("$.title").value("Bad Request"))
+                    .andExpect(jsonPath("$.errors.email").value("Email must be a valid format"));
+
+            verify(customerService, never()).registerCustomer(any());
+        }
+
+        @Test
+        @DisplayName("API-1.2: should return 400 Bad Request when full name is blank")
+        void should_return_400_when_full_name_is_blank() throws Exception {
+            // Given
+            String requestBody = """
+                    {
+                        "email": "john.doe@example.com",
+                        "fullName": ""
+                    }
+                    """;
+
+            // When & Then
+            mockMvc.perform(post("/api/customers")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(requestBody))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.status").value(400))
+                    .andExpect(jsonPath("$.title").value("Bad Request"))
+                    .andExpect(jsonPath("$.errors.fullName").value("Full name cannot be blank"));
+
+            verify(customerService, never()).registerCustomer(any());
         }
     }
 }

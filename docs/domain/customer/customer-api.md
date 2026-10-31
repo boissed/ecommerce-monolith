@@ -121,14 +121,13 @@ The Customer API Layer exposes RESTful HTTP endpoints for customer operations, h
     - `409 Conflict` (Email already in use by another customer)
 
 ---
-
 ## Implementation Status
 
 | Use Case | Status | Test Case | Target / Implementation |
 | :--- | :---: | :--- | :--- |
 | **Category 1: Customer Registration Endpoint** | | | |
 | API-1.1 - Register Customer (201 Created) | 🟢 Done | ✅ `should_return_201_when_register_customer_is_valid()` | `CustomerController.registerCustomer(...)` |
-| API-1.2 - Register Customer Validation Error (400 Bad Request) | 🟡 In Progress | ⬜ `should_return_400_when_email_is_blank()`<br>⬜ `should_return_400_when_email_is_invalid_format()`<br>⬜ `should_return_400_when_full_name_is_blank()` | `CustomerController.registerCustomer(...)` |
+| API-1.2 - Register Customer Validation Error (400 Bad Request) | 🟢 Done | ✅ `should_return_400_when_email_is_blank()`<br>✅ `should_return_400_when_email_is_invalid_format()`<br>✅ `should_return_400_when_full_name_is_blank()` | `CustomerController.registerCustomer(...)` |
 | API-1.3 - Register Customer Duplicate Email (409 Conflict) | 🔴 TODO | ⬜ `should_return_409_when_registering_with_duplicate_email()` | `CustomerController.registerCustomer(...)` |
 | **Category 2: Customer Retrieval Endpoints** | | | |
 | API-2.1 - Get Customer by ID (200 OK) | 🔴 TODO | ⬜ `should_get_customer_by_id_and_return_200_ok()` | `CustomerController.getCustomerById(...)` |

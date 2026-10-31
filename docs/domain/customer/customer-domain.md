@@ -120,6 +120,11 @@ It encapsulates personal identification and contact information, mapping directl
 
 ---
 
+## Future Improvements / Nice to Have
+
+- **EmailAddress Value Object:** Consider refactoring `String email` into a dedicated Java Record Value Object (`public record EmailAddress(String value)`) to encapsulate email regex/invariants and prevent primitive obsession across all layers.
+---
+
 ## Related Documentation
 - [Customer Application Layer](customer-application.md) *(Upcoming)*
 - [Customer Infrastructure Layer](customer-infrastructure.md) *(Upcoming)*
