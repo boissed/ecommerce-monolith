@@ -240,5 +240,22 @@ class CustomerControllerTest {
 
             verify(customerService).getCustomerByEmail(new GetCustomerByEmailQuery(email));
         }
+
+        @Test
+        @DisplayName("API-2.4: should return 404 Not Found when customer not found by email")
+        void should_return_404_when_customer_not_found_by_email() throws Exception {
+            // Given
+            String nonExistentEmail = "notfound@example.com";
+            when(customerService.getCustomerByEmail(new GetCustomerByEmailQuery(nonExistentEmail)))
+                    .thenThrow(new CustomerNotFoundException("Customer with email " + nonExistentEmail + " not found"));
+
+            // When & Then
+            mockMvc.perform(get("/api/customers")
+                            .param("email", nonExistentEmail))
+                    .andExpect(status().isNotFound())
+                    .andExpect(jsonPath("$.status").value(404))
+                    .andExpect(jsonPath("$.title").value("Not Found"))
+                    .andExpect(jsonPath("$.detail").value("Customer with email " + nonExistentEmail + " not found"));
+        }
     }
 }
