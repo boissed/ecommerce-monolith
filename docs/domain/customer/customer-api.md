@@ -122,6 +122,7 @@ The Customer API Layer exposes RESTful HTTP endpoints for customer operations, h
 
 ---
 
+
 ## Implementation Status
 
 | Use Case | Status | Test Case | Target / Implementation |
@@ -131,7 +132,7 @@ The Customer API Layer exposes RESTful HTTP endpoints for customer operations, h
 | API-1.2 - Register Customer Validation Error (400 Bad Request) | 🟢 Done | ✅ `should_return_400_when_email_is_blank()`<br>✅ `should_return_400_when_email_is_invalid_format()`<br>✅ `should_return_400_when_full_name_is_blank()` | `CustomerController.registerCustomer(...)` |
 | API-1.3 - Register Customer Duplicate Email (409 Conflict) | 🟢 Done | ✅ `should_return_409_when_registering_with_duplicate_email()` | `CustomerController.registerCustomer(...)` |
 | **Category 2: Customer Retrieval Endpoints** | | | |
-| API-2.1 - Get Customer by ID (200 OK) | 🔴 TODO | ⬜ `should_get_customer_by_id_and_return_200_ok()` | `CustomerController.getCustomerById(...)` |
+| API-2.1 - Get Customer by ID (200 OK) | 🟢 Done | ✅ `should_get_customer_by_id_and_return_200_ok()` | `CustomerController.getCustomerById(...)` |
 | API-2.2 - Get Customer by ID Not Found (404 Not Found) | 🔴 TODO | ⬜ `should_return_404_when_customer_not_found_by_id()` | `CustomerController.getCustomerById(...)` |
 | API-2.3 - Get Customer by Email (200 OK) | 🔴 TODO | ⬜ `should_get_customer_by_email_and_return_200_ok()` | `CustomerController.getCustomerByEmail(...)` |
 | API-2.4 - Get Customer by Email Not Found (404 Not Found) | 🔴 TODO | ⬜ `should_return_404_when_customer_not_found_by_email()` | `CustomerController.getCustomerByEmail(...)` |

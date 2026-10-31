@@ -1,6 +1,8 @@
 package com.ecommerce.customer.api;
 
 import com.ecommerce.customer.application.CustomerApplicationService;
+import com.ecommerce.customer.application.CustomerResponse;
+import com.ecommerce.customer.application.GetCustomerByIdQuery;
 import com.ecommerce.customer.application.RegisterCustomerCommand;
 import com.ecommerce.customer.domain.exception.DuplicateCustomerEmailException;
 import com.ecommerce.shared.api.GlobalExceptionHandler;
@@ -19,6 +21,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -159,6 +162,35 @@ class CustomerControllerTest {
                     .andExpect(jsonPath("$.status").value(409))
                     .andExpect(jsonPath("$.title").value("Conflict"))
                     .andExpect(jsonPath("$.detail").value("Customer with email " + email + " already exists"));
+        }
+    }
+
+    @Nested
+    @DisplayName("GET /api/customers/{id} - Get Customer by ID")
+    class GetCustomerByIdTests {
+
+        @Test
+        @DisplayName("API-2.1: should return 200 OK and customer details when customer exists")
+        void should_get_customer_by_id_and_return_200_ok() throws Exception {
+            // Given
+            Long customerId = 1L;
+            CustomerResponse customerResponse = new CustomerResponse(
+                    new CustomerId(customerId),
+                    "john.doe@example.com",
+                    "John Doe"
+            );
+
+            when(customerService.getCustomerById(new GetCustomerByIdQuery(new CustomerId(customerId))))
+                    .thenReturn(customerResponse);
+
+            // When & Then
+            mockMvc.perform(get("/api/customers/{id}", customerId))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.id").value(customerId))
+                    .andExpect(jsonPath("$.email").value("john.doe@example.com"))
+                    .andExpect(jsonPath("$.fullName").value("John Doe"));
+
+            verify(customerService).getCustomerById(new GetCustomerByIdQuery(new CustomerId(customerId)));
         }
     }
 }
