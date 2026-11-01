@@ -21,6 +21,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -203,14 +204,14 @@ class CustomerControllerTest {
             // Given
             Long nonExistentId = 999L;
             when(customerService.getCustomerById(new GetCustomerByIdQuery(new CustomerId(nonExistentId))))
-                    .thenThrow(new CustomerNotFoundException("Customer with ID 999 not found"));
+                    .thenThrow(new CustomerNotFoundException("Customer not found with ID: " + nonExistentId));
 
             // When & Then
             mockMvc.perform(get("/api/customers/{id}", nonExistentId))
                     .andExpect(status().isNotFound())
                     .andExpect(jsonPath("$.status").value(404))
                     .andExpect(jsonPath("$.title").value("Not Found"))
-                    .andExpect(jsonPath("$.detail").value("Customer with ID 999 not found"));
+                    .andExpect(jsonPath("$.detail").value("Customer not found with ID: " + nonExistentId));
         }
     }
 
@@ -360,6 +361,37 @@ class CustomerControllerTest {
                     .andExpect(jsonPath("$.errors.fullName").value("Full name cannot be blank"));
 
             verify(customerService, never()).updateCustomerProfile(any());
+        }
+
+        @Test
+        @DisplayName("API-3.3: should return 404 Not Found when updating non-existent customer profile")
+        void should_return_404_when_updating_missing_customer() throws Exception {
+            // Given
+            Long nonExistentId = 999L;
+            UpdateCustomerProfileCommand command = new UpdateCustomerProfileCommand(
+                    new CustomerId(nonExistentId),
+                    "john.updated@example.com",
+                    "John Updated"
+            );
+
+            doThrow(new CustomerNotFoundException("Customer not found with ID: " + nonExistentId))
+                    .when(customerService).updateCustomerProfile(command);
+
+            String requestBody = """
+                    {
+                        "email": "john.updated@example.com",
+                        "fullName": "John Updated"
+                    }
+                    """;
+
+            // When & Then
+            mockMvc.perform(put("/api/customers/{id}", nonExistentId)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(requestBody))
+                    .andExpect(status().isNotFound())
+                    .andExpect(jsonPath("$.status").value(404))
+                    .andExpect(jsonPath("$.title").value("Not Found"))
+                    .andExpect(jsonPath("$.detail").value("Customer not found with ID: " + nonExistentId));
         }
     }
 }

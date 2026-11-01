@@ -138,10 +138,11 @@ The Customer API Layer exposes RESTful HTTP endpoints for customer operations, h
 | **Category 3: Customer Profile Update Endpoint** | | | |
 | API-3.1 - Update Customer Profile (204 No Content) | 🟢 Done | ✅ `should_update_customer_profile_and_return_204_no_content()` | `CustomerController.updateCustomerProfile(...)` |
 | API-3.2 - Update Customer Profile Validation Error (400 Bad Request) | 🟢 Done | ✅ `should_return_400_when_updating_profile_with_blank_email()`<br>✅ `should_return_400_when_updating_profile_with_invalid_email_format()`<br>✅ `should_return_400_when_updating_profile_with_blank_full_name()` | `CustomerController.updateCustomerProfile(...)` |
-| API-3.3 - Update Customer Profile Not Found (404 Not Found) | 🔴 TODO | ⬜ `should_return_404_when_updating_missing_customer()` | `CustomerController.updateCustomerProfile(...)` |
+| API-3.3 - Update Customer Profile Not Found (404 Not Found) | 🟢 Done | ✅ `should_return_404_when_updating_missing_customer()` | `CustomerController.updateCustomerProfile(...)` |
 | API-3.4 - Update Customer Profile Duplicate Email (409 Conflict) | 🔴 TODO | ⬜ `should_return_409_when_updating_profile_with_duplicate_email()` | `CustomerController.updateCustomerProfile(...)` |
 
 *Legend: 🔴 TODO | 🟡 In Progress | 🟢 Done*
+
 
 
 ---
