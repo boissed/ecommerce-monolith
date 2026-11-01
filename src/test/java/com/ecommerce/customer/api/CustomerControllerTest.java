@@ -393,5 +393,37 @@ class CustomerControllerTest {
                     .andExpect(jsonPath("$.title").value("Not Found"))
                     .andExpect(jsonPath("$.detail").value("Customer not found with ID: " + nonExistentId));
         }
+
+        @Test
+        @DisplayName("API-3.4: should return 409 Conflict when updating profile with duplicate email")
+        void should_return_409_when_updating_profile_with_duplicate_email() throws Exception {
+            // Given
+            Long customerId = 1L;
+            String duplicateEmail = "existing@example.com";
+            UpdateCustomerProfileCommand command = new UpdateCustomerProfileCommand(
+                    new CustomerId(customerId),
+                    duplicateEmail,
+                    "John Updated"
+            );
+
+            doThrow(new DuplicateCustomerEmailException("Customer with email " + duplicateEmail + " already exists"))
+                    .when(customerService).updateCustomerProfile(command);
+
+            String requestBody = """
+                    {
+                        "email": "existing@example.com",
+                        "fullName": "John Updated"
+                    }
+                    """;
+
+            // When & Then
+            mockMvc.perform(put("/api/customers/{id}", customerId)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(requestBody))
+                    .andExpect(status().isConflict())
+                    .andExpect(jsonPath("$.status").value(409))
+                    .andExpect(jsonPath("$.title").value("Conflict"))
+                    .andExpect(jsonPath("$.detail").value("Customer with email " + duplicateEmail + " already exists"));
+        }
     }
 }
