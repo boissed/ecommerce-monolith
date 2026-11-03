@@ -168,4 +168,80 @@ class StoreTest {
                 .isInstanceOf(StoreValidationException.class)
                 .hasMessage("Store name cannot exceed 255 characters");
     }
+
+    @Test
+    @DisplayName("Should create store with only web address")
+    void should_create_store_with_only_web_address() {
+        Store store = Store.create(
+                "Online Store",
+                "https://store.com",
+                null,
+                null,
+                null
+        );
+
+        assertThat(store.webAddress()).isEqualTo("https://store.com");
+        assertThat(store.physicalAddress()).isNull();
+    }
+
+    @Test
+    @DisplayName("Should create store with only physical address")
+    void should_create_store_with_only_physical_address() {
+        Store store = Store.create(
+                "Physical Store",
+                null,
+                "1234 Main St",
+                null,
+                null
+        );
+
+        assertThat(store.webAddress()).isNull();
+        assertThat(store.physicalAddress()).isEqualTo("1234 Main St");
+    }
+
+    @Test
+    @DisplayName("Should throw StoreValidationException when neither web address nor physical address is provided")
+    void should_throw_exception_when_store_has_no_address() {
+        assertThatThrownBy(() -> Store.create(
+                "Downtown Store",
+                null,
+                null,
+                new BigDecimal("45.5017"),
+                new BigDecimal("-73.5673")
+        ))
+                .isInstanceOf(StoreValidationException.class)
+                .hasMessage("Store must have at least a web address or physical address");
+    }
+
+    @Test
+    @DisplayName("Should throw StoreValidationException when web address exceeds 100 characters")
+    void should_throw_exception_when_web_address_exceeds_max_length() {
+        String longWebAddress = "https://" + "a".repeat(95) + ".com"; // > 100 chars
+
+        assertThatThrownBy(() -> Store.create(
+                "Downtown Store",
+                longWebAddress,
+                "1234 Saint-Catherine St",
+                null,
+                null
+        ))
+                .isInstanceOf(StoreValidationException.class)
+                .hasMessage("Web address cannot exceed 100 characters");
+    }
+
+    @Test
+    @DisplayName("Should throw StoreValidationException when physical address exceeds 512 characters")
+    void should_throw_exception_when_physical_address_exceeds_max_length() {
+        String longPhysicalAddress = "A".repeat(513);
+
+        assertThatThrownBy(() -> Store.create(
+                "Downtown Store",
+                "https://store.com",
+                longPhysicalAddress,
+                null,
+                null
+        ))
+                .isInstanceOf(StoreValidationException.class)
+                .hasMessage("Physical address cannot exceed 512 characters");
+    }
 }

@@ -37,6 +37,7 @@ public class Store {
             BigDecimal longitude
     ) {
         validateStoreName(storeName);
+        validateAddresses(webAddress, physicalAddress);
 
         Store store = new Store();
         store.id = id;
@@ -61,6 +62,7 @@ public class Store {
             throw new StoreValidationException("Store ID cannot be null when reconstituting");
         }
         validateStoreName(storeName);
+        validateAddresses(webAddress, physicalAddress);
 
         Store store = new Store();
         store.id = id;
@@ -79,6 +81,21 @@ public class Store {
         }
         if (storeName.length() > 255) {
             throw new StoreValidationException("Store name cannot exceed 255 characters");
+        }
+    }
+
+    private static void validateAddresses(String webAddress, String physicalAddress) {
+        boolean hasWebAddress = webAddress != null && !webAddress.isBlank();
+        boolean hasPhysicalAddress = physicalAddress != null && !physicalAddress.isBlank();
+
+        if (!hasWebAddress && !hasPhysicalAddress) {
+            throw new StoreValidationException("Store must have at least a web address or physical address");
+        }
+        if (webAddress != null && webAddress.length() > 100) {
+            throw new StoreValidationException("Web address cannot exceed 100 characters");
+        }
+        if (physicalAddress != null && physicalAddress.length() > 512) {
+            throw new StoreValidationException("Physical address cannot exceed 512 characters");
         }
     }
 
