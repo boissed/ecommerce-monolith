@@ -1,5 +1,7 @@
 package com.ecommerce.inventory.domain;
 
+import com.ecommerce.inventory.domain.exception.StoreValidationException;
+
 import java.math.BigDecimal;
 import java.util.Objects;
 
@@ -41,6 +43,29 @@ public class Store {
         store.physicalAddress = physicalAddress;
         store.latitude = latitude;
         store.longitude = longitude;
+        return store;
+    }
+
+    public static Store reconstitute(
+            StoreId id,
+            String storeName,
+            String webAddress,
+            String physicalAddress,
+            BigDecimal latitude,
+            BigDecimal longitude,
+            StoreLogo logo
+    ) {
+        if (id == null) {
+            throw new StoreValidationException("Store ID cannot be null when reconstituting");
+        }
+        Store store = new Store();
+        store.id = id;
+        store.storeName = storeName;
+        store.webAddress = webAddress;
+        store.physicalAddress = physicalAddress;
+        store.latitude = latitude;
+        store.longitude = longitude;
+        store.logo = logo;
         return store;
     }
 
