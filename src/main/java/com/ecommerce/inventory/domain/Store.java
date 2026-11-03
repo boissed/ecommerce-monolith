@@ -36,6 +36,8 @@ public class Store {
             BigDecimal latitude,
             BigDecimal longitude
     ) {
+        validateStoreName(storeName);
+
         Store store = new Store();
         store.id = id;
         store.storeName = storeName;
@@ -58,6 +60,8 @@ public class Store {
         if (id == null) {
             throw new StoreValidationException("Store ID cannot be null when reconstituting");
         }
+        validateStoreName(storeName);
+
         Store store = new Store();
         store.id = id;
         store.storeName = storeName;
@@ -67,6 +71,15 @@ public class Store {
         store.longitude = longitude;
         store.logo = logo;
         return store;
+    }
+
+    private static void validateStoreName(String storeName) {
+        if (storeName == null || storeName.isBlank()) {
+            throw new StoreValidationException("Store name cannot be blank");
+        }
+        if (storeName.length() > 255) {
+            throw new StoreValidationException("Store name cannot exceed 255 characters");
+        }
     }
 
     public StoreId id() {

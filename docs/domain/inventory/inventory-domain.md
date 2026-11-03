@@ -220,7 +220,7 @@ The Inventory bounded context is responsible for managing physical and digital s
 | :--- | :---: | :--- | :--- |
 | **Category 1: Store Aggregate Invariants** | | | |
 | 1.1 - Valid Store Creation & Reconstitution | 🟢 Done | ✅ `should_create_store_with_valid_attributes()`<br>✅ `should_create_store_with_pre_assigned_id()`<br>✅ `should_reconstitute_store()`<br>✅ `should_throw_exception_when_reconstituting_store_with_null_id()` | `Store.create(...)`<br>`Store.reconstitute(...)` |
-| 1.2 - Store Name Invariant | 🟡 In Progress | ⬜ `should_throw_exception_when_store_name_is_invalid()` | `Store` validation |
+| 1.2 - Store Name Invariant | 🟢 Done | ✅ `should_throw_exception_when_store_name_is_blank()`<br>✅ `should_throw_exception_when_store_name_exceeds_max_length()` | `Store` validation |
 | 1.3 - Address Invariant | 🔴 TODO | ⬜ `should_throw_exception_when_store_has_no_address()` | `Store` address validation |
 | 1.4 - Geographic Coordinates Invariant | 🔴 TODO | ⬜ `should_throw_exception_when_coordinates_are_invalid()` | `Coordinates` / `Store` |
 | 1.5 - Logo Management | 🔴 TODO | ⬜ `should_attach_store_logo()`<br>⬜ `should_remove_store_logo()` | `StoreLogo` / `Store` |

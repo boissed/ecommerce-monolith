@@ -3,6 +3,9 @@ package com.ecommerce.inventory.domain;
 import com.ecommerce.inventory.domain.exception.StoreValidationException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -133,5 +136,36 @@ class StoreTest {
                 .isInstanceOf(StoreValidationException.class)
                 .hasMessage("Store ID cannot be null when reconstituting");
     }
-}
 
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {"   ", "\t", "\n"})
+    @DisplayName("Should throw StoreValidationException when store name is blank or null")
+    void should_throw_exception_when_store_name_is_blank(String invalidName) {
+        assertThatThrownBy(() -> Store.create(
+                invalidName,
+                "https://montreal.store.com",
+                "1234 Saint-Catherine St",
+                new BigDecimal("45.5017"),
+                new BigDecimal("-73.5673")
+        ))
+                .isInstanceOf(StoreValidationException.class)
+                .hasMessage("Store name cannot be blank");
+    }
+
+    @Test
+    @DisplayName("Should throw StoreValidationException when store name exceeds 255 characters")
+    void should_throw_exception_when_store_name_exceeds_max_length() {
+        String longName = "A".repeat(256);
+
+        assertThatThrownBy(() -> Store.create(
+                longName,
+                "https://montreal.store.com",
+                "1234 Saint-Catherine St",
+                new BigDecimal("45.5017"),
+                new BigDecimal("-73.5673")
+        ))
+                .isInstanceOf(StoreValidationException.class)
+                .hasMessage("Store name cannot exceed 255 characters");
+    }
+}
