@@ -82,6 +82,17 @@ public class Store {
         return store;
     }
 
+    public void attachLogo(StoreLogo logo) {
+        if (logo == null) {
+            throw new StoreValidationException("Store logo cannot be null");
+        }
+        this.logo = logo;
+    }
+
+    public void removeLogo() {
+        this.logo = null;
+    }
+
     private static void validateStoreName(String storeName) {
         if (storeName == null || storeName.isBlank()) {
             throw new StoreValidationException("Store name cannot be blank");

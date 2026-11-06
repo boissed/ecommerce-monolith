@@ -145,18 +145,21 @@ It encapsulates product details, pricing, metadata (JSON attributes), and media 
 
 ## Implementation Status
 
-| Rule | Status | Test | Code |
-|:---|:---|:---|:---|
-| **Category 1: Product Creation** |
-| 1.1 - Valid Product Creation | 🟢 Done | ✅ `should_create_product_with_valid_attributes()`<br>✅ `should_create_product_with_pre_assigned_id()`<br>✅ `should_reconstitute_product()`<br>✅ `should_throw_exception_when_reconstituting_with_null_id()` | ✅ Implemented |
-| 1.2 - Product Name Invariant | 🟢 Done | ✅ `should_throw_exception_when_product_name_is_invalid()` | ✅ Implemented |
-| 1.3 - Unit Price Invariant | 🟢 Done | ✅ `should_throw_exception_when_unit_price_is_null()` | ✅ Implemented |
-| **Category 2: Price & Details** |
-| 2.1 - Update Product Price | 🟢 Done | ✅ `should_update_product_price()`<br>✅ `should_throw_exception_when_updating_price_to_null()` | ✅ Implemented |
-| 2.2 - Update Product Details | 🟢 Done | ✅ `should_update_product_details()`<br>✅ `should_clear_product_details()`<br>✅ `should_throw_exception_when_product_details_json_is_invalid()` | ✅ Implemented |
-| **Category 3: Image Management**|
-| 3.1 - Attach Product Image | 🟢 Done | ✅ `should_attach_product_image()`<br>✅ `should_throw_exception_when_image_content_is_invalid()`<br>✅ `should_throw_exception_when_image_metadata_is_blank()` | ✅ Implemented |
-| 3.2 - Remove Product Image | 🟢 Done | ✅ `should_remove_product_image()` | ✅ Implemented |
+| Rule | Status | Test Case | Target / Implementation |
+| :--- | :---: | :--- | :--- |
+| **Category 1: Store Aggregate Invariants** | | | |
+| 1.1 - Valid Store Creation & Reconstitution | 🟢 Done | ✅ `should_create_store_with_valid_attributes()`<br>✅ `should_create_store_with_pre_assigned_id()`<br>✅ `should_reconstitute_store()`<br>✅ `should_throw_exception_when_reconstituting_store_with_null_id()` | `Store.create(...)`<br>`Store.reconstitute(...)` |
+| 1.2 - Store Name Invariant | 🟢 Done | ✅ `should_throw_exception_when_store_name_is_blank()`<br>✅ `should_throw_exception_when_store_name_exceeds_max_length()` | `Store` validation |
+| 1.3 - Address Invariant | 🟢 Done | ✅ `should_create_store_with_only_web_address()`<br>✅ `should_create_store_with_only_physical_address()`<br>✅ `should_throw_exception_when_store_has_no_address()`<br>✅ `should_throw_exception_when_web_address_exceeds_max_length()`<br>✅ `should_throw_exception_when_physical_address_exceeds_max_length()` | `Store` address validation |
+| 1.4 - Geographic Coordinates Invariant | 🟢 Done | ✅ `should_throw_exception_when_only_latitude_is_provided()`<br>✅ `should_throw_exception_when_only_longitude_is_provided()`<br>✅ `should_throw_exception_when_latitude_is_out_of_range()`<br>✅ `should_throw_exception_when_longitude_is_out_of_range()` | `Store` coordinate validation |
+| 1.5 - Logo Management | 🟢 Done | ✅ `should_attach_store_logo()`<br>✅ `should_throw_exception_when_attaching_null_logo()`<br>✅ `should_remove_store_logo()` | `Store.attachLogo(...)`<br>`Store.removeLogo()` |
+| **Category 2: Inventory Aggregate Invariants** | | | |
+| 2.1 - Valid Inventory Creation | 🔴 TODO | ⬜ `should_create_inventory_with_valid_attributes()`<br>⬜ `should_reconstitute_inventory()`<br>⬜ `should_throw_exception_when_creating_inventory_with_null_store_or_product()`<br>⬜ `should_throw_exception_when_initial_stock_is_negative()` | `Inventory.create(...)`<br>`Inventory.reconstitute(...)` |
+| 2.2 - Stock Replenishment | 🔴 TODO | ⬜ `should_replenish_stock_successfully()`<br>⬜ `should_throw_exception_when_replenishing_with_null_quantity()` | `Inventory.replenishStock(...)` |
+| 2.3 - Stock Reduction | 🔴 TODO | ⬜ `should_reduce_stock_successfully()`<br>⬜ `should_throw_insufficient_stock_exception_when_reducing_more_than_available()`<br>⬜ `should_throw_exception_when_reducing_with_null_quantity()` | `Inventory.reduceStock(...)` |
+| 2.4 - Stock Availability Check | 🔴 TODO | ⬜ `should_check_stock_availability_correctly()` | `Inventory.isAvailable(...)` |
+| **Category 3: Identity & Equality** | | | |
+| 3.1 - Aggregate Equality | 🔴 TODO | ⬜ `should_verify_store_equality()`<br>⬜ `should_verify_inventory_equality()` | `Store.equals()`, `Inventory.equals()` |
 
 *Legend: 🔴 TODO | 🟡 In Progress | 🟢 Done*
 

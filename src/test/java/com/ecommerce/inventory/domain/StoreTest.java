@@ -4,7 +4,6 @@ import com.ecommerce.inventory.domain.exception.StoreValidationException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -302,5 +301,77 @@ class StoreTest {
         ))
                 .isInstanceOf(StoreValidationException.class)
                 .hasMessage("Longitude must be between -180.0 and +180.0");
+    }
+
+    @Test
+    @DisplayName("Should attach store logo successfully")
+    void should_attach_store_logo() {
+        // Given
+        Store store = Store.create(
+                "Downtown Store",
+                "https://store.com",
+                "1234 Saint-Catherine St",
+                new BigDecimal("45.5017"),
+                new BigDecimal("-73.5673")
+        );
+        StoreLogo logo = new StoreLogo(
+                new byte[]{1, 2, 3},
+                "image/png",
+                "logo.png",
+                "UTF-8",
+                LocalDate.now()
+        );
+
+        // When
+        store.attachLogo(logo);
+
+        // Then
+        assertThat(store.logo()).isEqualTo(logo);
+    }
+
+    @Test
+    @DisplayName("Should throw StoreValidationException when attaching null logo")
+    void should_throw_exception_when_attaching_null_logo() {
+        // Given
+        Store store = Store.create(
+                "Downtown Store",
+                "https://store.com",
+                "1234 Saint-Catherine St",
+                new BigDecimal("45.5017"),
+                new BigDecimal("-73.5673")
+        );
+
+        // When & Then
+        assertThatThrownBy(() -> store.attachLogo(null))
+                .isInstanceOf(StoreValidationException.class)
+                .hasMessage("Store logo cannot be null");
+    }
+
+    @Test
+    @DisplayName("Should remove store logo successfully")
+    void should_remove_store_logo() {
+        // Given
+        Store store = Store.create(
+                "Downtown Store",
+                "https://store.com",
+                "1234 Saint-Catherine St",
+                new BigDecimal("45.5017"),
+                new BigDecimal("-73.5673")
+        );
+        StoreLogo logo = new StoreLogo(
+                new byte[]{1, 2, 3},
+                "image/png",
+                "logo.png",
+                "UTF-8",
+                LocalDate.now()
+        );
+        store.attachLogo(logo);
+        assertThat(store.logo()).isNotNull();
+
+        // When
+        store.removeLogo();
+
+        // Then
+        assertThat(store.logo()).isNull();
     }
 }
