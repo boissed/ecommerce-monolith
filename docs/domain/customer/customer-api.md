@@ -124,22 +124,21 @@ The Customer API Layer exposes RESTful HTTP endpoints for customer operations, h
 
 ## Implementation Status
 
-| Use Case | Status | Test Case | Target / Implementation |
+| Rule | Status | Test Case | Target / Implementation |
 | :--- | :---: | :--- | :--- |
-| **Category 1: Customer Registration Endpoint** | | | |
-| API-1.1 - Register Customer (201 Created) | 🟢 Done | ✅ `should_return_201_when_register_customer_is_valid()` | `CustomerController.registerCustomer(...)` |
-| API-1.2 - Register Customer Validation Error (400 Bad Request) | 🟢 Done | ✅ `should_return_400_when_email_is_blank()`<br>✅ `should_return_400_when_email_is_invalid_format()`<br>✅ `should_return_400_when_full_name_is_blank()` | `CustomerController.registerCustomer(...)` |
-| API-1.3 - Register Customer Duplicate Email (409 Conflict) | 🟢 Done | ✅ `should_return_409_when_registering_with_duplicate_email()` | `CustomerController.registerCustomer(...)` |
-| **Category 2: Customer Retrieval Endpoints** | | | |
-| API-2.1 - Get Customer by ID (200 OK) | 🟢 Done | ✅ `should_get_customer_by_id_and_return_200_ok()` | `CustomerController.getCustomerById(...)` |
-| API-2.2 - Get Customer by ID Not Found (404 Not Found) | 🟢 Done | ✅ `should_return_404_when_customer_not_found_by_id()` | `CustomerController.getCustomerById(...)` |
-| API-2.3 - Get Customer by Email (200 OK) | 🟢 Done | ✅ `should_get_customer_by_email_and_return_200_ok()` | `CustomerController.getCustomerByEmail(...)` |
-| API-2.4 - Get Customer by Email Not Found (404 Not Found) | 🟢 Done | ✅ `should_return_404_when_customer_not_found_by_email()` | `CustomerController.getCustomerByEmail(...)` |
-| **Category 3: Customer Profile Update Endpoint** | | | |
-| API-3.1 - Update Customer Profile (204 No Content) | 🟢 Done | ✅ `should_update_customer_profile_and_return_204_no_content()` | `CustomerController.updateCustomerProfile(...)` |
-| API-3.2 - Update Customer Profile Validation Error (400 Bad Request) | 🟢 Done | ✅ `should_return_400_when_updating_profile_with_blank_email()`<br>✅ `should_return_400_when_updating_profile_with_invalid_email_format()`<br>✅ `should_return_400_when_updating_profile_with_blank_full_name()` | `CustomerController.updateCustomerProfile(...)` |
-| API-3.3 - Update Customer Profile Not Found (404 Not Found) | 🟢 Done | ✅ `should_return_404_when_updating_missing_customer()` | `CustomerController.updateCustomerProfile(...)` |
-| API-3.4 - Update Customer Profile Duplicate Email (409 Conflict) | 🟢 Done | ✅ `should_return_409_when_updating_profile_with_duplicate_email()` | `CustomerController.updateCustomerProfile(...)` |
+| **Category 1: Store Aggregate Invariants** | | | |
+| 1.1 - Valid Store Creation & Reconstitution | 🟢 Done | ✅ `should_create_store_with_valid_attributes()`<br>✅ `should_create_store_with_pre_assigned_id()`<br>✅ `should_reconstitute_store()`<br>✅ `should_throw_exception_when_reconstituting_store_with_null_id()` | `Store.create(...)`<br>`Store.reconstitute(...)` |
+| 1.2 - Store Name Invariant | 🟢 Done | ✅ `should_throw_exception_when_store_name_is_blank()`<br>✅ `should_throw_exception_when_store_name_exceeds_max_length()` | `Store` validation |
+| 1.3 - Address Invariant | 🟢 Done | ✅ `should_create_store_with_only_web_address()`<br>✅ `should_create_store_with_only_physical_address()`<br>✅ `should_throw_exception_when_store_has_no_address()`<br>✅ `should_throw_exception_when_web_address_exceeds_max_length()`<br>✅ `should_throw_exception_when_physical_address_exceeds_max_length()` | `Store` address validation |
+| 1.4 - Geographic Coordinates Invariant | 🟢 Done | ✅ `should_throw_exception_when_only_latitude_is_provided()`<br>✅ `should_throw_exception_when_only_longitude_is_provided()`<br>✅ `should_throw_exception_when_latitude_is_out_of_range()`<br>✅ `should_throw_exception_when_longitude_is_out_of_range()` | `Store` coordinate validation |
+| 1.5 - Logo Management | 🔴 TODO | ⬜ `should_attach_store_logo()`<br>⬜ `should_remove_store_logo()` | `StoreLogo` / `Store` |
+| **Category 2: Inventory Aggregate Invariants** | | | |
+| 2.1 - Valid Inventory Creation | 🔴 TODO | ⬜ `should_create_inventory_with_valid_attributes()`<br>⬜ `should_reconstitute_inventory()`<br>⬜ `should_throw_exception_when_creating_inventory_with_null_store_or_product()`<br>⬜ `should_throw_exception_when_initial_stock_is_negative()` | `Inventory.create(...)`<br>`Inventory.reconstitute(...)` |
+| 2.2 - Stock Replenishment | 🔴 TODO | ⬜ `should_replenish_stock_successfully()`<br>⬜ `should_throw_exception_when_replenishing_with_null_quantity()` | `Inventory.replenishStock(...)` |
+| 2.3 - Stock Reduction | 🔴 TODO | ⬜ `should_reduce_stock_successfully()`<br>⬜ `should_throw_insufficient_stock_exception_when_reducing_more_than_available()`<br>⬜ `should_throw_exception_when_reducing_with_null_quantity()` | `Inventory.reduceStock(...)` |
+| 2.4 - Stock Availability Check | 🔴 TODO | ⬜ `should_check_stock_availability_correctly()` | `Inventory.isAvailable(...)` |
+| **Category 3: Identity & Equality** | | | |
+| 3.1 - Aggregate Equality | 🔴 TODO | ⬜ `should_verify_store_equality()`<br>⬜ `should_verify_inventory_equality()` | `Store.equals()`, `Inventory.equals()` |
 
 *Legend: 🔴 TODO | 🟡 In Progress | 🟢 Done*
 

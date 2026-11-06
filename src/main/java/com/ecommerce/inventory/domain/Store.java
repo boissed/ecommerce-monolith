@@ -7,6 +7,11 @@ import java.util.Objects;
 
 public class Store {
 
+    private static final BigDecimal MIN_LATITUDE = new BigDecimal("-90.0");
+    private static final BigDecimal MAX_LATITUDE = new BigDecimal("90.0");
+    private static final BigDecimal MIN_LONGITUDE = new BigDecimal("-180.0");
+    private static final BigDecimal MAX_LONGITUDE = new BigDecimal("180.0");
+
     private StoreId id;
     private String storeName;
     private String webAddress;
@@ -38,6 +43,7 @@ public class Store {
     ) {
         validateStoreName(storeName);
         validateAddresses(webAddress, physicalAddress);
+        validateCoordinates(latitude, longitude);
 
         Store store = new Store();
         store.id = id;
@@ -63,6 +69,7 @@ public class Store {
         }
         validateStoreName(storeName);
         validateAddresses(webAddress, physicalAddress);
+        validateCoordinates(latitude, longitude);
 
         Store store = new Store();
         store.id = id;
@@ -96,6 +103,21 @@ public class Store {
         }
         if (physicalAddress != null && physicalAddress.length() > 512) {
             throw new StoreValidationException("Physical address cannot exceed 512 characters");
+        }
+    }
+
+    private static void validateCoordinates(BigDecimal latitude, BigDecimal longitude) {
+        if (latitude == null && longitude == null) {
+            return;
+        }
+        if (latitude == null || longitude == null) {
+            throw new StoreValidationException("Both latitude and longitude must be provided together");
+        }
+        if (latitude.compareTo(MIN_LATITUDE) < 0 || latitude.compareTo(MAX_LATITUDE) > 0) {
+            throw new StoreValidationException("Latitude must be between -90.0 and +90.0");
+        }
+        if (longitude.compareTo(MIN_LONGITUDE) < 0 || longitude.compareTo(MAX_LONGITUDE) > 0) {
+            throw new StoreValidationException("Longitude must be between -180.0 and +180.0");
         }
     }
 

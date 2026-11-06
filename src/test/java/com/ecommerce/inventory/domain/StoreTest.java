@@ -4,6 +4,7 @@ import com.ecommerce.inventory.domain.exception.StoreValidationException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -243,5 +244,63 @@ class StoreTest {
         ))
                 .isInstanceOf(StoreValidationException.class)
                 .hasMessage("Physical address cannot exceed 512 characters");
+    }
+
+    @Test
+    @DisplayName("Should throw StoreValidationException when only latitude is provided")
+    void should_throw_exception_when_only_latitude_is_provided() {
+        assertThatThrownBy(() -> Store.create(
+                "Downtown Store",
+                "https://store.com",
+                "1234 Saint-Catherine St",
+                new BigDecimal("45.5017"),
+                null
+        ))
+                .isInstanceOf(StoreValidationException.class)
+                .hasMessage("Both latitude and longitude must be provided together");
+    }
+
+    @Test
+    @DisplayName("Should throw StoreValidationException when only longitude is provided")
+    void should_throw_exception_when_only_longitude_is_provided() {
+        assertThatThrownBy(() -> Store.create(
+                "Downtown Store",
+                "https://store.com",
+                "1234 Saint-Catherine St",
+                null,
+                new BigDecimal("-73.5673")
+        ))
+                .isInstanceOf(StoreValidationException.class)
+                .hasMessage("Both latitude and longitude must be provided together");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"-90.000001", "90.000001", "-100.0", "150.0"})
+    @DisplayName("Should throw StoreValidationException when latitude is out of [-90, +90] range")
+    void should_throw_exception_when_latitude_is_out_of_range(String invalidLat) {
+        assertThatThrownBy(() -> Store.create(
+                "Downtown Store",
+                "https://store.com",
+                "1234 Saint-Catherine St",
+                new BigDecimal(invalidLat),
+                new BigDecimal("-73.5673")
+        ))
+                .isInstanceOf(StoreValidationException.class)
+                .hasMessage("Latitude must be between -90.0 and +90.0");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"-180.000001", "180.000001", "-200.0", "200.0"})
+    @DisplayName("Should throw StoreValidationException when longitude is out of [-180, +180] range")
+    void should_throw_exception_when_longitude_is_out_of_range(String invalidLon) {
+        assertThatThrownBy(() -> Store.create(
+                "Downtown Store",
+                "https://store.com",
+                "1234 Saint-Catherine St",
+                new BigDecimal("45.5017"),
+                new BigDecimal(invalidLon)
+        ))
+                .isInstanceOf(StoreValidationException.class)
+                .hasMessage("Longitude must be between -180.0 and +180.0");
     }
 }
