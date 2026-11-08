@@ -1,0 +1,115 @@
+package com.ecommerce.inventory.domain;
+
+import com.ecommerce.inventory.domain.exception.InventoryValidationException;
+import com.ecommerce.shared.domain.ProductId;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+@DisplayName("Inventory Aggregate - Domain Unit Tests")
+class InventoryTest {
+
+    @Test
+    @DisplayName("Should create inventory with valid attributes without ID")
+    void should_create_inventory_with_valid_attributes() {
+        // Given
+        StoreId storeId = new StoreId(1L);
+        ProductId productId = new ProductId(100L);
+        int initialStock = 50;
+
+        // When
+        Inventory inventory = Inventory.create(storeId, productId, initialStock);
+
+        // Then
+        assertThat(inventory).isNotNull();
+        assertThat(inventory.id()).isNull();
+        assertThat(inventory.storeId()).isEqualTo(storeId);
+        assertThat(inventory.productId()).isEqualTo(productId);
+        assertThat(inventory.productInventory()).isEqualTo(initialStock);
+    }
+
+    @Test
+    @DisplayName("Should create inventory with pre-assigned ID")
+    void should_create_inventory_with_pre_assigned_id() {
+        // Given
+        InventoryId inventoryId = new InventoryId(10L);
+        StoreId storeId = new StoreId(1L);
+        ProductId productId = new ProductId(100L);
+        int initialStock = 25;
+
+        // When
+        Inventory inventory = Inventory.create(inventoryId, storeId, productId, initialStock);
+
+        // Then
+        assertThat(inventory.id()).isEqualTo(inventoryId);
+        assertThat(inventory.storeId()).isEqualTo(storeId);
+        assertThat(inventory.productId()).isEqualTo(productId);
+        assertThat(inventory.productInventory()).isEqualTo(initialStock);
+    }
+
+    @Test
+    @DisplayName("Should reconstitute inventory successfully")
+    void should_reconstitute_inventory() {
+        // Given
+        InventoryId inventoryId = new InventoryId(10L);
+        StoreId storeId = new StoreId(1L);
+        ProductId productId = new ProductId(100L);
+        int stock = 100;
+
+        // When
+        Inventory inventory = Inventory.reconstitute(inventoryId, storeId, productId, stock);
+
+        // Then
+        assertThat(inventory.id()).isEqualTo(inventoryId);
+        assertThat(inventory.storeId()).isEqualTo(storeId);
+        assertThat(inventory.productId()).isEqualTo(productId);
+        assertThat(inventory.productInventory()).isEqualTo(stock);
+    }
+
+    @Test
+    @DisplayName("Should throw InventoryValidationException when reconstituting with null ID")
+    void should_throw_exception_when_reconstituting_with_null_id() {
+        StoreId storeId = new StoreId(1L);
+        ProductId productId = new ProductId(100L);
+
+        assertThatThrownBy(() -> Inventory.reconstitute(null, storeId, productId, 10))
+                .isInstanceOf(InventoryValidationException.class)
+                .hasMessage("Inventory ID cannot be null when reconstituting");
+    }
+
+    @Test
+    @DisplayName("Should throw InventoryValidationException when StoreId is null")
+    void should_throw_exception_when_store_id_is_null() {
+        ProductId productId = new ProductId(100L);
+
+        assertThatThrownBy(() -> Inventory.create(null, productId, 10))
+                .isInstanceOf(InventoryValidationException.class)
+                .hasMessage("Store ID cannot be null");
+    }
+
+    @Test
+    @DisplayName("Should throw InventoryValidationException when ProductId is null")
+    void should_throw_exception_when_product_id_is_null() {
+        StoreId storeId = new StoreId(1L);
+
+        assertThatThrownBy(() -> Inventory.create(storeId, null, 10))
+                .isInstanceOf(InventoryValidationException.class)
+                .hasMessage("Product ID cannot be null");
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {-1, -10, -100})
+    @DisplayName("Should throw InventoryValidationException when initial stock is negative")
+    void should_throw_exception_when_initial_stock_is_negative(int negativeStock) {
+        StoreId storeId = new StoreId(1L);
+        ProductId productId = new ProductId(100L);
+
+        assertThatThrownBy(() -> Inventory.create(storeId, productId, negativeStock))
+                .isInstanceOf(InventoryValidationException.class)
+                .hasMessage("Product inventory cannot be negative");
+    }
+}
