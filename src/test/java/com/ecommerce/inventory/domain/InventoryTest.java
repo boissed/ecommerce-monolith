@@ -2,6 +2,7 @@ package com.ecommerce.inventory.domain;
 
 import com.ecommerce.inventory.domain.exception.InventoryValidationException;
 import com.ecommerce.shared.domain.ProductId;
+import com.ecommerce.shared.domain.Quantity;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -111,5 +112,39 @@ class InventoryTest {
         assertThatThrownBy(() -> Inventory.create(storeId, productId, negativeStock))
                 .isInstanceOf(InventoryValidationException.class)
                 .hasMessage("Product inventory cannot be negative");
+    }
+
+    @Test
+    @DisplayName("Should replenish stock successfully")
+    void should_replenish_stock_successfully() {
+        // Given
+        Inventory inventory = Inventory.create(
+                new StoreId(1L),
+                new ProductId(100L),
+                50
+        );
+        Quantity addition = new Quantity(20);
+
+        // When
+        inventory.replenishStock(addition);
+
+        // Then
+        assertThat(inventory.productInventory()).isEqualTo(70);
+    }
+
+    @Test
+    @DisplayName("Should throw InventoryValidationException when replenishing with null quantity")
+    void should_throw_exception_when_replenishing_with_null_quantity() {
+        // Given
+        Inventory inventory = Inventory.create(
+                new StoreId(1L),
+                new ProductId(100L),
+                50
+        );
+
+        // When & Then
+        assertThatThrownBy(() -> inventory.replenishStock(null))
+                .isInstanceOf(InventoryValidationException.class)
+                .hasMessage("Replenish quantity cannot be null");
     }
 }

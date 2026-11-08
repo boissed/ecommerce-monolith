@@ -2,6 +2,7 @@ package com.ecommerce.inventory.domain;
 
 import com.ecommerce.inventory.domain.exception.InventoryValidationException;
 import com.ecommerce.shared.domain.ProductId;
+import com.ecommerce.shared.domain.Quantity;
 
 import java.util.Objects;
 
@@ -46,6 +47,13 @@ public class Inventory {
         inventory.productId = productId;
         inventory.productInventory = productInventory;
         return inventory;
+    }
+
+    public void replenishStock(Quantity quantity) {
+        if (quantity == null) {
+            throw new InventoryValidationException("Replenish quantity cannot be null");
+        }
+        this.productInventory += quantity.value();
     }
 
     private static void validateStoreId(StoreId storeId) {

@@ -226,7 +226,7 @@ The Inventory bounded context is responsible for managing physical and digital s
 | 1.5 - Logo Management | 🟢 Done | ✅ `should_attach_store_logo()`<br>✅ `should_throw_exception_when_attaching_null_logo()`<br>✅ `should_remove_store_logo()` | `Store.attachLogo(...)`<br>`Store.removeLogo()` |
 | **Category 2: Inventory Aggregate Invariants** | | | |
 | 2.1 - Valid Inventory Creation | 🟢 Done | ✅ `should_create_inventory_with_valid_attributes()`<br>✅ `should_create_inventory_with_pre_assigned_id()`<br>✅ `should_reconstitute_inventory()`<br>✅ `should_throw_exception_when_reconstituting_with_null_id()`<br>✅ `should_throw_exception_when_store_id_is_null()`<br>✅ `should_throw_exception_when_product_id_is_null()`<br>✅ `should_throw_exception_when_initial_stock_is_negative()` | `Inventory.create(...)`<br>`Inventory.reconstitute(...)` |
-| 2.2 - Stock Replenishment | 🔴 TODO | ⬜ `should_replenish_stock_successfully()`<br>⬜ `should_throw_exception_when_replenishing_with_null_quantity()` | `Inventory.replenishStock(...)` |
+| 2.2 - Stock Replenishment | 🟢 Done | ✅ `should_replenish_stock_successfully()`<br>✅ `should_throw_exception_when_replenishing_with_null_quantity()` | `Inventory.replenishStock(...)` |
 | 2.3 - Stock Reduction | 🔴 TODO | ⬜ `should_reduce_stock_successfully()`<br>⬜ `should_throw_insufficient_stock_exception_when_reducing_more_than_available()`<br>⬜ `should_throw_exception_when_reducing_with_null_quantity()` | `Inventory.reduceStock(...)` |
 | 2.4 - Stock Availability Check | 🔴 TODO | ⬜ `should_check_stock_availability_correctly()` | `Inventory.isAvailable(...)` |
 | **Category 3: Identity & Equality** | | | |
