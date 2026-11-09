@@ -203,6 +203,18 @@ The Inventory bounded context is responsible for managing physical and digital s
 
 ---
 
+## Domain Events
+
+### StockReplenishedEvent
+**Triggered when:** Stock quantity is replenished/added to an inventory record  
+**Contains:** `storeId`, `productId`, `quantity`, `newStockLevel`, `occurredAt`
+
+### StockReducedEvent
+**Triggered when:** Stock quantity is allocated/reduced from an inventory record  
+**Contains:** `storeId`, `productId`, `quantity`, `newStockLevel`, `occurredAt`
+
+---
+
 ## Invariants (Always True)
 
 1. `StoreId` and `InventoryId` are non-null when retrieved from persistence.
