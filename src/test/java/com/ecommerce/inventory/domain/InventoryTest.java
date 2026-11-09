@@ -231,4 +231,25 @@ class InventoryTest {
                 .isInstanceOf(InventoryValidationException.class)
                 .hasMessage("Requested quantity cannot be null");
     }
+
+    @Test
+    @DisplayName("Should verify inventory equality based on InventoryId")
+    void should_verify_inventory_equality() {
+        // Given
+        InventoryId id1 = new InventoryId(10L);
+        InventoryId id2 = new InventoryId(20L);
+        StoreId storeId = new StoreId(1L);
+        ProductId productId = new ProductId(100L);
+
+        Inventory inv1 = Inventory.create(id1, storeId, productId, 50);
+        Inventory inv1SameId = Inventory.create(id1, storeId, productId, 100);
+        Inventory inv2 = Inventory.create(id2, storeId, productId, 50);
+
+        // Then
+        assertThat(inv1).isEqualTo(inv1SameId);
+        assertThat(inv1.hashCode()).isEqualTo(inv1SameId.hashCode());
+        assertThat(inv1).isNotEqualTo(inv2);
+        assertThat(inv1).isNotEqualTo(null);
+        assertThat(inv1).isNotEqualTo(new Object());
+    }
 }

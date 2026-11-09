@@ -216,7 +216,7 @@ class StoreTest {
     @Test
     @DisplayName("Should throw StoreValidationException when web address exceeds 100 characters")
     void should_throw_exception_when_web_address_exceeds_max_length() {
-        String longWebAddress = "https://" + "a".repeat(95) + ".com"; // > 100 chars
+        String longWebAddress = "https://" + "a".repeat(95) + ".com";
 
         assertThatThrownBy(() -> Store.create(
                 "Downtown Store",
@@ -373,5 +373,24 @@ class StoreTest {
 
         // Then
         assertThat(store.logo()).isNull();
+    }
+
+    @Test
+    @DisplayName("Should verify store equality based on StoreId")
+    void should_verify_store_equality() {
+        // Given
+        StoreId id1 = new StoreId(1L);
+        StoreId id2 = new StoreId(2L);
+
+        Store store1 = Store.create(id1, "Store A", "https://a.com", null, null, null);
+        Store store1SameId = Store.create(id1, "Store A Updated Name", "https://a-updated.com", null, null, null);
+        Store store2 = Store.create(id2, "Store B", "https://b.com", null, null, null);
+
+        // Then
+        assertThat(store1).isEqualTo(store1SameId);
+        assertThat(store1.hashCode()).isEqualTo(store1SameId.hashCode());
+        assertThat(store1).isNotEqualTo(store2);
+        assertThat(store1).isNotEqualTo(null);
+        assertThat(store1).isNotEqualTo(new Object());
     }
 }

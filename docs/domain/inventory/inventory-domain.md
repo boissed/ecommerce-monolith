@@ -230,7 +230,7 @@ The Inventory bounded context is responsible for managing physical and digital s
 | 2.3 - Stock Reduction | 🟢 Done | ✅ `should_reduce_stock_successfully()`<br>✅ `should_throw_insufficient_stock_exception_when_reducing_more_than_available()`<br>✅ `should_throw_exception_when_reducing_with_null_quantity()` | `Inventory.reduceStock(...)` |
 | 2.4 - Stock Availability Check | 🟢 Done | ✅ `should_check_stock_availability_correctly()`<br>✅ `should_throw_exception_when_checking_availability_with_null_quantity()` | `Inventory.isAvailable(...)` |
 | **Category 3: Identity & Equality** | | | |
-| 3.1 - Aggregate Equality | 🔴 TODO | ⬜ `should_verify_store_equality()`<br>⬜ `should_verify_inventory_equality()` | `Store.equals()`, `Inventory.equals()` |
+| 3.1 - Aggregate Equality | 🟢 Done | ✅ `should_verify_store_equality()`<br>✅ `should_verify_inventory_equality()` | `Store.equals()`, `Inventory.equals()` |
 
 *Legend: 🔴 TODO | 🟡 In Progress | 🟢 Done*
 
