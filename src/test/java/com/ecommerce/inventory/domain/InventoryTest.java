@@ -1,5 +1,6 @@
 package com.ecommerce.inventory.domain;
 
+import com.ecommerce.inventory.domain.exception.InsufficientStockException;
 import com.ecommerce.inventory.domain.exception.InventoryValidationException;
 import com.ecommerce.shared.domain.ProductId;
 import com.ecommerce.shared.domain.Quantity;
@@ -146,5 +147,56 @@ class InventoryTest {
         assertThatThrownBy(() -> inventory.replenishStock(null))
                 .isInstanceOf(InventoryValidationException.class)
                 .hasMessage("Replenish quantity cannot be null");
+    }
+
+    @Test
+    @DisplayName("Should reduce stock successfully")
+    void should_reduce_stock_successfully() {
+        // Given
+        Inventory inventory = Inventory.create(
+                new StoreId(1L),
+                new ProductId(100L),
+                50
+        );
+        Quantity reduction = new Quantity(20);
+
+        // When
+        inventory.reduceStock(reduction);
+
+        // Then
+        assertThat(inventory.productInventory()).isEqualTo(30);
+    }
+
+    @Test
+    @DisplayName("Should throw InsufficientStockException when reducing more than available stock")
+    void should_throw_insufficient_stock_exception_when_reducing_more_than_available() {
+        // Given
+        Inventory inventory = Inventory.create(
+                new StoreId(1L),
+                new ProductId(100L),
+                10
+        );
+        Quantity reduction = new Quantity(15);
+
+        // When & Then
+        assertThatThrownBy(() -> inventory.reduceStock(reduction))
+                .isInstanceOf(InsufficientStockException.class)
+                .hasMessage("Insufficient stock: available 10, requested 15");
+    }
+
+    @Test
+    @DisplayName("Should throw InventoryValidationException when reducing with null quantity")
+    void should_throw_exception_when_reducing_with_null_quantity() {
+        // Given
+        Inventory inventory = Inventory.create(
+                new StoreId(1L),
+                new ProductId(100L),
+                50
+        );
+
+        // When & Then
+        assertThatThrownBy(() -> inventory.reduceStock(null))
+                .isInstanceOf(InventoryValidationException.class)
+                .hasMessage("Reduce quantity cannot be null");
     }
 }

@@ -1,5 +1,6 @@
 package com.ecommerce.inventory.domain;
 
+import com.ecommerce.inventory.domain.exception.InsufficientStockException;
 import com.ecommerce.inventory.domain.exception.InventoryValidationException;
 import com.ecommerce.shared.domain.ProductId;
 import com.ecommerce.shared.domain.Quantity;
@@ -54,6 +55,18 @@ public class Inventory {
             throw new InventoryValidationException("Replenish quantity cannot be null");
         }
         this.productInventory += quantity.value();
+    }
+
+    public void reduceStock(Quantity quantity) {
+        if (quantity == null) {
+            throw new InventoryValidationException("Reduce quantity cannot be null");
+        }
+        if (quantity.value() > this.productInventory) {
+            throw new InsufficientStockException(
+                    String.format("Insufficient stock: available %d, requested %d", this.productInventory, quantity.value())
+            );
+        }
+        this.productInventory -= quantity.value();
     }
 
     private static void validateStoreId(StoreId storeId) {
