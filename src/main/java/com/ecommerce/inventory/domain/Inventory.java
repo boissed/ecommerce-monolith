@@ -69,6 +69,13 @@ public class Inventory {
         this.productInventory -= quantity.value();
     }
 
+    public boolean isAvailable(Quantity quantity) {
+        if (quantity == null) {
+            throw new InventoryValidationException("Requested quantity cannot be null");
+        }
+        return this.productInventory >= quantity.value();
+    }
+
     private static void validateStoreId(StoreId storeId) {
         if (storeId == null) {
             throw new InventoryValidationException("Store ID cannot be null");

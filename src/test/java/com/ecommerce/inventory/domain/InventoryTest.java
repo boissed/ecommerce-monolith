@@ -199,4 +199,36 @@ class InventoryTest {
                 .isInstanceOf(InventoryValidationException.class)
                 .hasMessage("Reduce quantity cannot be null");
     }
+
+    @Test
+    @DisplayName("Should check stock availability correctly")
+    void should_check_stock_availability_correctly() {
+        // Given
+        Inventory inventory = Inventory.create(
+                new StoreId(1L),
+                new ProductId(100L),
+                20
+        );
+
+        // When & Then
+        assertThat(inventory.isAvailable(new Quantity(10))).isTrue();
+        assertThat(inventory.isAvailable(new Quantity(20))).isTrue();
+        assertThat(inventory.isAvailable(new Quantity(21))).isFalse();
+    }
+
+    @Test
+    @DisplayName("Should throw InventoryValidationException when checking availability with null quantity")
+    void should_throw_exception_when_checking_availability_with_null_quantity() {
+        // Given
+        Inventory inventory = Inventory.create(
+                new StoreId(1L),
+                new ProductId(100L),
+                20
+        );
+
+        // When & Then
+        assertThatThrownBy(() -> inventory.isAvailable(null))
+                .isInstanceOf(InventoryValidationException.class)
+                .hasMessage("Requested quantity cannot be null");
+    }
 }
