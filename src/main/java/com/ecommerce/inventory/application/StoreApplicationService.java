@@ -1,0 +1,7 @@
+package com.ecommerce.inventory.application;
+
+import com.ecommerce.inventory.domain.StoreId;
+
+public interface StoreApplicationService {
+    StoreId createStore(CreateStoreCommand command);
+}

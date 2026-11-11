@@ -1,6 +1,8 @@
 package com.ecommerce;
 
 import com.ecommerce.customer.domain.CustomerRepository;
+import com.ecommerce.inventory.domain.InventoryRepository;
+import com.ecommerce.inventory.domain.StoreRepository;
 import com.ecommerce.product.domain.ProductRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -14,6 +16,12 @@ class EcommerceMonolithApplicationTests {
 
     @MockitoBean
     private CustomerRepository customerRepository;
+
+    @MockitoBean
+    private StoreRepository storeRepository;
+
+    @MockitoBean
+    private InventoryRepository inventoryRepository;
 
     @Test
     void contextLoads() {
