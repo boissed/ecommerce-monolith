@@ -14,9 +14,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.math.BigDecimal;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("Store Application Service - Unit Tests")
@@ -75,5 +75,28 @@ class StoreApplicationServiceTest {
         assertThat(savedStore.physicalAddress()).isEqualTo("123 Main St, Cityville");
         assertThat(savedStore.latitude()).isEqualByComparingTo("40.7128");
         assertThat(savedStore.longitude()).isEqualByComparingTo("-74.0060");
+    }
+
+    @Test
+    @DisplayName("Should throw StoreAlreadyExistsException when store name already exists")
+    void should_throw_exception_when_store_name_already_exists() {
+        // Given
+        CreateStoreCommand command = new CreateStoreCommand(
+                "Downtown Store",
+                "https://downtown.example.com",
+                "123 Main St, Cityville",
+                new BigDecimal("40.7128"),
+                new BigDecimal("-74.0060")
+        );
+
+        when(storeRepository.existsByName("Downtown Store")).thenReturn(true);
+
+        // When & Then
+        assertThatThrownBy(() -> storeService.createStore(command))
+                .isInstanceOf(StoreAlreadyExistsException.class)
+                .hasMessageContaining("Downtown Store");
+
+        verify(storeRepository).existsByName("Downtown Store");
+        verify(storeRepository, never()).save(any());
     }
 }
