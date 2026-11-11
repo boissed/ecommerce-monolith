@@ -14,8 +14,8 @@ The Inventory Application Layer orchestrates domain logic for managing store loc
 ## Architecture & Responsibilities
 
 - **Application Services:**
-    - `StoreApplicationService` / `StoreApplicationServiceImpl` (Store lifecycle, logos, and queries)
-    - `InventoryApplicationService` / `InventoryApplicationServiceImpl` (Stock initialization, replenishments, allocations, availability checks, and queries)
+  - `StoreApplicationService` / `StoreApplicationServiceImpl` (Store lifecycle, logos, and queries)
+  - `InventoryApplicationService` / `InventoryApplicationServiceImpl` (Stock initialization, replenishments, allocations, availability checks, and queries)
 - **Commands & Queries:** Encapsulate input parameters (`CreateStoreCommand`, `UpdateStoreLogoCommand`, `GetStoreQuery`, `InitializeInventoryCommand`, `ReplenishStockCommand`, `ReduceStockCommand`, `CheckStockAvailabilityQuery`, `GetInventoryQuery`).
 - **Response DTOs:** Projections returned to callers (`StoreResponse`, `InventoryResponse`).
 - **Domain Event Publication:** Emits `StockReplenishedEvent` and `StockReducedEvent` after successful state modifications.
@@ -163,10 +163,10 @@ The Inventory Application Layer orchestrates domain logic for managing store loc
 
 ## Implementation Status
 
-| Use Case | Status | Test Case | Target / Implementation |
+| Rule | Status | Test Case | Target / Implementation |
 | :--- | :---: | :--- | :--- |
 | **Category 1: Store Management** | | | |
-| 1.1 - Create Store | 🔴 TODO | ⬜ `should_create_store_successfully()`<br>⬜ `should_throw_exception_when_store_name_already_exists()` | `StoreApplicationService.createStore(...)` |
+| 1.1 - Create Store | 🟢 Done | ✅ `should_create_store_successfully()`<br>✅ `should_throw_exception_when_store_name_already_exists()` | `StoreApplicationService.createStore(...)` |
 | 1.2 - Update Store Logo | 🔴 TODO | ⬜ `should_update_store_logo_successfully()`<br>⬜ `should_throw_exception_when_updating_logo_for_non_existent_store()` | `StoreApplicationService.updateStoreLogo(...)` |
 | 1.3 - Remove Store Logo | 🔴 TODO | ⬜ `should_remove_store_logo_successfully()`<br>⬜ `should_throw_exception_when_removing_logo_for_non_existent_store()` | `StoreApplicationService.removeStoreLogo(...)` |
 | 1.4 - Get Store | 🔴 TODO | ⬜ `should_get_store_by_id_successfully()`<br>⬜ `should_throw_exception_when_store_not_found_by_id()`<br>⬜ `should_get_store_by_name_successfully()`<br>⬜ `should_throw_exception_when_store_not_found_by_name()`<br>⬜ `should_list_all_stores()` | `StoreApplicationService.getStore(...)` |
