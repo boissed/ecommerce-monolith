@@ -167,7 +167,7 @@ The Inventory Application Layer orchestrates domain logic for managing store loc
 | :--- | :---: | :--- | :--- |
 | **Category 1: Store Management** | | | |
 | 1.1 - Create Store | 🟢 Done | ✅ `should_create_store_successfully()`<br>✅ `should_throw_exception_when_store_name_already_exists()` | `StoreApplicationService.createStore(...)` |
-| 1.2 - Update Store Logo | 🟡 In Progress | ✅ `should_update_store_logo_successfully()`<br>⬜ `should_throw_exception_when_updating_logo_for_non_existent_store()` | `StoreApplicationService.updateStoreLogo(...)` |
+| 1.2 - Update Store Logo | 🟢 Done | ✅ `should_update_store_logo_successfully()`<br>✅ `should_throw_exception_when_updating_logo_for_non_existent_store()` | `StoreApplicationService.updateStoreLogo(...)` |
 | 1.3 - Remove Store Logo | 🔴 TODO | ⬜ `should_remove_store_logo_successfully()`<br>⬜ `should_throw_exception_when_removing_logo_for_non_existent_store()` | `StoreApplicationService.removeStoreLogo(...)` |
 | 1.4 - Get Store | 🔴 TODO | ⬜ `should_get_store_by_id_successfully()`<br>⬜ `should_throw_exception_when_store_not_found_by_id()`<br>⬜ `should_get_store_by_name_successfully()`<br>⬜ `should_throw_exception_when_store_not_found_by_name()`<br>⬜ `should_list_all_stores()` | `StoreApplicationService.getStore(...)` |
 | **Category 2: Inventory Stock Management** | | | |
