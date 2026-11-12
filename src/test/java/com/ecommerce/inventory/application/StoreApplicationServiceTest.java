@@ -312,4 +312,19 @@ class StoreApplicationServiceTest {
 
         verify(storeRepository).findByName("Downtown Store");
     }
+
+    @Test
+    @DisplayName("Should throw StoreNotFoundException when store does not exist by name")
+    void should_throw_exception_when_store_not_found_by_name() {
+        // Given
+        String nonExistentName = "NonExistentStore";
+        when(storeRepository.findByName(nonExistentName)).thenReturn(Optional.empty());
+
+        // When & Then
+        assertThatThrownBy(() -> storeService.getStoreByName(nonExistentName))
+                .isInstanceOf(StoreNotFoundException.class)
+                .hasMessageContaining(nonExistentName);
+
+        verify(storeRepository).findByName(nonExistentName);
+    }
 }
