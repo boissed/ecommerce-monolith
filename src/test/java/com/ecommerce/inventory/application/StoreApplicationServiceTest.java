@@ -12,6 +12,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -98,5 +99,46 @@ class StoreApplicationServiceTest {
 
         verify(storeRepository).existsByName("Downtown Store");
         verify(storeRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("Should update store logo successfully and save updated entity")
+    void should_update_store_logo_successfully() {
+        // Given
+        StoreId storeId = new StoreId(1L);
+        Store existingStore = Store.reconstitute(
+                storeId,
+                "Downtown Store",
+                "https://downtown.example.com",
+                "123 Main St, Cityville",
+                new BigDecimal("40.7128"),
+                new BigDecimal("-74.0060"),
+                null
+        );
+
+        when(storeRepository.findById(storeId)).thenReturn(Optional.of(existingStore));
+
+        byte[] logoContent = new byte[]{1, 2, 3, 4};
+        UpdateStoreLogoCommand command = new UpdateStoreLogoCommand(
+                storeId,
+                logoContent,
+                "image/png",
+                "logo.png",
+                "UTF-8"
+        );
+
+        // When
+        storeService.updateStoreLogo(command);
+
+        // Then
+        assertThat(existingStore.logo()).isNotNull();
+        assertThat(existingStore.logo().content()).isEqualTo(logoContent);
+        assertThat(existingStore.logo().mimeType()).isEqualTo("image/png");
+        assertThat(existingStore.logo().filename()).isEqualTo("logo.png");
+        assertThat(existingStore.logo().charset()).isEqualTo("UTF-8");
+        assertThat(existingStore.logo().lastUpdated()).isNotNull();
+
+        verify(storeRepository).findById(storeId);
+        verify(storeRepository).save(existingStore);
     }
 }

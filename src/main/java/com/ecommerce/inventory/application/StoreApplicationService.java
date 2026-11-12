@@ -4,4 +4,5 @@ import com.ecommerce.inventory.domain.StoreId;
 
 public interface StoreApplicationService {
     StoreId createStore(CreateStoreCommand command);
+    void updateStoreLogo(UpdateStoreLogoCommand command);
 }

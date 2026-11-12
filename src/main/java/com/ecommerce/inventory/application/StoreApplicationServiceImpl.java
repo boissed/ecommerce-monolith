@@ -2,10 +2,13 @@ package com.ecommerce.inventory.application;
 
 import com.ecommerce.inventory.domain.Store;
 import com.ecommerce.inventory.domain.StoreId;
+import com.ecommerce.inventory.domain.StoreLogo;
 import com.ecommerce.inventory.domain.StoreRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
 
 @Service
 @RequiredArgsConstructor
@@ -31,5 +34,22 @@ public class StoreApplicationServiceImpl implements StoreApplicationService {
         );
         Store savedStore = storeRepository.save(store);
         return savedStore.id();
+    }
+
+    @Override
+    public void updateStoreLogo(UpdateStoreLogoCommand command) {
+        Store store = storeRepository.findById(command.storeId())
+                .orElseThrow(() -> new StoreNotFoundException(command.storeId()));
+
+        StoreLogo logo = new StoreLogo(
+                command.content(),
+                command.mimeType(),
+                command.filename(),
+                command.charset(),
+                LocalDate.now()
+        );
+
+        store.attachLogo(logo);
+        storeRepository.save(store);
     }
 }
