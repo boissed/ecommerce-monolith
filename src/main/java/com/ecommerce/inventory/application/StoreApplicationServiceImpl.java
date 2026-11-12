@@ -24,7 +24,6 @@ public class StoreApplicationServiceImpl implements StoreApplicationService {
                     String.format("Store with name '%s' already exists", command.storeName())
             );
         }
-
         Store store = Store.create(
                 command.storeName(),
                 command.webAddress(),
@@ -40,7 +39,6 @@ public class StoreApplicationServiceImpl implements StoreApplicationService {
     public void updateStoreLogo(UpdateStoreLogoCommand command) {
         Store store = storeRepository.findById(command.storeId())
                 .orElseThrow(() -> new StoreNotFoundException(command.storeId()));
-
         StoreLogo logo = new StoreLogo(
                 command.content(),
                 command.mimeType(),
@@ -48,8 +46,15 @@ public class StoreApplicationServiceImpl implements StoreApplicationService {
                 command.charset(),
                 LocalDate.now()
         );
-
         store.attachLogo(logo);
+        storeRepository.save(store);
+    }
+
+    @Override
+    public void removeStoreLogo(RemoveStoreLogoCommand command) {
+        Store store = storeRepository.findById(command.storeId())
+                .orElseThrow(() -> new StoreNotFoundException(command.storeId()));
+        store.removeLogo();
         storeRepository.save(store);
     }
 }

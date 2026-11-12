@@ -2,6 +2,7 @@ package com.ecommerce.inventory.application;
 
 import com.ecommerce.inventory.domain.Store;
 import com.ecommerce.inventory.domain.StoreId;
+import com.ecommerce.inventory.domain.StoreLogo;
 import com.ecommerce.inventory.domain.StoreRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -12,6 +13,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -164,5 +166,40 @@ class StoreApplicationServiceTest {
 
         verify(storeRepository).findById(nonExistentId);
         verify(storeRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("Should remove store logo successfully and save updated entity")
+    void should_remove_store_logo_successfully() {
+        // Given
+        StoreId storeId = new StoreId(1L);
+        StoreLogo logo = new StoreLogo(
+                new byte[]{1, 2, 3},
+                "image/png",
+                "logo.png",
+                "UTF-8",
+                LocalDate.now()
+        );
+        Store existingStore = Store.reconstitute(
+                storeId,
+                "Downtown Store",
+                "https://downtown.example.com",
+                "123 Main St, Cityville",
+                new BigDecimal("40.7128"),
+                new BigDecimal("-74.0060"),
+                logo
+        );
+
+        when(storeRepository.findById(storeId)).thenReturn(Optional.of(existingStore));
+
+        RemoveStoreLogoCommand command = new RemoveStoreLogoCommand(storeId);
+
+        // When
+        storeService.removeStoreLogo(command);
+
+        // Then
+        assertThat(existingStore.logo()).isNull();
+        verify(storeRepository).findById(storeId);
+        verify(storeRepository).save(existingStore);
     }
 }
