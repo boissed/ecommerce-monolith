@@ -262,4 +262,21 @@ class StoreApplicationServiceTest {
         assertThat(response.logoFilename()).isEqualTo("logo.png");
         assertThat(response.logoMimeType()).isEqualTo("image/png");
     }
+
+    @Test
+    @DisplayName("Should throw StoreNotFoundException when store does not exist by ID")
+    void should_throw_exception_when_store_not_found_by_id() {
+        // Given
+        StoreId nonExistentId = new StoreId(999L);
+        when(storeRepository.findById(nonExistentId)).thenReturn(Optional.empty());
+
+        GetStoreQuery query = new GetStoreQuery(nonExistentId);
+
+        // When & Then
+        assertThatThrownBy(() -> storeService.getStore(query))
+                .isInstanceOf(StoreNotFoundException.class)
+                .hasMessageContaining("999");
+
+        verify(storeRepository).findById(nonExistentId);
+    }
 }
