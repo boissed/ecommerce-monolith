@@ -202,4 +202,22 @@ class StoreApplicationServiceTest {
         verify(storeRepository).findById(storeId);
         verify(storeRepository).save(existingStore);
     }
+
+    @Test
+    @DisplayName("Should throw StoreNotFoundException when removing logo for non-existent store")
+    void should_throw_exception_when_removing_logo_for_non_existent_store() {
+        // Given
+        StoreId nonExistentId = new StoreId(999L);
+        when(storeRepository.findById(nonExistentId)).thenReturn(Optional.empty());
+
+        RemoveStoreLogoCommand command = new RemoveStoreLogoCommand(nonExistentId);
+
+        // When & Then
+        assertThatThrownBy(() -> storeService.removeStoreLogo(command))
+                .isInstanceOf(StoreNotFoundException.class)
+                .hasMessageContaining("999");
+
+        verify(storeRepository).findById(nonExistentId);
+        verify(storeRepository, never()).save(any());
+    }
 }
