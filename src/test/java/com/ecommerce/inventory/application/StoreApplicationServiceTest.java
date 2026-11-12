@@ -14,6 +14,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -326,5 +327,43 @@ class StoreApplicationServiceTest {
                 .hasMessageContaining(nonExistentName);
 
         verify(storeRepository).findByName(nonExistentName);
+    }
+
+    @Test
+    @DisplayName("Should return list of StoreResponse for all stores")
+    void should_list_all_stores() {
+        // Given
+        Store s1 = Store.reconstitute(
+                new StoreId(1L),
+                "Store One",
+                "https://one.example.com",
+                null,
+                null,
+                null,
+                null
+        );
+        Store s2 = Store.reconstitute(
+                new StoreId(2L),
+                "Store Two",
+                null,
+                "456 Second St",
+                null,
+                null,
+                null
+        );
+
+        when(storeRepository.findAll()).thenReturn(List.of(s1, s2));
+
+        // When
+        List<StoreResponse> stores = storeService.getAllStores();
+
+        // Then
+        assertThat(stores).hasSize(2);
+        assertThat(stores.get(0).id()).isEqualTo(new StoreId(1L));
+        assertThat(stores.get(0).storeName()).isEqualTo("Store One");
+        assertThat(stores.get(1).id()).isEqualTo(new StoreId(2L));
+        assertThat(stores.get(1).storeName()).isEqualTo("Store Two");
+
+        verify(storeRepository).findAll();
     }
 }

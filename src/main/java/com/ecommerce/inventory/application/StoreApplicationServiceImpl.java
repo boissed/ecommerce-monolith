@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -71,5 +72,13 @@ public class StoreApplicationServiceImpl implements StoreApplicationService {
         Store store = storeRepository.findByName(storeName)
                 .orElseThrow(() -> new StoreNotFoundException(String.format("Store not found with name: %s", storeName)));
         return StoreResponse.from(store);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<StoreResponse> getAllStores() {
+        return storeRepository.findAll().stream()
+                .map(StoreResponse::from)
+                .toList();
     }
 }
