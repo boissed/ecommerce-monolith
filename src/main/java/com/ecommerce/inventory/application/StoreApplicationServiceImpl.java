@@ -64,4 +64,12 @@ public class StoreApplicationServiceImpl implements StoreApplicationService {
                 .orElseThrow(() -> new StoreNotFoundException(query.storeId()));
         return StoreResponse.from(store);
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public StoreResponse getStoreByName(String storeName) {
+        Store store = storeRepository.findByName(storeName)
+                .orElseThrow(() -> new StoreNotFoundException(String.format("Store not found with name: %s", storeName)));
+        return StoreResponse.from(store);
+    }
 }

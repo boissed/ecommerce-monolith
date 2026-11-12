@@ -7,4 +7,5 @@ public interface StoreApplicationService {
     void updateStoreLogo(UpdateStoreLogoCommand command);
     void removeStoreLogo(RemoveStoreLogoCommand command);
     StoreResponse getStore(GetStoreQuery query);
+    StoreResponse getStoreByName(String storeName);
 }

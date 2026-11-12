@@ -279,4 +279,37 @@ class StoreApplicationServiceTest {
 
         verify(storeRepository).findById(nonExistentId);
     }
+
+    @Test
+    @DisplayName("Should return StoreResponse when store exists by name")
+    void should_get_store_by_name_successfully() {
+        // Given
+        StoreId storeId = new StoreId(1L);
+        Store store = Store.reconstitute(
+                storeId,
+                "Downtown Store",
+                "https://downtown.example.com",
+                "123 Main St, Cityville",
+                new BigDecimal("40.7128"),
+                new BigDecimal("-74.0060"),
+                null
+        );
+
+        when(storeRepository.findByName("Downtown Store")).thenReturn(Optional.of(store));
+
+        // When
+        StoreResponse response = storeService.getStoreByName("Downtown Store");
+
+        // Then
+        assertThat(response).isNotNull();
+        assertThat(response.id()).isEqualTo(storeId);
+        assertThat(response.storeName()).isEqualTo("Downtown Store");
+        assertThat(response.webAddress()).isEqualTo("https://downtown.example.com");
+        assertThat(response.physicalAddress()).isEqualTo("123 Main St, Cityville");
+        assertThat(response.latitude()).isEqualByComparingTo("40.7128");
+        assertThat(response.longitude()).isEqualByComparingTo("-74.0060");
+        assertThat(response.hasLogo()).isFalse();
+
+        verify(storeRepository).findByName("Downtown Store");
+    }
 }
