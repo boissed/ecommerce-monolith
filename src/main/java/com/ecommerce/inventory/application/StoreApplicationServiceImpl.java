@@ -7,7 +7,6 @@ import com.ecommerce.inventory.domain.StoreRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.time.LocalDate;
 
 @Service
@@ -56,5 +55,13 @@ public class StoreApplicationServiceImpl implements StoreApplicationService {
                 .orElseThrow(() -> new StoreNotFoundException(command.storeId()));
         store.removeLogo();
         storeRepository.save(store);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public StoreResponse getStore(GetStoreQuery query) {
+        Store store = storeRepository.findById(query.storeId())
+                .orElseThrow(() -> new StoreNotFoundException(query.storeId()));
+        return StoreResponse.from(store);
     }
 }

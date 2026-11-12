@@ -6,4 +6,5 @@ public interface StoreApplicationService {
     StoreId createStore(CreateStoreCommand command);
     void updateStoreLogo(UpdateStoreLogoCommand command);
     void removeStoreLogo(RemoveStoreLogoCommand command);
+    StoreResponse getStore(GetStoreQuery query);
 }

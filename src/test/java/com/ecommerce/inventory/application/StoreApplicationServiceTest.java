@@ -220,4 +220,46 @@ class StoreApplicationServiceTest {
         verify(storeRepository).findById(nonExistentId);
         verify(storeRepository, never()).save(any());
     }
+
+    @Test
+    @DisplayName("Should return StoreResponse when store exists by ID")
+    void should_get_store_by_id_successfully() {
+        // Given
+        StoreId storeId = new StoreId(1L);
+        StoreLogo logo = new StoreLogo(
+                new byte[]{1, 2, 3},
+                "image/png",
+                "logo.png",
+                "UTF-8",
+                LocalDate.now()
+        );
+        Store store = Store.reconstitute(
+                storeId,
+                "Downtown Store",
+                "https://downtown.example.com",
+                "123 Main St, Cityville",
+                new BigDecimal("40.7128"),
+                new BigDecimal("-74.0060"),
+                logo
+        );
+
+        when(storeRepository.findById(storeId)).thenReturn(Optional.of(store));
+
+        GetStoreQuery query = new GetStoreQuery(storeId);
+
+        // When
+        StoreResponse response = storeService.getStore(query);
+
+        // Then
+        assertThat(response).isNotNull();
+        assertThat(response.id()).isEqualTo(storeId);
+        assertThat(response.storeName()).isEqualTo("Downtown Store");
+        assertThat(response.webAddress()).isEqualTo("https://downtown.example.com");
+        assertThat(response.physicalAddress()).isEqualTo("123 Main St, Cityville");
+        assertThat(response.latitude()).isEqualByComparingTo("40.7128");
+        assertThat(response.longitude()).isEqualByComparingTo("-74.0060");
+        assertThat(response.hasLogo()).isTrue();
+        assertThat(response.logoFilename()).isEqualTo("logo.png");
+        assertThat(response.logoMimeType()).isEqualTo("image/png");
+    }
 }
