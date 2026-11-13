@@ -7,6 +7,7 @@ import com.ecommerce.inventory.domain.Store;
 import com.ecommerce.inventory.domain.StoreId;
 import com.ecommerce.inventory.domain.StoreRepository;
 import com.ecommerce.shared.domain.ProductId;
+import com.ecommerce.shared.domain.Quantity;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -145,5 +146,28 @@ class InventoryApplicationServiceTest {
         verify(storeRepository).findById(storeId);
         verify(inventoryRepository).existsByStoreIdAndProductId(storeId, productId);
         verify(inventoryRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("Should replenish stock successfully and update stock level")
+    void should_replenish_stock_successfully() {
+        // Given
+        StoreId storeId = new StoreId(1L);
+        ProductId productId = new ProductId(100L);
+        InventoryId inventoryId = new InventoryId(10L);
+
+        Inventory existingInventory = Inventory.reconstitute(inventoryId, storeId, productId, 20);
+        when(inventoryRepository.findByStoreIdAndProductId(storeId, productId))
+                .thenReturn(Optional.of(existingInventory));
+
+        ReplenishStockCommand command = new ReplenishStockCommand(storeId, productId, new Quantity(30));
+
+        // When
+        inventoryService.replenishStock(command);
+
+        // Then
+        assertThat(existingInventory.productInventory()).isEqualTo(50);
+        verify(inventoryRepository).findByStoreIdAndProductId(storeId, productId);
+        verify(inventoryRepository).save(existingInventory);
     }
 }

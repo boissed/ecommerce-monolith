@@ -4,6 +4,7 @@ import com.ecommerce.inventory.domain.Inventory;
 import com.ecommerce.inventory.domain.InventoryId;
 import com.ecommerce.inventory.domain.InventoryRepository;
 import com.ecommerce.inventory.domain.StoreRepository;
+import com.ecommerce.inventory.domain.event.StockReplenishedEvent;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -22,18 +23,29 @@ public class InventoryApplicationServiceImpl implements InventoryApplicationServ
     public InventoryId initializeInventory(InitializeInventoryCommand command) {
         storeRepository.findById(command.storeId())
                 .orElseThrow(() -> new StoreNotFoundException(command.storeId()));
-
         if (inventoryRepository.existsByStoreIdAndProductId(command.storeId(), command.productId())) {
             throw new InventoryAlreadyExistsException(command.storeId(), command.productId());
         }
-
         Inventory inventory = Inventory.create(
                 command.storeId(),
                 command.productId(),
                 command.initialStock()
         );
-
         Inventory savedInventory = inventoryRepository.save(inventory);
         return savedInventory.id();
+    }
+
+    @Override
+    public void replenishStock(ReplenishStockCommand command) {
+        Inventory inventory = inventoryRepository.findByStoreIdAndProductId(command.storeId(), command.productId())
+                .orElseThrow(() -> new InventoryNotFoundException(command.storeId(), command.productId()));
+        inventory.replenishStock(command.quantity());
+        inventoryRepository.save(inventory);
+        eventPublisher.publishEvent(new StockReplenishedEvent(
+                inventory.storeId(),
+                inventory.productId(),
+                command.quantity(),
+                inventory.productInventory()
+        ));
     }
 }
