@@ -6,6 +6,7 @@ import com.ecommerce.inventory.domain.InventoryRepository;
 import com.ecommerce.inventory.domain.Store;
 import com.ecommerce.inventory.domain.StoreId;
 import com.ecommerce.inventory.domain.StoreRepository;
+import com.ecommerce.inventory.domain.event.StockReplenishedEvent;
 import com.ecommerce.shared.domain.ProductId;
 import com.ecommerce.shared.domain.Quantity;
 import org.junit.jupiter.api.BeforeEach;
@@ -169,5 +170,34 @@ class InventoryApplicationServiceTest {
         assertThat(existingInventory.productInventory()).isEqualTo(50);
         verify(inventoryRepository).findByStoreIdAndProductId(storeId, productId);
         verify(inventoryRepository).save(existingInventory);
+    }
+
+    @Test
+    @DisplayName("Should publish StockReplenishedEvent when stock is replenished")
+    void should_publish_stock_replenished_event_when_stock_replenished() {
+        // Given
+        StoreId storeId = new StoreId(1L);
+        ProductId productId = new ProductId(100L);
+        InventoryId inventoryId = new InventoryId(10L);
+
+        Inventory existingInventory = Inventory.reconstitute(inventoryId, storeId, productId, 20);
+        when(inventoryRepository.findByStoreIdAndProductId(storeId, productId))
+                .thenReturn(Optional.of(existingInventory));
+
+        ReplenishStockCommand command = new ReplenishStockCommand(storeId, productId, new Quantity(30));
+
+        // When
+        inventoryService.replenishStock(command);
+
+        // Then
+        ArgumentCaptor<StockReplenishedEvent> eventCaptor = ArgumentCaptor.forClass(StockReplenishedEvent.class);
+        verify(eventPublisher).publishEvent(eventCaptor.capture());
+
+        StockReplenishedEvent publishedEvent = eventCaptor.getValue();
+        assertThat(publishedEvent.storeId()).isEqualTo(storeId);
+        assertThat(publishedEvent.productId()).isEqualTo(productId);
+        assertThat(publishedEvent.quantity()).isEqualTo(new Quantity(30));
+        assertThat(publishedEvent.newStockLevel()).isEqualTo(50);
+        assertThat(publishedEvent.occurredAt()).isNotNull();
     }
 }
