@@ -114,4 +114,36 @@ class InventoryApplicationServiceTest {
         verify(storeRepository).findById(nonExistentStoreId);
         verify(inventoryRepository, never()).save(any());
     }
+
+    @Test
+    @DisplayName("Should throw InventoryAlreadyExistsException when inventory already exists for store and product")
+    void should_throw_exception_when_inventory_already_exists() {
+        // Given
+        StoreId storeId = new StoreId(1L);
+        ProductId productId = new ProductId(100L);
+        InitializeInventoryCommand command = new InitializeInventoryCommand(storeId, productId, 50);
+
+        Store store = Store.reconstitute(
+                storeId,
+                "Downtown Store",
+                "https://downtown.example.com",
+                null,
+                null,
+                null,
+                null
+        );
+
+        when(storeRepository.findById(storeId)).thenReturn(Optional.of(store));
+        when(inventoryRepository.existsByStoreIdAndProductId(storeId, productId)).thenReturn(true);
+
+        // When & Then
+        assertThatThrownBy(() -> inventoryService.initializeInventory(command))
+                .isInstanceOf(InventoryAlreadyExistsException.class)
+                .hasMessageContaining("1")
+                .hasMessageContaining("100");
+
+        verify(storeRepository).findById(storeId);
+        verify(inventoryRepository).existsByStoreIdAndProductId(storeId, productId);
+        verify(inventoryRepository, never()).save(any());
+    }
 }
