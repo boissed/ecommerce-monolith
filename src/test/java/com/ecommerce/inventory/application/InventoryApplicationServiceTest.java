@@ -19,9 +19,9 @@ import org.springframework.context.ApplicationEventPublisher;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("Inventory Application Service - Unit Tests")
@@ -94,5 +94,24 @@ class InventoryApplicationServiceTest {
         assertThat(savedInventory.storeId()).isEqualTo(storeId);
         assertThat(savedInventory.productId()).isEqualTo(productId);
         assertThat(savedInventory.productInventory()).isEqualTo(50);
+    }
+
+    @Test
+    @DisplayName("Should throw StoreNotFoundException when initializing inventory for non-existent store")
+    void should_throw_exception_when_initializing_inventory_for_non_existent_store() {
+        // Given
+        StoreId nonExistentStoreId = new StoreId(999L);
+        ProductId productId = new ProductId(100L);
+        InitializeInventoryCommand command = new InitializeInventoryCommand(nonExistentStoreId, productId, 50);
+
+        when(storeRepository.findById(nonExistentStoreId)).thenReturn(Optional.empty());
+
+        // When & Then
+        assertThatThrownBy(() -> inventoryService.initializeInventory(command))
+                .isInstanceOf(StoreNotFoundException.class)
+                .hasMessageContaining("999");
+
+        verify(storeRepository).findById(nonExistentStoreId);
+        verify(inventoryRepository, never()).save(any());
     }
 }
