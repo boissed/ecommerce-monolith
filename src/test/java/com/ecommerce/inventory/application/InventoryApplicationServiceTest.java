@@ -200,4 +200,25 @@ class InventoryApplicationServiceTest {
         assertThat(publishedEvent.newStockLevel()).isEqualTo(50);
         assertThat(publishedEvent.occurredAt()).isNotNull();
     }
+
+    @Test
+    @DisplayName("Should throw InventoryNotFoundException when replenishing non-existent inventory")
+    void should_throw_exception_when_replenishing_non_existent_inventory() {
+        // Given
+        StoreId storeId = new StoreId(1L);
+        ProductId productId = new ProductId(100L);
+        when(inventoryRepository.findByStoreIdAndProductId(storeId, productId)).thenReturn(Optional.empty());
+
+        ReplenishStockCommand command = new ReplenishStockCommand(storeId, productId, new Quantity(10));
+
+        // When & Then
+        assertThatThrownBy(() -> inventoryService.replenishStock(command))
+                .isInstanceOf(InventoryNotFoundException.class)
+                .hasMessageContaining("1")
+                .hasMessageContaining("100");
+
+        verify(inventoryRepository).findByStoreIdAndProductId(storeId, productId);
+        verify(inventoryRepository, never()).save(any());
+        verify(eventPublisher, never()).publishEvent(any());
+    }
 }
