@@ -4,6 +4,7 @@ import com.ecommerce.inventory.domain.Inventory;
 import com.ecommerce.inventory.domain.InventoryId;
 import com.ecommerce.inventory.domain.InventoryRepository;
 import com.ecommerce.inventory.domain.StoreRepository;
+import com.ecommerce.inventory.domain.event.StockReducedEvent;
 import com.ecommerce.inventory.domain.event.StockReplenishedEvent;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
@@ -42,6 +43,20 @@ public class InventoryApplicationServiceImpl implements InventoryApplicationServ
         inventory.replenishStock(command.quantity());
         inventoryRepository.save(inventory);
         eventPublisher.publishEvent(new StockReplenishedEvent(
+                inventory.storeId(),
+                inventory.productId(),
+                command.quantity(),
+                inventory.productInventory()
+        ));
+    }
+
+    @Override
+    public void reduceStock(ReduceStockCommand command) {
+        Inventory inventory = inventoryRepository.findByStoreIdAndProductIdForUpdate(command.storeId(), command.productId())
+                .orElseThrow(() -> new InventoryNotFoundException(command.storeId(), command.productId()));
+        inventory.reduceStock(command.quantity());
+        inventoryRepository.save(inventory);
+        eventPublisher.publishEvent(new StockReducedEvent(
                 inventory.storeId(),
                 inventory.productId(),
                 command.quantity(),

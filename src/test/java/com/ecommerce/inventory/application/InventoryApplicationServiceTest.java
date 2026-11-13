@@ -221,4 +221,27 @@ class InventoryApplicationServiceTest {
         verify(inventoryRepository, never()).save(any());
         verify(eventPublisher, never()).publishEvent(any());
     }
+
+    @Test
+    @DisplayName("Should reduce stock successfully and update stock level")
+    void should_reduce_stock_successfully() {
+        // Given
+        StoreId storeId = new StoreId(1L);
+        ProductId productId = new ProductId(100L);
+        InventoryId inventoryId = new InventoryId(10L);
+
+        Inventory existingInventory = Inventory.reconstitute(inventoryId, storeId, productId, 50);
+        when(inventoryRepository.findByStoreIdAndProductIdForUpdate(storeId, productId))
+                .thenReturn(Optional.of(existingInventory));
+
+        ReduceStockCommand command = new ReduceStockCommand(storeId, productId, new Quantity(20));
+
+        // When
+        inventoryService.reduceStock(command);
+
+        // Then
+        assertThat(existingInventory.productInventory()).isEqualTo(30);
+        verify(inventoryRepository).findByStoreIdAndProductIdForUpdate(storeId, productId);
+        verify(inventoryRepository).save(existingInventory);
+    }
 }
