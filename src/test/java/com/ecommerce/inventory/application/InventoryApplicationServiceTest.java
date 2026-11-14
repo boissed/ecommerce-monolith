@@ -8,6 +8,7 @@ import com.ecommerce.inventory.domain.StoreId;
 import com.ecommerce.inventory.domain.StoreRepository;
 import com.ecommerce.inventory.domain.event.StockReducedEvent;
 import com.ecommerce.inventory.domain.event.StockReplenishedEvent;
+import com.ecommerce.inventory.domain.exception.InsufficientStockException;
 import com.ecommerce.shared.domain.ProductId;
 import com.ecommerce.shared.domain.Quantity;
 import org.junit.jupiter.api.BeforeEach;
@@ -290,6 +291,31 @@ class InventoryApplicationServiceTest {
                 .isInstanceOf(InventoryNotFoundException.class)
                 .hasMessageContaining("1")
                 .hasMessageContaining("100");
+
+        verify(inventoryRepository).findByStoreIdAndProductIdForUpdate(storeId, productId);
+        verify(inventoryRepository, never()).save(any());
+        verify(eventPublisher, never()).publishEvent(any());
+    }
+
+    @Test
+    @DisplayName("Should throw InsufficientStockException when reducing more stock than available")
+    void should_throw_exception_when_stock_is_insufficient() {
+        // Given
+        StoreId storeId = new StoreId(1L);
+        ProductId productId = new ProductId(100L);
+        InventoryId inventoryId = new InventoryId(10L);
+
+        Inventory existingInventory = Inventory.reconstitute(inventoryId, storeId, productId, 10);
+        when(inventoryRepository.findByStoreIdAndProductIdForUpdate(storeId, productId))
+                .thenReturn(Optional.of(existingInventory));
+
+        ReduceStockCommand command = new ReduceStockCommand(storeId, productId, new Quantity(20));
+
+        // When & Then
+        assertThatThrownBy(() -> inventoryService.reduceStock(command))
+                .isInstanceOf(InsufficientStockException.class)
+                .hasMessageContaining("available 10")
+                .hasMessageContaining("requested 20");
 
         verify(inventoryRepository).findByStoreIdAndProductIdForUpdate(storeId, productId);
         verify(inventoryRepository, never()).save(any());
