@@ -349,20 +349,37 @@ class InventoryApplicationServiceTest {
         // Given
         StoreId storeId = new StoreId(1L);
         ProductId productId = new ProductId(100L);
-        Inventory inventory = Inventory.reconstitute(new InventoryId(10L), storeId, productId,
-                10);
+        Inventory inventory = Inventory.reconstitute(new InventoryId(10L), storeId, productId, 10);
 
         when(inventoryRepository.findByStoreIdAndProductId(storeId, productId))
                 .thenReturn(Optional.of(inventory));
 
-        CheckStockAvailabilityQuery query = new CheckStockAvailabilityQuery(storeId, productId,
-                new Quantity(20));
+        CheckStockAvailabilityQuery query = new CheckStockAvailabilityQuery(storeId, productId, new Quantity(20));
 
         // When
         boolean available = inventoryService.isStockAvailable(query);
 
         // Then
         assertThat(available).isFalse();
+        verify(inventoryRepository).findByStoreIdAndProductId(storeId, productId);
+    }
+
+    @Test
+    @DisplayName("Should throw InventoryNotFoundException when checking availability for non-existent inventory")
+    void should_throw_exception_when_checking_availability_for_non_existent_inventory() {
+        // Given
+        StoreId storeId = new StoreId(1L);
+        ProductId productId = new ProductId(100L);
+        when(inventoryRepository.findByStoreIdAndProductId(storeId, productId)).thenReturn(Optional.empty());
+
+        CheckStockAvailabilityQuery query = new CheckStockAvailabilityQuery(storeId, productId, new Quantity(10));
+
+        // When & Then
+        assertThatThrownBy(() -> inventoryService.isStockAvailable(query))
+                .isInstanceOf(InventoryNotFoundException.class)
+                .hasMessageContaining("1")
+                .hasMessageContaining("100");
+
         verify(inventoryRepository).findByStoreIdAndProductId(storeId, productId);
     }
 }
