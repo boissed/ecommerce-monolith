@@ -321,4 +321,26 @@ class InventoryApplicationServiceTest {
         verify(inventoryRepository, never()).save(any());
         verify(eventPublisher, never()).publishEvent(any());
     }
+
+    @Test
+    @DisplayName("Should return true when requested quantity is available in stock")
+    void should_return_true_when_stock_is_available() {
+        // Given
+        StoreId storeId = new StoreId(1L);
+        ProductId productId = new ProductId(100L);
+        Inventory inventory = Inventory.reconstitute(new InventoryId(10L), storeId, productId, 50);
+
+        when(inventoryRepository.findByStoreIdAndProductId(storeId, productId))
+                .thenReturn(Optional.of(inventory));
+
+        CheckStockAvailabilityQuery query = new CheckStockAvailabilityQuery(storeId, productId,
+                new Quantity(20));
+
+        // When
+        boolean available = inventoryService.isStockAvailable(query);
+
+        // Then
+        assertThat(available).isTrue();
+        verify(inventoryRepository).findByStoreIdAndProductId(storeId, productId);
+    }
 }

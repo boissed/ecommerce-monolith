@@ -6,4 +6,5 @@ public interface InventoryApplicationService {
     InventoryId initializeInventory(InitializeInventoryCommand command);
     void replenishStock(ReplenishStockCommand command);
     void reduceStock(ReduceStockCommand command);
+    boolean isStockAvailable(CheckStockAvailabilityQuery query);
 }
