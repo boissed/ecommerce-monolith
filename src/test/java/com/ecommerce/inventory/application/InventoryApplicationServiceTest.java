@@ -333,6 +333,28 @@ class InventoryApplicationServiceTest {
         when(inventoryRepository.findByStoreIdAndProductId(storeId, productId))
                 .thenReturn(Optional.of(inventory));
 
+        CheckStockAvailabilityQuery query = new CheckStockAvailabilityQuery(storeId, productId, new Quantity(20));
+
+        // When
+        boolean available = inventoryService.isStockAvailable(query);
+
+        // Then
+        assertThat(available).isTrue();
+        verify(inventoryRepository).findByStoreIdAndProductId(storeId, productId);
+    }
+
+    @Test
+    @DisplayName("Should return false when requested quantity is not available in stock")
+    void should_return_false_when_stock_is_not_available() {
+        // Given
+        StoreId storeId = new StoreId(1L);
+        ProductId productId = new ProductId(100L);
+        Inventory inventory = Inventory.reconstitute(new InventoryId(10L), storeId, productId,
+                10);
+
+        when(inventoryRepository.findByStoreIdAndProductId(storeId, productId))
+                .thenReturn(Optional.of(inventory));
+
         CheckStockAvailabilityQuery query = new CheckStockAvailabilityQuery(storeId, productId,
                 new Quantity(20));
 
@@ -340,7 +362,7 @@ class InventoryApplicationServiceTest {
         boolean available = inventoryService.isStockAvailable(query);
 
         // Then
-        assertThat(available).isTrue();
+        assertThat(available).isFalse();
         verify(inventoryRepository).findByStoreIdAndProductId(storeId, productId);
     }
 }
