@@ -7,6 +7,7 @@ import com.ecommerce.inventory.domain.StoreId;
 import com.ecommerce.inventory.domain.StoreRepository;
 import com.ecommerce.inventory.domain.event.StockReducedEvent;
 import com.ecommerce.inventory.domain.event.StockReplenishedEvent;
+import com.ecommerce.shared.domain.ProductId;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -86,6 +87,14 @@ public class InventoryApplicationServiceImpl implements InventoryApplicationServ
     @Transactional(readOnly = true)
     public List<InventoryResponse> getInventoryByStore(StoreId storeId) {
         return inventoryRepository.findByStoreId(storeId).stream()
+                .map(InventoryResponse::from)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<InventoryResponse> getInventoryByProduct(ProductId productId) {
+        return inventoryRepository.findByProductId(productId).stream()
                 .map(InventoryResponse::from)
                 .toList();
     }

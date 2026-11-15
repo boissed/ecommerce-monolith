@@ -2,6 +2,7 @@ package com.ecommerce.inventory.application;
 
 import com.ecommerce.inventory.domain.InventoryId;
 import com.ecommerce.inventory.domain.StoreId;
+import com.ecommerce.shared.domain.ProductId;
 import java.util.List;
 
 public interface InventoryApplicationService {
@@ -11,4 +12,5 @@ public interface InventoryApplicationService {
     boolean isStockAvailable(CheckStockAvailabilityQuery query);
     InventoryResponse getInventory(GetInventoryQuery query);
     List<InventoryResponse> getInventoryByStore(StoreId storeId);
+    List<InventoryResponse> getInventoryByProduct(ProductId productId);
 }

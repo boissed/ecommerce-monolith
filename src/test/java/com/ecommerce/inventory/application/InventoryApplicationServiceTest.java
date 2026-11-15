@@ -452,4 +452,27 @@ class InventoryApplicationServiceTest {
 
         verify(inventoryRepository).findByStoreId(storeId);
     }
+
+    @Test
+    @DisplayName("Should return list of InventoryResponse for a given product")
+    void should_list_inventory_by_product() {
+        // Given
+        ProductId productId = new ProductId(100L);
+        Inventory inv1 = Inventory.reconstitute(new InventoryId(10L), new StoreId(1L), productId, 40);
+        Inventory inv2 = Inventory.reconstitute(new InventoryId(12L), new StoreId(2L), productId, 25);
+
+        when(inventoryRepository.findByProductId(productId)).thenReturn(List.of(inv1, inv2));
+
+        // When
+        List<InventoryResponse> results = inventoryService.getInventoryByProduct(productId);
+
+        // Then
+        assertThat(results).hasSize(2);
+        assertThat(results.get(0).storeId()).isEqualTo(new StoreId(1L));
+        assertThat(results.get(0).productInventory()).isEqualTo(40);
+        assertThat(results.get(1).storeId()).isEqualTo(new StoreId(2L));
+        assertThat(results.get(1).productInventory()).isEqualTo(25);
+
+        verify(inventoryRepository).findByProductId(productId);
+    }
 }
