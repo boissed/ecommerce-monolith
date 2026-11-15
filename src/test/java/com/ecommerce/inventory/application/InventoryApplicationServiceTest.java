@@ -382,4 +382,31 @@ class InventoryApplicationServiceTest {
 
         verify(inventoryRepository).findByStoreIdAndProductId(storeId, productId);
     }
+
+    @Test
+    @DisplayName("Should return InventoryResponse when inventory exists by store and product")
+    void should_get_inventory_by_store_and_product() {
+        // Given
+        StoreId storeId = new StoreId(1L);
+        ProductId productId = new ProductId(100L);
+        InventoryId inventoryId = new InventoryId(10L);
+
+        Inventory inventory = Inventory.reconstitute(inventoryId, storeId, productId, 45);
+        when(inventoryRepository.findByStoreIdAndProductId(storeId, productId))
+                .thenReturn(Optional.of(inventory));
+
+        GetInventoryQuery query = new GetInventoryQuery(storeId, productId);
+
+        // When
+        InventoryResponse response = inventoryService.getInventory(query);
+
+        // Then
+        assertThat(response).isNotNull();
+        assertThat(response.id()).isEqualTo(inventoryId);
+        assertThat(response.storeId()).isEqualTo(storeId);
+        assertThat(response.productId()).isEqualTo(productId);
+        assertThat(response.productInventory()).isEqualTo(45);
+
+        verify(inventoryRepository).findByStoreIdAndProductId(storeId, productId);
+    }
 }

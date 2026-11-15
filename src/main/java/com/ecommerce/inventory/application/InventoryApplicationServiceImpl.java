@@ -71,4 +71,12 @@ public class InventoryApplicationServiceImpl implements InventoryApplicationServ
                 .orElseThrow(() -> new InventoryNotFoundException(query.storeId(), query.productId()));
         return inventory.isAvailable(query.quantity());
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public InventoryResponse getInventory(GetInventoryQuery query) {
+        Inventory inventory = inventoryRepository.findByStoreIdAndProductId(query.storeId(), query.productId())
+                .orElseThrow(() -> new InventoryNotFoundException(query.storeId(), query.productId()));
+        return InventoryResponse.from(inventory);
+    }
 }
