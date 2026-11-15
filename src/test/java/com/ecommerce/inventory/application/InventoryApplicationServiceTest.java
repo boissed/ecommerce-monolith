@@ -409,4 +409,23 @@ class InventoryApplicationServiceTest {
 
         verify(inventoryRepository).findByStoreIdAndProductId(storeId, productId);
     }
+
+    @Test
+    @DisplayName("Should throw InventoryNotFoundException when inventory not found by store and product")
+    void should_throw_exception_when_inventory_not_found_by_store_and_product() {
+        // Given
+        StoreId storeId = new StoreId(1L);
+        ProductId productId = new ProductId(100L);
+        when(inventoryRepository.findByStoreIdAndProductId(storeId, productId)).thenReturn(Optional.empty());
+
+        GetInventoryQuery query = new GetInventoryQuery(storeId, productId);
+
+        // When & Then
+        assertThatThrownBy(() -> inventoryService.getInventory(query))
+                .isInstanceOf(InventoryNotFoundException.class)
+                .hasMessageContaining("1")
+                .hasMessageContaining("100");
+
+        verify(inventoryRepository).findByStoreIdAndProductId(storeId, productId);
+    }
 }

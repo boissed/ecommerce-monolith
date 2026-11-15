@@ -175,7 +175,7 @@ The Inventory Application Layer orchestrates domain logic for managing store loc
 | 2.2 - Replenish Stock | 🟢 Done | ✅ `should_replenish_stock_successfully()`<br>✅ `should_publish_stock_replenished_event_when_stock_replenished()`<br>✅ `should_throw_exception_when_replenishing_non_existent_inventory()` | `InventoryApplicationService.replenishStock(...)` |
 | 2.3 - Reduce Stock | 🟢 Done | ✅ `should_reduce_stock_successfully()`<br>✅ `should_publish_stock_reduced_event_when_stock_reduced()`<br>✅ `should_throw_exception_when_reducing_non_existent_inventory()`<br>✅ `should_throw_exception_when_stock_is_insufficient()` | `InventoryApplicationService.reduceStock(...)` |
 | 2.4 - Check Stock Availability | 🟢 Done | ✅ `should_return_true_when_stock_is_available()`<br>✅ `should_return_false_when_stock_is_not_available()`<br>✅ `should_throw_exception_when_checking_availability_for_non_existent_inventory()` | `InventoryApplicationService.isStockAvailable(...)` |
-| 2.5 - Get Inventory | 🟡 In Progress | ✅ `should_get_inventory_by_store_and_product()`<br>⬜ `should_throw_exception_when_inventory_not_found_by_store_and_product()`<br>⬜ `should_list_inventory_by_store()`<br>⬜ `should_list_inventory_by_product()` | `InventoryApplicationService.getInventory(...)` |
+| 2.5 - Get Inventory | 🟡 In Progress | ✅ `should_get_inventory_by_store_and_product()`<br>✅ `should_throw_exception_when_inventory_not_found_by_store_and_product()`<br>⬜ `should_list_inventory_by_store()`<br>⬜ `should_list_inventory_by_product()` | `InventoryApplicationService.getInventory(...)` |
 
 *Legend: 🔴 TODO | 🟡 In Progress | 🟢 Done*
 
