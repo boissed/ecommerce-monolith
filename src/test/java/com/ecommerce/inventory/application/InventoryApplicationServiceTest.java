@@ -20,6 +20,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -427,5 +428,28 @@ class InventoryApplicationServiceTest {
                 .hasMessageContaining("100");
 
         verify(inventoryRepository).findByStoreIdAndProductId(storeId, productId);
+    }
+
+    @Test
+    @DisplayName("Should return list of InventoryResponse for a given store")
+    void should_list_inventory_by_store() {
+        // Given
+        StoreId storeId = new StoreId(1L);
+        Inventory inv1 = Inventory.reconstitute(new InventoryId(10L), storeId, new ProductId(101L), 30);
+        Inventory inv2 = Inventory.reconstitute(new InventoryId(11L), storeId, new ProductId(102L), 15);
+
+        when(inventoryRepository.findByStoreId(storeId)).thenReturn(List.of(inv1, inv2));
+
+        // When
+        List<InventoryResponse> results = inventoryService.getInventoryByStore(storeId);
+
+        // Then
+        assertThat(results).hasSize(2);
+        assertThat(results.get(0).productId()).isEqualTo(new ProductId(101L));
+        assertThat(results.get(0).productInventory()).isEqualTo(30);
+        assertThat(results.get(1).productId()).isEqualTo(new ProductId(102L));
+        assertThat(results.get(1).productInventory()).isEqualTo(15);
+
+        verify(inventoryRepository).findByStoreId(storeId);
     }
 }

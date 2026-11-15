@@ -3,6 +3,7 @@ package com.ecommerce.inventory.application;
 import com.ecommerce.inventory.domain.Inventory;
 import com.ecommerce.inventory.domain.InventoryId;
 import com.ecommerce.inventory.domain.InventoryRepository;
+import com.ecommerce.inventory.domain.StoreId;
 import com.ecommerce.inventory.domain.StoreRepository;
 import com.ecommerce.inventory.domain.event.StockReducedEvent;
 import com.ecommerce.inventory.domain.event.StockReplenishedEvent;
@@ -10,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -78,5 +80,13 @@ public class InventoryApplicationServiceImpl implements InventoryApplicationServ
         Inventory inventory = inventoryRepository.findByStoreIdAndProductId(query.storeId(), query.productId())
                 .orElseThrow(() -> new InventoryNotFoundException(query.storeId(), query.productId()));
         return InventoryResponse.from(inventory);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<InventoryResponse> getInventoryByStore(StoreId storeId) {
+        return inventoryRepository.findByStoreId(storeId).stream()
+                .map(InventoryResponse::from)
+                .toList();
     }
 }
