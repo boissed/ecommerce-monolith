@@ -1,0 +1,92 @@
+package com.ecommerce.inventory.infrastructure;
+
+import com.ecommerce.inventory.domain.Store;
+import com.ecommerce.inventory.domain.StoreId;
+import com.ecommerce.inventory.domain.StoreLogo;
+import com.ecommerce.inventory.domain.StoreRepository;
+import com.ecommerce.inventory.infrastructure.persistence.SpringDataJpaStoreRepository;
+import com.ecommerce.inventory.infrastructure.persistence.StoreJpaEntity;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+import java.util.Optional;
+
+@Repository
+@RequiredArgsConstructor
+public class StoreRepositoryImpl implements StoreRepository {
+
+    private final SpringDataJpaStoreRepository jpaRepository;
+
+    @Override
+    public Store save(Store store) {
+        StoreJpaEntity entity = toJpaEntity(store);
+        StoreJpaEntity savedEntity = jpaRepository.save(entity);
+        return toDomain(savedEntity);
+    }
+
+    @Override
+    public Optional<Store> findById(StoreId id) {
+        throw new UnsupportedOperationException("Not implemented yet");
+    }
+
+    @Override
+    public Optional<Store> findByName(String storeName) {
+        throw new UnsupportedOperationException("Not implemented yet");
+    }
+
+    @Override
+    public List<Store> findAll() {
+        throw new UnsupportedOperationException("Not implemented yet");
+    }
+
+    @Override
+    public boolean existsByName(String storeName) {
+        throw new UnsupportedOperationException("Not implemented yet");
+    }
+
+    private StoreJpaEntity toJpaEntity(Store store) {
+        StoreJpaEntity entity = new StoreJpaEntity();
+        if (store.id() != null) {
+            entity.setId(store.id().value());
+        }
+        entity.setStoreName(store.storeName());
+        entity.setWebAddress(store.webAddress());
+        entity.setPhysicalAddress(store.physicalAddress());
+        entity.setLatitude(store.latitude());
+        entity.setLongitude(store.longitude());
+
+        if (store.logo() != null) {
+            StoreLogo logo = store.logo();
+            entity.setLogo(logo.content());
+            entity.setLogoMimeType(logo.mimeType());
+            entity.setLogoFilename(logo.filename());
+            entity.setLogoCharset(logo.charset());
+            entity.setLogoLastUpdated(logo.lastUpdated());
+        }
+        return entity;
+    }
+
+    private Store toDomain(StoreJpaEntity entity) {
+        StoreLogo logo = null;
+        if (entity.getLogo() != null) {
+            logo = new StoreLogo(
+                    entity.getLogo(),
+                    entity.getLogoMimeType(),
+                    entity.getLogoFilename(),
+                    entity.getLogoCharset(),
+                    entity.getLogoLastUpdated()
+            );
+        }
+
+        return Store.reconstitute(
+                new StoreId(entity.getId()),
+                entity.getStoreName(),
+                entity.getWebAddress(),
+                entity.getPhysicalAddress(),
+                entity.getLatitude(),
+                entity.getLongitude(),
+                logo
+        );
+    }
+}
