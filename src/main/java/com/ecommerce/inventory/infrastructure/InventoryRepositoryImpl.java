@@ -1,0 +1,78 @@
+package com.ecommerce.inventory.infrastructure;
+
+import com.ecommerce.inventory.domain.Inventory;
+import com.ecommerce.inventory.domain.InventoryId;
+import com.ecommerce.inventory.domain.InventoryRepository;
+import com.ecommerce.inventory.domain.StoreId;
+import com.ecommerce.inventory.infrastructure.persistence.InventoryJpaEntity;
+import com.ecommerce.inventory.infrastructure.persistence.SpringDataJpaInventoryRepository;
+import com.ecommerce.shared.domain.ProductId;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+import java.util.Optional;
+
+@Repository
+@RequiredArgsConstructor
+public class InventoryRepositoryImpl implements InventoryRepository {
+
+    private final SpringDataJpaInventoryRepository jpaRepository;
+
+    @Override
+    public Inventory save(Inventory inventory) {
+        InventoryJpaEntity entity = toJpaEntity(inventory);
+        InventoryJpaEntity savedEntity = jpaRepository.save(entity);
+        return toDomain(savedEntity);
+    }
+
+    @Override
+    public Optional<Inventory> findById(InventoryId id) {
+        throw new UnsupportedOperationException("Not implemented yet");
+    }
+
+    @Override
+    public Optional<Inventory> findByStoreIdAndProductId(StoreId storeId, ProductId productId) {
+        throw new UnsupportedOperationException("Not implemented yet");
+    }
+
+    @Override
+    public Optional<Inventory> findByStoreIdAndProductIdForUpdate(StoreId storeId, ProductId productId) {
+        throw new UnsupportedOperationException("Not implemented yet");
+    }
+
+    @Override
+    public List<Inventory> findByStoreId(StoreId storeId) {
+        throw new UnsupportedOperationException("Not implemented yet");
+    }
+
+    @Override
+    public List<Inventory> findByProductId(ProductId productId) {
+        throw new UnsupportedOperationException("Not implemented yet");
+    }
+
+    @Override
+    public boolean existsByStoreIdAndProductId(StoreId storeId, ProductId productId) {
+        throw new UnsupportedOperationException("Not implemented yet");
+    }
+
+    private InventoryJpaEntity toJpaEntity(Inventory inventory) {
+        InventoryJpaEntity entity = new InventoryJpaEntity();
+        if (inventory.id() != null) {
+            entity.setId(inventory.id().value());
+        }
+        entity.setStoreId(inventory.storeId().value());
+        entity.setProductId(inventory.productId().value());
+        entity.setProductInventory(inventory.productInventory());
+        return entity;
+    }
+
+    private Inventory toDomain(InventoryJpaEntity entity) {
+        return Inventory.reconstitute(
+                new InventoryId(entity.getId()),
+                new StoreId(entity.getStoreId()),
+                new ProductId(entity.getProductId()),
+                entity.getProductInventory()
+        );
+    }
+}
