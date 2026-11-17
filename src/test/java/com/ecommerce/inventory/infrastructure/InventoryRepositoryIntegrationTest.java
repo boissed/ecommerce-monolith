@@ -234,4 +234,45 @@ class InventoryRepositoryIntegrationTest {
 
         assertThat(result).isEmpty();
     }
+
+    @Test
+    @DisplayName("should find all inventory records by product id successfully")
+    void should_find_inventory_by_product_id() {
+        Store store1 = storeRepository.save(Store.create(
+                "Store Gamma",
+                "https://gamma.example.com",
+                "30 Gamma Way",
+                new BigDecimal("40.300000"),
+                new BigDecimal("-74.300000")
+        ));
+        Store store2 = storeRepository.save(Store.create(
+                "Store Delta",
+                "https://delta.example.com",
+                "40 Delta Way",
+                new BigDecimal("40.400000"),
+                new BigDecimal("-74.400000")
+        ));
+
+        Product sharedProduct = productRepository.save(Product.create(
+                "Universal Cable",
+                new Money(new BigDecimal("15.00"))
+        ));
+
+        inventoryRepository.save(Inventory.create(store1.id(), sharedProduct.id(), 15));
+        inventoryRepository.save(Inventory.create(store2.id(), sharedProduct.id(), 25));
+
+        List<Inventory> productInventories = inventoryRepository.findByProductId(sharedProduct.id());
+
+        assertThat(productInventories).hasSize(2);
+        assertThat(productInventories).extracting(Inventory::storeId)
+                .containsExactlyInAnyOrder(store1.id(), store2.id());
+    }
+
+    @Test
+    @DisplayName("should return empty list when product id is null")
+    void should_return_empty_list_when_product_id_is_null() {
+        List<Inventory> result = inventoryRepository.findByProductId(null);
+
+        assertThat(result).isEmpty();
+    }
 }

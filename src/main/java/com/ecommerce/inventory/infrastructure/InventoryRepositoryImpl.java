@@ -62,7 +62,12 @@ public class InventoryRepositoryImpl implements InventoryRepository {
 
     @Override
     public List<Inventory> findByProductId(ProductId productId) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        if (productId == null || productId.value() == null) {
+            return List.of();
+        }
+        return jpaRepository.findByProductId(productId.value()).stream()
+                .map(this::toDomain)
+                .toList();
     }
 
     @Override

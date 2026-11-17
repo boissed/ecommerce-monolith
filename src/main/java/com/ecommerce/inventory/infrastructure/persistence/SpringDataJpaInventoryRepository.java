@@ -21,4 +21,6 @@ public interface SpringDataJpaInventoryRepository extends JpaRepository<Inventor
     );
 
     List<InventoryJpaEntity> findByStoreId(Long storeId);
+
+    List<InventoryJpaEntity> findByProductId(Long productId);
 }
