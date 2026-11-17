@@ -275,4 +275,38 @@ class InventoryRepositoryIntegrationTest {
 
         assertThat(result).isEmpty();
     }
+
+    @Test
+    @DisplayName("should check inventory exists by store id and product id correctly")
+    void should_check_inventory_exists_by_store_id_and_product_id() {
+        Store store = storeRepository.save(Store.create(
+                "Existence Store",
+                "https://exist.example.com",
+                "50 Exist Way",
+                new BigDecimal("40.500000"),
+                new BigDecimal("-74.500000")
+        ));
+
+        Product product = productRepository.save(Product.create(
+                "Monitor",
+                new Money(new BigDecimal("299.99"))
+        ));
+
+        inventoryRepository.save(Inventory.create(store.id(), product.id(), 100));
+
+        assertThat(inventoryRepository.existsByStoreIdAndProductId(store.id(), product.id())).isTrue();
+        assertThat(inventoryRepository.existsByStoreIdAndProductId(store.id(), new ProductId(999_999L))).isFalse();
+        assertThat(inventoryRepository.existsByStoreIdAndProductId(new StoreId(999_999L), product.id())).isFalse();
+    }
+
+    @Test
+    @DisplayName("should return false when checking inventory existence with null ids")
+    void should_return_false_when_checking_inventory_existence_with_null_ids() {
+        StoreId storeId = new StoreId(1L);
+        ProductId productId = new ProductId(2L);
+
+        assertThat(inventoryRepository.existsByStoreIdAndProductId(null, productId)).isFalse();
+        assertThat(inventoryRepository.existsByStoreIdAndProductId(storeId, null)).isFalse();
+        assertThat(inventoryRepository.existsByStoreIdAndProductId(null, null)).isFalse();
+    }
 }

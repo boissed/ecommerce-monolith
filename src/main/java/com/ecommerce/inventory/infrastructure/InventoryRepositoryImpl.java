@@ -72,7 +72,10 @@ public class InventoryRepositoryImpl implements InventoryRepository {
 
     @Override
     public boolean existsByStoreIdAndProductId(StoreId storeId, ProductId productId) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        if (storeId == null || storeId.value() == null || productId == null || productId.value() == null) {
+            return false;
+        }
+        return jpaRepository.existsByStoreIdAndProductId(storeId.value(), productId.value());
     }
 
     private InventoryJpaEntity toJpaEntity(Inventory inventory) {
