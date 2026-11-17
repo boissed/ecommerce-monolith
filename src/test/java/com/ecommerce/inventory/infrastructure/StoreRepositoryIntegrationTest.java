@@ -1,6 +1,7 @@
 package com.ecommerce.inventory.infrastructure;
 
 import com.ecommerce.inventory.domain.Store;
+import com.ecommerce.inventory.domain.StoreId;
 import com.ecommerce.inventory.domain.StoreRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -10,6 +11,7 @@ import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabas
 import org.springframework.context.annotation.Import;
 
 import java.math.BigDecimal;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -42,5 +44,42 @@ class StoreRepositoryIntegrationTest {
         assertThat(savedStore.physicalAddress()).isEqualTo("123 Main St, Springfield");
         assertThat(savedStore.latitude()).isEqualByComparingTo(new BigDecimal("40.712800"));
         assertThat(savedStore.longitude()).isEqualByComparingTo(new BigDecimal("-74.006000"));
+    }
+
+    @Test
+    @DisplayName("should find store by id successfully")
+    void should_find_store_by_id() {
+        Store store = Store.create(
+                "Uptown Branch",
+                "https://uptown.example.com",
+                "456 Elm St, Springfield",
+                new BigDecimal("41.123400"),
+                new BigDecimal("-73.987600")
+        );
+        Store savedStore = storeRepository.save(store);
+
+        Optional<Store> foundStore = storeRepository.findById(savedStore.id());
+
+        assertThat(foundStore).isPresent();
+        assertThat(foundStore.get().id()).isEqualTo(savedStore.id());
+        assertThat(foundStore.get().storeName()).isEqualTo("Uptown Branch");
+        assertThat(foundStore.get().webAddress()).isEqualTo("https://uptown.example.com");
+        assertThat(foundStore.get().physicalAddress()).isEqualTo("456 Elm St, Springfield");
+        assertThat(foundStore.get().latitude()).isEqualByComparingTo(new BigDecimal("41.123400"));
+        assertThat(foundStore.get().longitude()).isEqualByComparingTo(new BigDecimal("-73.987600"));
+    }
+
+    @Test
+    @DisplayName("should return empty when store id is null")
+    void should_return_empty_when_store_id_is_null() {
+        Optional<Store> result = storeRepository.findById(null);
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    @DisplayName("should return empty when store does not exist")
+    void should_return_empty_when_store_does_not_exist() {
+        Optional<Store> result = storeRepository.findById(new StoreId(999_999L));
+        assertThat(result).isEmpty();
     }
 }
