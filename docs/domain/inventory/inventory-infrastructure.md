@@ -175,7 +175,7 @@ The Inventory Infrastructure Layer bridges the inventory domain model and the re
 | 1.6 - Store Logo Persistence | 🟢 Done | ✅ `should_persist_and_retrieve_store_with_logo()`<br>✅ `should_update_and_remove_store_logo()` | `StoreRepositoryImpl` / `StoreJpaEntity` |
 | **Category 2: Inventory Stock Persistence** | | | |
 | 2.1 - Save Inventory | 🟢 Done | ✅ `should_save_inventory_successfully()` | `InventoryRepositoryImpl.save(...)` |
-| 2.2 - Find Inventory by ID | 🔴 TODO | ⬜ `should_find_inventory_by_id()`<br>⬜ `should_return_empty_when_inventory_id_is_null()` | `InventoryRepositoryImpl.findById(...)` |
+| 2.2 - Find Inventory by ID | 🟢 Done | ✅ `should_find_inventory_by_id()`<br>✅ `should_return_empty_when_inventory_id_is_null()` | `InventoryRepositoryImpl.findById(...)` |
 | 2.3 - Find Inventory by Store and Product | 🔴 TODO | ⬜ `should_find_inventory_by_store_id_and_product_id()`<br>⬜ `should_return_empty_when_store_id_or_product_id_is_null()` | `InventoryRepositoryImpl.findByStoreIdAndProductId(...)` |
 | 2.4 - Find Inventory with Pessimistic Lock | 🔴 TODO | ⬜ `should_find_inventory_by_store_and_product_for_update_with_pessimistic_lock()` | `InventoryRepositoryImpl.findByStoreIdAndProductIdForUpdate(...)` |
 | 2.5 - List Inventory by Store | 🔴 TODO | ⬜ `should_find_inventory_by_store_id()`<br>⬜ `should_return_empty_list_when_store_id_is_null()` | `InventoryRepositoryImpl.findByStoreId(...)` |

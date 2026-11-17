@@ -28,7 +28,10 @@ public class InventoryRepositoryImpl implements InventoryRepository {
 
     @Override
     public Optional<Inventory> findById(InventoryId id) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        if (id == null || id.value() == null) {
+            return Optional.empty();
+        }
+        return jpaRepository.findById(id.value()).map(this::toDomain);
     }
 
     @Override
