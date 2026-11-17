@@ -50,7 +50,10 @@ public class StoreRepositoryImpl implements StoreRepository {
 
     @Override
     public boolean existsByName(String storeName) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        if (storeName == null) {
+            return false;
+        }
+        return jpaRepository.existsByStoreName(storeName);
     }
 
     private StoreJpaEntity toJpaEntity(Store store) {

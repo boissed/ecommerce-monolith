@@ -171,7 +171,7 @@ The Inventory Infrastructure Layer bridges the inventory domain model and the re
 | 1.2 - Find Store by ID | 🟢 Done | ✅ `should_find_store_by_id()`<br>✅ `should_return_empty_when_store_id_is_null()` | `StoreRepositoryImpl.findById(...)` |
 | 1.3 - Find Store by Name | 🟢 Done | ✅ `should_find_store_by_name()`<br>✅ `should_return_empty_when_store_name_is_null()` | `StoreRepositoryImpl.findByName(...)` |
 | 1.4 - List All Stores | 🟢 Done | ✅ `should_list_all_stores()` | `StoreRepositoryImpl.findAll()` |
-| 1.5 - Check Store Existence by Name | 🔴 TODO | ⬜ `should_check_store_exists_by_name()`<br>⬜ `should_return_false_when_checking_existence_with_null_name()` | `StoreRepositoryImpl.existsByName(...)` |
+| 1.5 - Check Store Existence by Name | 🟢 Done | ✅ `should_check_store_exists_by_name()`<br>✅ `should_return_false_when_checking_existence_with_null_name()` | `StoreRepositoryImpl.existsByName(...)` |
 | 1.6 - Store Logo Persistence | 🔴 TODO | ⬜ `should_persist_and_retrieve_store_with_logo()`<br>⬜ `should_update_and_remove_store_logo()` | `StoreRepositoryImpl` / `StoreJpaEntity` |
 | **Category 2: Inventory Stock Persistence** | | | |
 | 2.1 - Save Inventory | 🔴 TODO | ⬜ `should_save_inventory_successfully()` | `InventoryRepositoryImpl.save(...)` |

@@ -110,6 +110,7 @@ class StoreRepositoryIntegrationTest {
     @DisplayName("should return empty when store name is null")
     void should_return_empty_when_store_name_is_null() {
         Optional<Store> result = storeRepository.findByName(null);
+
         assertThat(result).isEmpty();
     }
 
@@ -117,6 +118,7 @@ class StoreRepositoryIntegrationTest {
     @DisplayName("should return empty when store name does not exist")
     void should_return_empty_when_store_name_does_not_exist() {
         Optional<Store> result = storeRepository.findByName("NonExistentStore");
+
         assertThat(result).isEmpty();
     }
 
@@ -145,5 +147,27 @@ class StoreRepositoryIntegrationTest {
         assertThat(allStores).hasSizeGreaterThanOrEqualTo(2);
         assertThat(allStores).extracting(Store::storeName)
                 .contains("North Store", "South Store");
+    }
+
+    @Test
+    @DisplayName("should check store exists by name correctly")
+    void should_check_store_exists_by_name() {
+        Store store = Store.create(
+                "Eastside Mall",
+                "https://eastside.example.com",
+                "300 East Mall Way, Springfield",
+                new BigDecimal("40.750000"),
+                new BigDecimal("-73.950000")
+        );
+        storeRepository.save(store);
+
+        assertThat(storeRepository.existsByName("Eastside Mall")).isTrue();
+        assertThat(storeRepository.existsByName("NonExistentStore")).isFalse();
+    }
+
+    @Test
+    @DisplayName("should return false when checking existence with null name")
+    void should_return_false_when_checking_existence_with_null_name() {
+        assertThat(storeRepository.existsByName(null)).isFalse();
     }
 }
