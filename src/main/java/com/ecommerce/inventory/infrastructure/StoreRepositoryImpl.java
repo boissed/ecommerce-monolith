@@ -74,6 +74,12 @@ public class StoreRepositoryImpl implements StoreRepository {
             entity.setLogoFilename(logo.filename());
             entity.setLogoCharset(logo.charset());
             entity.setLogoLastUpdated(logo.lastUpdated());
+        } else {
+            entity.setLogo(null);
+            entity.setLogoMimeType(null);
+            entity.setLogoFilename(null);
+            entity.setLogoCharset(null);
+            entity.setLogoLastUpdated(null);
         }
         return entity;
     }
