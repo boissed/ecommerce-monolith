@@ -155,4 +155,41 @@ class InventoryRepositoryIntegrationTest {
 
         assertThat(result).isEmpty();
     }
+
+    @Test
+    @DisplayName("should find inventory by store and product for update with pessimistic lock successfully")
+    void should_find_inventory_by_store_and_product_for_update_with_pessimistic_lock() {
+        Store store = storeRepository.save(Store.create(
+                "Lock Test Store",
+                "https://locktest.example.com",
+                "400 Lock Ave",
+                new BigDecimal("40.650000"),
+                new BigDecimal("-73.950000")
+        ));
+
+        Product product = productRepository.save(Product.create(
+                "Locked Product",
+                new Money(new BigDecimal("199.99"))
+        ));
+
+        inventoryRepository.save(Inventory.create(store.id(), product.id(), 200));
+
+        Optional<Inventory> lockedInventory = inventoryRepository.findByStoreIdAndProductIdForUpdate(store.id(), product.id());
+
+        assertThat(lockedInventory).isPresent();
+        assertThat(lockedInventory.get().storeId()).isEqualTo(store.id());
+        assertThat(lockedInventory.get().productId()).isEqualTo(product.id());
+        assertThat(lockedInventory.get().productInventory()).isEqualTo(200);
+    }
+
+    @Test
+    @DisplayName("should return empty when store id or product id is null for update query")
+    void should_return_empty_when_store_id_or_product_id_is_null_for_update() {
+        StoreId storeId = new StoreId(1L);
+        ProductId productId = new ProductId(2L);
+
+        assertThat(inventoryRepository.findByStoreIdAndProductIdForUpdate(null, productId)).isEmpty();
+        assertThat(inventoryRepository.findByStoreIdAndProductIdForUpdate(storeId, null)).isEmpty();
+        assertThat(inventoryRepository.findByStoreIdAndProductIdForUpdate(null, null)).isEmpty();
+    }
 }
