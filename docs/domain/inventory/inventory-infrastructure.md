@@ -178,7 +178,7 @@ The Inventory Infrastructure Layer bridges the inventory domain model and the re
 | 2.2 - Find Inventory by ID | 🟢 Done | ✅ `should_find_inventory_by_id()`<br>✅ `should_return_empty_when_inventory_id_is_null()` | `InventoryRepositoryImpl.findById(...)` |
 | 2.3 - Find Inventory by Store and Product | 🟢 Done | ✅ `should_find_inventory_by_store_id_and_product_id()`<br>✅ `should_return_empty_when_store_id_or_product_id_is_null()` | `InventoryRepositoryImpl.findByStoreIdAndProductId(...)` |
 | 2.4 - Find Inventory with Pessimistic Lock | 🟢 Done | ✅ `should_find_inventory_by_store_and_product_for_update_with_pessimistic_lock()` | `InventoryRepositoryImpl.findByStoreIdAndProductIdForUpdate(...)` |
-| 2.5 - List Inventory by Store | 🔴 TODO | ⬜ `should_find_inventory_by_store_id()`<br>⬜ `should_return_empty_list_when_store_id_is_null()` | `InventoryRepositoryImpl.findByStoreId(...)` |
+| 2.5 - List Inventory by Store | 🟢 Done | ✅ `should_find_inventory_by_store_id()`<br>✅ `should_return_empty_list_when_store_id_is_null()` | `InventoryRepositoryImpl.findByStoreId(...)` |
 | 2.6 - List Inventory by Product | 🔴 TODO | ⬜ `should_find_inventory_by_product_id()`<br>⬜ `should_return_empty_list_when_product_id_is_null()` | `InventoryRepositoryImpl.findByProductId(...)` |
 | 2.7 - Check Inventory Existence | 🔴 TODO | ⬜ `should_check_inventory_exists_by_store_id_and_product_id()`<br>⬜ `should_return_false_when_checking_inventory_existence_with_null_ids()` | `InventoryRepositoryImpl.existsByStoreIdAndProductId(...)` |
 

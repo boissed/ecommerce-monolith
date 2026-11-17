@@ -19,6 +19,7 @@ import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabas
 import org.springframework.context.annotation.Import;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -191,5 +192,46 @@ class InventoryRepositoryIntegrationTest {
         assertThat(inventoryRepository.findByStoreIdAndProductIdForUpdate(null, productId)).isEmpty();
         assertThat(inventoryRepository.findByStoreIdAndProductIdForUpdate(storeId, null)).isEmpty();
         assertThat(inventoryRepository.findByStoreIdAndProductIdForUpdate(null, null)).isEmpty();
+    }
+
+    @Test
+    @DisplayName("should find all inventory records by store id successfully")
+    void should_find_inventory_by_store_id() {
+        Store store1 = storeRepository.save(Store.create(
+                "Store Alpha",
+                "https://alpha.example.com",
+                "10 Alpha Way",
+                new BigDecimal("40.100000"),
+                new BigDecimal("-74.100000")
+        ));
+        Store store2 = storeRepository.save(Store.create(
+                "Store Beta",
+                "https://beta.example.com",
+                "20 Beta Way",
+                new BigDecimal("40.200000"),
+                new BigDecimal("-74.200000")
+        ));
+
+        Product p1 = productRepository.save(Product.create("Item 1", new Money(new BigDecimal("10.00"))));
+        Product p2 = productRepository.save(Product.create("Item 2", new Money(new BigDecimal("20.00"))));
+        Product p3 = productRepository.save(Product.create("Item 3", new Money(new BigDecimal("30.00"))));
+
+        inventoryRepository.save(Inventory.create(store1.id(), p1.id(), 10));
+        inventoryRepository.save(Inventory.create(store1.id(), p2.id(), 20));
+        inventoryRepository.save(Inventory.create(store2.id(), p3.id(), 30));
+
+        List<Inventory> store1Inventory = inventoryRepository.findByStoreId(store1.id());
+
+        assertThat(store1Inventory).hasSize(2);
+        assertThat(store1Inventory).extracting(Inventory::productId)
+                .containsExactlyInAnyOrder(p1.id(), p2.id());
+    }
+
+    @Test
+    @DisplayName("should return empty list when store id is null")
+    void should_return_empty_list_when_store_id_is_null() {
+        List<Inventory> result = inventoryRepository.findByStoreId(null);
+
+        assertThat(result).isEmpty();
     }
 }

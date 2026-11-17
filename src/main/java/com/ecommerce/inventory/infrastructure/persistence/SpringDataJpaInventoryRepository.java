@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface SpringDataJpaInventoryRepository extends JpaRepository<InventoryJpaEntity, Long> {
@@ -18,4 +19,6 @@ public interface SpringDataJpaInventoryRepository extends JpaRepository<Inventor
             @Param("storeId") Long storeId,
             @Param("productId") Long productId
     );
+
+    List<InventoryJpaEntity> findByStoreId(Long storeId);
 }
