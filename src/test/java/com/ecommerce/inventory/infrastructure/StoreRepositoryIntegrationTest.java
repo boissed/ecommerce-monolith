@@ -11,6 +11,7 @@ import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabas
 import org.springframework.context.annotation.Import;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -117,5 +118,32 @@ class StoreRepositoryIntegrationTest {
     void should_return_empty_when_store_name_does_not_exist() {
         Optional<Store> result = storeRepository.findByName("NonExistentStore");
         assertThat(result).isEmpty();
+    }
+
+    @Test
+    @DisplayName("should list all stores successfully")
+    void should_list_all_stores() {
+        Store store1 = Store.create(
+                "North Store",
+                "https://north.example.com",
+                "100 North Rd, Springfield",
+                new BigDecimal("42.000000"),
+                new BigDecimal("-73.000000")
+        );
+        Store store2 = Store.create(
+                "South Store",
+                "https://south.example.com",
+                "200 South Rd, Springfield",
+                new BigDecimal("40.000000"),
+                new BigDecimal("-75.000000")
+        );
+        storeRepository.save(store1);
+        storeRepository.save(store2);
+
+        List<Store> allStores = storeRepository.findAll();
+
+        assertThat(allStores).hasSizeGreaterThanOrEqualTo(2);
+        assertThat(allStores).extracting(Store::storeName)
+                .contains("North Store", "South Store");
     }
 }

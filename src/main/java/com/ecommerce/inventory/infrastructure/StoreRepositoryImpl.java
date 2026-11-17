@@ -43,7 +43,9 @@ public class StoreRepositoryImpl implements StoreRepository {
 
     @Override
     public List<Store> findAll() {
-        throw new UnsupportedOperationException("Not implemented yet");
+        return jpaRepository.findAll().stream()
+                .map(this::toDomain)
+                .toList();
     }
 
     @Override
