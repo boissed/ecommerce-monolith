@@ -4,6 +4,7 @@ import com.ecommerce.inventory.domain.Inventory;
 import com.ecommerce.inventory.domain.InventoryId;
 import com.ecommerce.inventory.domain.InventoryRepository;
 import com.ecommerce.inventory.domain.Store;
+import com.ecommerce.inventory.domain.StoreId;
 import com.ecommerce.inventory.domain.StoreRepository;
 import com.ecommerce.product.domain.Product;
 import com.ecommerce.product.domain.ProductRepository;
@@ -103,6 +104,54 @@ class InventoryRepositoryIntegrationTest {
     @DisplayName("should return empty when inventory does not exist")
     void should_return_empty_when_inventory_does_not_exist() {
         Optional<Inventory> result = inventoryRepository.findById(new InventoryId(999_999L));
+
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    @DisplayName("should find inventory by store id and product id successfully")
+    void should_find_inventory_by_store_id_and_product_id() {
+        Store store = storeRepository.save(Store.create(
+                "East Distribution",
+                "https://east.example.com",
+                "300 East Blvd",
+                new BigDecimal("40.600000"),
+                new BigDecimal("-73.900000")
+        ));
+
+        Product product = productRepository.save(Product.create(
+                "Gaming Headset",
+                new Money(new BigDecimal("89.99"))
+        ));
+
+        inventoryRepository.save(Inventory.create(store.id(), product.id(), 120));
+
+        Optional<Inventory> foundInventory = inventoryRepository.findByStoreIdAndProductId(store.id(), product.id());
+
+        assertThat(foundInventory).isPresent();
+        assertThat(foundInventory.get().storeId()).isEqualTo(store.id());
+        assertThat(foundInventory.get().productId()).isEqualTo(product.id());
+        assertThat(foundInventory.get().productInventory()).isEqualTo(120);
+    }
+
+    @Test
+    @DisplayName("should return empty when store id or product id is null")
+    void should_return_empty_when_store_id_or_product_id_is_null() {
+        StoreId storeId = new StoreId(1L);
+        ProductId productId = new ProductId(2L);
+
+        assertThat(inventoryRepository.findByStoreIdAndProductId(null, productId)).isEmpty();
+        assertThat(inventoryRepository.findByStoreIdAndProductId(storeId, null)).isEmpty();
+        assertThat(inventoryRepository.findByStoreIdAndProductId(null, null)).isEmpty();
+    }
+
+    @Test
+    @DisplayName("should return empty when store and product combination not found")
+    void should_return_empty_when_store_and_product_combination_not_found() {
+        Optional<Inventory> result = inventoryRepository.findByStoreIdAndProductId(
+                new StoreId(999_999L),
+                new ProductId(999_999L)
+        );
 
         assertThat(result).isEmpty();
     }
