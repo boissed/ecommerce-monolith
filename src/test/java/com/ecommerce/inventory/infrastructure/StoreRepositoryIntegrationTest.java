@@ -73,6 +73,7 @@ class StoreRepositoryIntegrationTest {
     @DisplayName("should return empty when store id is null")
     void should_return_empty_when_store_id_is_null() {
         Optional<Store> result = storeRepository.findById(null);
+
         assertThat(result).isEmpty();
     }
 
@@ -80,6 +81,41 @@ class StoreRepositoryIntegrationTest {
     @DisplayName("should return empty when store does not exist")
     void should_return_empty_when_store_does_not_exist() {
         Optional<Store> result = storeRepository.findById(new StoreId(999_999L));
+
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    @DisplayName("should find store by name successfully")
+    void should_find_store_by_name() {
+        Store store = Store.create(
+                "Westside Outlet",
+                "https://westside.example.com",
+                "789 Oak Ave, Springfield",
+                new BigDecimal("40.800000"),
+                new BigDecimal("-74.100000")
+        );
+        storeRepository.save(store);
+
+        Optional<Store> foundStore = storeRepository.findByName("Westside Outlet");
+
+        assertThat(foundStore).isPresent();
+        assertThat(foundStore.get().storeName()).isEqualTo("Westside Outlet");
+        assertThat(foundStore.get().webAddress()).isEqualTo("https://westside.example.com");
+        assertThat(foundStore.get().physicalAddress()).isEqualTo("789 Oak Ave, Springfield");
+    }
+
+    @Test
+    @DisplayName("should return empty when store name is null")
+    void should_return_empty_when_store_name_is_null() {
+        Optional<Store> result = storeRepository.findByName(null);
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    @DisplayName("should return empty when store name does not exist")
+    void should_return_empty_when_store_name_does_not_exist() {
+        Optional<Store> result = storeRepository.findByName("NonExistentStore");
         assertThat(result).isEmpty();
     }
 }

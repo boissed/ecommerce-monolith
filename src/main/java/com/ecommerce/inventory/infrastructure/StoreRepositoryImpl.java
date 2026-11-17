@@ -35,7 +35,10 @@ public class StoreRepositoryImpl implements StoreRepository {
 
     @Override
     public Optional<Store> findByName(String storeName) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        if (storeName == null) {
+            return Optional.empty();
+        }
+        return jpaRepository.findByStoreName(storeName).map(this::toDomain);
     }
 
     @Override

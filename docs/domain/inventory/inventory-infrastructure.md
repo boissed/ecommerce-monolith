@@ -169,7 +169,7 @@ The Inventory Infrastructure Layer bridges the inventory domain model and the re
 | **Category 1: Store Persistence** | | | |
 | 1.1 - Save Store | 🟢 Done | ✅ `should_save_store_successfully()` | `StoreRepositoryImpl.save(...)` |
 | 1.2 - Find Store by ID | 🟢 Done | ✅ `should_find_store_by_id()`<br>✅ `should_return_empty_when_store_id_is_null()` | `StoreRepositoryImpl.findById(...)` |
-| 1.3 - Find Store by Name | 🔴 TODO | ⬜ `should_find_store_by_name()`<br>⬜ `should_return_empty_when_store_name_is_null()` | `StoreRepositoryImpl.findByName(...)` |
+| 1.3 - Find Store by Name | 🟢 Done | ✅ `should_find_store_by_name()`<br>✅ `should_return_empty_when_store_name_is_null()` | `StoreRepositoryImpl.findByName(...)` |
 | 1.4 - List All Stores | 🔴 TODO | ⬜ `should_list_all_stores()` | `StoreRepositoryImpl.findAll()` |
 | 1.5 - Check Store Existence by Name | 🔴 TODO | ⬜ `should_check_store_exists_by_name()`<br>⬜ `should_return_false_when_checking_existence_with_null_name()` | `StoreRepositoryImpl.existsByName(...)` |
 | 1.6 - Store Logo Persistence | 🔴 TODO | ⬜ `should_persist_and_retrieve_store_with_logo()`<br>⬜ `should_update_and_remove_store_logo()` | `StoreRepositoryImpl` / `StoreJpaEntity` |
@@ -178,11 +178,7 @@ The Inventory Infrastructure Layer bridges the inventory domain model and the re
 | 2.2 - Find Inventory by ID | 🔴 TODO | ⬜ `should_find_inventory_by_id()`<br>⬜ `should_return_empty_when_inventory_id_is_null()` | `InventoryRepositoryImpl.findById(...)` |
 | 2.3 - Find Inventory by Store and Product | 🔴 TODO | ⬜ `should_find_inventory_by_store_id_and_product_id()`<br>⬜ `should_return_empty_when_store_id_or_product_id_is_null()` | `InventoryRepositoryImpl.findByStoreIdAndProductId(...)` |
 | 2.4 - Find Inventory with Pessimistic Lock | 🔴 TODO | ⬜ `should_find_inventory_by_store_and_product_for_update_with_pessimistic_lock()` | `InventoryRepositoryImpl.findByStoreIdAndProductIdForUpdate(...)` |
-| 2.5 - List Inventory by Store | 🔴 TODO | ⬜ `should_find_inventory_by_store_id()`<br>⬜ `should_return_empty_list_when_store_id_is_null()` | `InventoryRepositoryImpl.findByStoreId(...)` |
-| 2.6 - List Inventory by Product | 🔴 TODO | ⬜ `should_find_inventory_by_product_id()`<br>⬜ `should_return_empty_list_when_product_id_is_null()` | `InventoryRepositoryImpl.findByProductId(...)` |
-| 2.7 - Check Inventory Existence | 🔴 TODO | ⬜ `should_check_inventory_exists_by_store_id_and_product_id()`<br>⬜ `should_return_false_when_checking_inventory_existence_with_null_ids()` | `InventoryRepositoryImpl.existsByStoreIdAndProductId(...)` |
-
-*Legend: 🔴 TODO | 🟡 In Progress | 🟢 Done*
+| 2.5 - List Inventory by Store | 🔴 TODO | ⬜ `should_find_inventory_by_store_id()`<br>⬜ `should_return_empty_list_when_store_
 
 ---
 
