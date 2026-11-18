@@ -252,7 +252,7 @@ The Inventory API Layer exposes RESTful HTTP endpoints for managing physical and
 
 #### 11. Replenish Stock
 - **Method / Path:** `POST /api/inventory/replenish`
-- **Description:** Increases the available stock quantity for a store and product.
+- **Description:** Increases the available stock quantity for a store and product and returns the updated stock level.
 - **Request Body:** `ReplenishStockRequest`
   ```json
   {
@@ -266,7 +266,16 @@ The Inventory API Layer exposes RESTful HTTP endpoints for managing physical and
   - `productId`: Not null, positive (> 0)
   - `quantity`: Not null, positive (> 0)
 - **Success Response:**
-  - **Status:** `204 No Content`
+  - **Status:** `200 OK`
+  - **Body:** `StockOperationResponseDto`
+    ```json
+    {
+      "storeId": 1,
+      "productId": 100,
+      "quantity": 25,
+      "availableStock": 75
+    }
+    ```
 - **Error Responses:**
   - `400 Bad Request` (Validation error)
   - `404 Not Found` (Inventory record not found)
@@ -275,7 +284,7 @@ The Inventory API Layer exposes RESTful HTTP endpoints for managing physical and
 
 #### 12. Reduce Stock
 - **Method / Path:** `POST /api/inventory/reduce`
-- **Description:** Reduces available stock quantity upon order allocation/fulfillment.
+- **Description:** Reduces available stock quantity upon order allocation/fulfillment and returns the updated stock level.
 - **Request Body:** `ReduceStockRequest`
   ```json
   {
@@ -289,7 +298,16 @@ The Inventory API Layer exposes RESTful HTTP endpoints for managing physical and
   - `productId`: Not null, positive (> 0)
   - `quantity`: Not null, positive (> 0)
 - **Success Response:**
-  - **Status:** `204 No Content`
+  - **Status:** `200 OK`
+  - **Body:** `StockOperationResponseDto`
+    ```json
+    {
+      "storeId": 1,
+      "productId": 100,
+      "quantity": 5,
+      "availableStock": 70
+    }
+    ```
 - **Error Responses:**
   - `400 Bad Request` (Validation error)
   - `404 Not Found` (Inventory record not found)
