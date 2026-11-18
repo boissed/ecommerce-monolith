@@ -7,8 +7,8 @@ import java.util.List;
 
 public interface InventoryApplicationService {
     InventoryId initializeInventory(InitializeInventoryCommand command);
-    void replenishStock(ReplenishStockCommand command);
-    void reduceStock(ReduceStockCommand command);
+    StockOperationResponse replenishStock(ReplenishStockCommand command);
+    StockOperationResponse reduceStock(ReduceStockCommand command);
     boolean isStockAvailable(CheckStockAvailabilityQuery query);
     InventoryResponse getInventory(GetInventoryQuery query);
     List<InventoryResponse> getInventoryByStore(StoreId storeId);

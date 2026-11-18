@@ -40,7 +40,7 @@ public class InventoryApplicationServiceImpl implements InventoryApplicationServ
     }
 
     @Override
-    public void replenishStock(ReplenishStockCommand command) {
+    public StockOperationResponse replenishStock(ReplenishStockCommand command) {
         Inventory inventory = inventoryRepository.findByStoreIdAndProductId(command.storeId(), command.productId())
                 .orElseThrow(() -> new InventoryNotFoundException(command.storeId(), command.productId()));
         inventory.replenishStock(command.quantity());
@@ -51,10 +51,16 @@ public class InventoryApplicationServiceImpl implements InventoryApplicationServ
                 command.quantity(),
                 inventory.productInventory()
         ));
+        return StockOperationResponse.of(
+                inventory.storeId(),
+                inventory.productId(),
+                command.quantity(),
+                inventory.productInventory()
+        );
     }
 
     @Override
-    public void reduceStock(ReduceStockCommand command) {
+    public StockOperationResponse reduceStock(ReduceStockCommand command) {
         Inventory inventory = inventoryRepository.findByStoreIdAndProductIdForUpdate(command.storeId(), command.productId())
                 .orElseThrow(() -> new InventoryNotFoundException(command.storeId(), command.productId()));
         inventory.reduceStock(command.quantity());
@@ -65,6 +71,12 @@ public class InventoryApplicationServiceImpl implements InventoryApplicationServ
                 command.quantity(),
                 inventory.productInventory()
         ));
+        return StockOperationResponse.of(
+                inventory.storeId(),
+                inventory.productId(),
+                command.quantity(),
+                inventory.productInventory()
+        );
     }
 
     @Override

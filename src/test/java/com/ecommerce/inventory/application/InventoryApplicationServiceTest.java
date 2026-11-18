@@ -153,7 +153,7 @@ class InventoryApplicationServiceTest {
     }
 
     @Test
-    @DisplayName("Should replenish stock successfully and update stock level")
+    @DisplayName("Should replenish stock successfully and return StockOperationResponse")
     void should_replenish_stock_successfully() {
         // Given
         StoreId storeId = new StoreId(1L);
@@ -167,9 +167,15 @@ class InventoryApplicationServiceTest {
         ReplenishStockCommand command = new ReplenishStockCommand(storeId, productId, new Quantity(30));
 
         // When
-        inventoryService.replenishStock(command);
+        StockOperationResponse response = inventoryService.replenishStock(command);
 
         // Then
+        assertThat(response).isNotNull();
+        assertThat(response.storeId()).isEqualTo(storeId);
+        assertThat(response.productId()).isEqualTo(productId);
+        assertThat(response.quantity()).isEqualTo(new Quantity(30));
+        assertThat(response.availableStock()).isEqualTo(50);
+
         assertThat(existingInventory.productInventory()).isEqualTo(50);
         verify(inventoryRepository).findByStoreIdAndProductId(storeId, productId);
         verify(inventoryRepository).save(existingInventory);
@@ -226,7 +232,7 @@ class InventoryApplicationServiceTest {
     }
 
     @Test
-    @DisplayName("Should reduce stock successfully and update stock level")
+    @DisplayName("Should reduce stock successfully and return StockOperationResponse")
     void should_reduce_stock_successfully() {
         // Given
         StoreId storeId = new StoreId(1L);
@@ -240,9 +246,15 @@ class InventoryApplicationServiceTest {
         ReduceStockCommand command = new ReduceStockCommand(storeId, productId, new Quantity(20));
 
         // When
-        inventoryService.reduceStock(command);
+        StockOperationResponse response = inventoryService.reduceStock(command);
 
         // Then
+        assertThat(response).isNotNull();
+        assertThat(response.storeId()).isEqualTo(storeId);
+        assertThat(response.productId()).isEqualTo(productId);
+        assertThat(response.quantity()).isEqualTo(new Quantity(20));
+        assertThat(response.availableStock()).isEqualTo(30);
+
         assertThat(existingInventory.productInventory()).isEqualTo(30);
         verify(inventoryRepository).findByStoreIdAndProductIdForUpdate(storeId, productId);
         verify(inventoryRepository).save(existingInventory);
