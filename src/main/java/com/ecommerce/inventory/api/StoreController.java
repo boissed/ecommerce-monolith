@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.net.URI;
@@ -44,6 +45,12 @@ public class StoreController {
     @GetMapping("/{id}")
     public ResponseEntity<StoreResponseDto> getStoreById(@PathVariable Long id) {
         StoreResponse storeResponse = storeService.getStore(new GetStoreQuery(new StoreId(id)));
+        return ResponseEntity.ok(StoreResponseDto.from(storeResponse));
+    }
+
+    @GetMapping(params = "name")
+    public ResponseEntity<StoreResponseDto> getStoreByName(@RequestParam String name) {
+        StoreResponse storeResponse = storeService.getStoreByName(name);
         return ResponseEntity.ok(StoreResponseDto.from(storeResponse));
     }
 }

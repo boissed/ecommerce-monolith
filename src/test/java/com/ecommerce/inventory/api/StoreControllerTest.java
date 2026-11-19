@@ -1,3 +1,4 @@
+
 package com.ecommerce.inventory.api;
 
 import com.ecommerce.inventory.application.CreateStoreCommand;
@@ -185,6 +186,64 @@ class StoreControllerTest {
                     .andExpect(jsonPath("$.detail").value(String.format("Store not found with id: %d", nonExistentId)));
 
             verify(storeService).getStore(new GetStoreQuery(new StoreId(nonExistentId)));
+        }
+    }
+
+    @Nested
+    @DisplayName("GET /api/stores?name={name} - Get Store by Name")
+    class GetStoreByNameTests {
+
+        @Test
+        @DisplayName("API-1.3: should return 200 OK and store details when store exists by name")
+        void should_get_store_by_name_successfully() throws Exception {
+            // Given
+            String storeName = "Main Flagship Store";
+            StoreResponse storeResponse = new StoreResponse(
+                    new StoreId(1L),
+                    storeName,
+                    "https://store.example.com",
+                    "123 Commerce St, Seattle, WA",
+                    new BigDecimal("47.6062"),
+                    new BigDecimal("-122.3321"),
+                    false,
+                    null,
+                    null
+            );
+
+            when(storeService.getStoreByName(storeName)).thenReturn(storeResponse);
+
+            // When & Then
+            mockMvc.perform(get("/api/stores")
+                            .param("name", storeName))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.id").value(1L))
+                    .andExpect(jsonPath("$.storeName").value(storeName))
+                    .andExpect(jsonPath("$.webAddress").value("https://store.example.com"))
+                    .andExpect(jsonPath("$.physicalAddress").value("123 Commerce St, Seattle, WA"))
+                    .andExpect(jsonPath("$.latitude").value(47.6062))
+                    .andExpect(jsonPath("$.longitude").value(-122.3321))
+                    .andExpect(jsonPath("$.hasLogo").value(false));
+
+            verify(storeService).getStoreByName(storeName);
+        }
+
+        @Test
+        @DisplayName("API-1.3: should return 404 Not Found when store not found by name")
+        void should_return_404_when_store_not_found_by_name() throws Exception {
+            // Given
+            String nonExistentName = "Non Existent Store";
+            when(storeService.getStoreByName(nonExistentName))
+                    .thenThrow(new StoreNotFoundException(String.format("Store not found with name: %s", nonExistentName)));
+
+            // When & Then
+            mockMvc.perform(get("/api/stores")
+                            .param("name", nonExistentName))
+                    .andExpect(status().isNotFound())
+                    .andExpect(jsonPath("$.status").value(404))
+                    .andExpect(jsonPath("$.title").value("Not Found"))
+                    .andExpect(jsonPath("$.detail").value(String.format("Store not found with name: %s", nonExistentName)));
+
+            verify(storeService).getStoreByName(nonExistentName);
         }
     }
 }
