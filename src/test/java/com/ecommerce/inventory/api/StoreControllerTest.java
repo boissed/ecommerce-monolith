@@ -1,8 +1,11 @@
 package com.ecommerce.inventory.api;
 
 import com.ecommerce.inventory.application.CreateStoreCommand;
+import com.ecommerce.inventory.application.GetStoreQuery;
 import com.ecommerce.inventory.application.StoreAlreadyExistsException;
 import com.ecommerce.inventory.application.StoreApplicationService;
+import com.ecommerce.inventory.application.StoreNotFoundException;
+import com.ecommerce.inventory.application.StoreResponse;
 import com.ecommerce.inventory.domain.StoreId;
 import com.ecommerce.shared.api.GlobalExceptionHandler;
 import org.junit.jupiter.api.DisplayName;
@@ -21,6 +24,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -122,6 +126,65 @@ class StoreControllerTest {
                     .andExpect(jsonPath("$.status").value(409))
                     .andExpect(jsonPath("$.title").value("Conflict"))
                     .andExpect(jsonPath("$.detail").value(String.format("Store with name '%s' already exists", storeName)));
+        }
+    }
+
+    @Nested
+    @DisplayName("GET /api/stores/{id} - Get Store by ID")
+    class GetStoreByIdTests {
+
+        @Test
+        @DisplayName("API-1.2: should return 200 OK and store details when store exists")
+        void should_get_store_by_id_successfully() throws Exception {
+            // Given
+            Long storeId = 1L;
+            StoreResponse storeResponse = new StoreResponse(
+                    new StoreId(storeId),
+                    "Main Flagship Store",
+                    "https://store.example.com",
+                    "123 Commerce St, Seattle, WA",
+                    new BigDecimal("47.6062"),
+                    new BigDecimal("-122.3321"),
+                    false,
+                    null,
+                    null
+            );
+
+            when(storeService.getStore(new GetStoreQuery(new StoreId(storeId))))
+                    .thenReturn(storeResponse);
+
+            // When & Then
+            mockMvc.perform(get("/api/stores/{id}", storeId))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.id").value(storeId))
+                    .andExpect(jsonPath("$.storeName").value("Main Flagship Store"))
+                    .andExpect(jsonPath("$.webAddress").value("https://store.example.com"))
+                    .andExpect(jsonPath("$.physicalAddress").value("123 Commerce St, Seattle, WA"))
+                    .andExpect(jsonPath("$.latitude").value(47.6062))
+                    .andExpect(jsonPath("$.longitude").value(-122.3321))
+                    .andExpect(jsonPath("$.hasLogo").value(false))
+                    .andExpect(jsonPath("$.logoFilename").doesNotExist())
+                    .andExpect(jsonPath("$.logoMimeType").doesNotExist());
+
+            verify(storeService).getStore(new GetStoreQuery(new StoreId(storeId)));
+        }
+
+        @Test
+        @DisplayName("API-1.2: should return 404 Not Found when store does not exist")
+        void should_return_404_when_store_not_found_by_id() throws Exception {
+            // Given
+            Long nonExistentId = 999L;
+            when(storeService.getStore(new GetStoreQuery(new StoreId(nonExistentId))))
+                    .thenThrow(new StoreNotFoundException(new StoreId(nonExistentId)));
+
+            // When & Then
+            mockMvc.perform(get("/api/stores/{id}", nonExistentId))
+                    .andExpect(status().isNotFound())
+                    .andExpect(jsonPath("$.status").value(404))
+                    .andExpect(jsonPath("$.title").value("Not Found"))
+                    .andExpect(jsonPath("$.detail").value(String.format("Store not found with id: %d", nonExistentId)));
+
+            verify(storeService).getStore(new GetStoreQuery(new StoreId(nonExistentId)));
         }
     }
 }

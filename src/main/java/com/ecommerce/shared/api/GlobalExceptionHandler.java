@@ -3,6 +3,7 @@ package com.ecommerce.shared.api;
 import com.ecommerce.customer.domain.exception.CustomerNotFoundException;
 import com.ecommerce.customer.domain.exception.DuplicateCustomerEmailException;
 import com.ecommerce.inventory.application.StoreAlreadyExistsException;
+import com.ecommerce.inventory.application.StoreNotFoundException;
 import com.ecommerce.order.domain.exception.OrderAccessDeniedException;
 import com.ecommerce.order.domain.exception.OrderNotFoundException;
 import com.ecommerce.order.domain.exception.OrderStateException;
@@ -63,6 +64,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(StoreAlreadyExistsException.class)
     public ProblemDetail handleStoreAlreadyExistsException(StoreAlreadyExistsException ex) {
         return buildProblemDetail(HttpStatus.CONFLICT, "Conflict", ex.getMessage());
+    }
+
+    @ExceptionHandler(StoreNotFoundException.class)
+    public ProblemDetail handleStoreNotFoundException(StoreNotFoundException ex) {
+        return buildProblemDetail(HttpStatus.NOT_FOUND, "Not Found", ex.getMessage());
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
