@@ -348,7 +348,7 @@ The Inventory API Layer exposes RESTful HTTP endpoints for managing physical and
 | 1.2 - Get Store by ID | 🟢 Done | ✅ `should_get_store_by_id_successfully()`<br>✅ `should_return_404_when_store_not_found_by_id()` | `StoreController.getStoreById(...)` |
 | 1.3 - Get Store by Name | 🟢 Done | ✅ `should_get_store_by_name_successfully()`<br>✅ `should_return_404_when_store_not_found_by_name()` | `StoreController.getStoreByName(...)` |
 | 1.4 - List All Stores | 🟢 Done | ✅ `should_list_all_stores_successfully()` | `StoreController.getAllStores()` |
-| 1.5 - Upload Store Logo | 🔴 TODO | ⬜ `should_upload_store_logo_successfully()`<br>⬜ `should_return_404_when_uploading_logo_for_non_existent_store()` | `StoreController.uploadLogo(...)` |
+| 1.5 - Upload Store Logo | 🟢 Done | ✅ `should_upload_store_logo_successfully()`<br>✅ `should_return_404_when_uploading_logo_for_non_existent_store()` | `StoreController.uploadLogo(...)` |
 | 1.6 - Download Store Logo | 🔴 TODO | ⬜ `should_download_store_logo_successfully()`<br>⬜ `should_return_404_when_downloading_logo_from_non_existent_store()`<br>⬜ `should_return_404_when_store_has_no_logo()` | `StoreController.downloadLogo(...)` |
 | 1.7 - Remove Store Logo | 🔴 TODO | ⬜ `should_remove_store_logo_successfully()`<br>⬜ `should_return_404_when_removing_logo_for_non_existent_store()` | `StoreController.removeLogo(...)` |
 | **Category 2: Inventory Stock REST Endpoints** | | | |
@@ -360,9 +360,6 @@ The Inventory API Layer exposes RESTful HTTP endpoints for managing physical and
 | 2.6 - Check Stock Availability | 🔴 TODO | ⬜ `should_check_stock_availability_successfully()`<br>⬜ `should_return_404_when_checking_availability_for_non_existent_inventory()` | `InventoryController.checkAvailability(...)` |
 
 *Legend: 🔴 TODO | 🟡 In Progress | 🟢 Done*
-
-
-
 
 ---
 

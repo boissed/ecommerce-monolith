@@ -6,26 +6,33 @@ import com.ecommerce.inventory.application.StoreAlreadyExistsException;
 import com.ecommerce.inventory.application.StoreApplicationService;
 import com.ecommerce.inventory.application.StoreNotFoundException;
 import com.ecommerce.inventory.application.StoreResponse;
+import com.ecommerce.inventory.application.UpdateStoreLogoCommand;
 import com.ecommerce.inventory.domain.StoreId;
 import com.ecommerce.shared.api.GlobalExceptionHandler;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.math.BigDecimal;
 import java.util.List;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -296,6 +303,64 @@ class StoreControllerTest {
                     .andExpect(jsonPath("$[1].logoMimeType").value("image/png"));
 
             verify(storeService).getAllStores();
+        }
+    }
+
+    @Nested
+    @DisplayName("PUT /api/stores/{id}/logo - Upload Store Logo")
+    class UploadStoreLogoTests {
+
+        @Test
+        @DisplayName("API-1.5: should return 204 No Content when logo is uploaded successfully")
+        void should_upload_store_logo_successfully() throws Exception {
+            // Given
+            Long storeId = 1L;
+            byte[] fileBytes = "sample-image-data".getBytes();
+            MockMultipartFile file = new MockMultipartFile(
+                    "file",
+                    "logo.png",
+                    "image/png",
+                    fileBytes
+            );
+
+            // When & Then
+            mockMvc.perform(multipart(HttpMethod.PUT, "/api/stores/{id}/logo", storeId)
+                            .file(file))
+                    .andExpect(status().isNoContent());
+
+            ArgumentCaptor<UpdateStoreLogoCommand> commandCaptor = ArgumentCaptor.forClass(UpdateStoreLogoCommand.class);
+            verify(storeService).updateStoreLogo(commandCaptor.capture());
+
+            UpdateStoreLogoCommand capturedCommand = commandCaptor.getValue();
+            assertThat(capturedCommand.storeId()).isEqualTo(new StoreId(storeId));
+            assertThat(capturedCommand.content()).isEqualTo(fileBytes);
+            assertThat(capturedCommand.mimeType()).isEqualTo("image/png");
+            assertThat(capturedCommand.filename()).isEqualTo("logo.png");
+            assertThat(capturedCommand.charset()).isNull();
+        }
+
+        @Test
+        @DisplayName("API-1.5: should return 404 Not Found when uploading logo for non-existent store")
+        void should_return_404_when_uploading_logo_for_non_existent_store() throws Exception {
+            // Given
+            Long nonExistentId = 999L;
+            MockMultipartFile file = new MockMultipartFile(
+                    "file",
+                    "logo.png",
+                    "image/png",
+                    "sample-image-data".getBytes()
+            );
+
+            doThrow(new StoreNotFoundException(new StoreId(nonExistentId)))
+                    .when(storeService).updateStoreLogo(any(UpdateStoreLogoCommand.class));
+
+            // When & Then
+            mockMvc.perform(multipart(HttpMethod.PUT, "/api/stores/{id}/logo", nonExistentId)
+                            .file(file))
+                    .andExpect(status().isNotFound())
+                    .andExpect(jsonPath("$.status").value(404))
+                    .andExpect(jsonPath("$.title").value("Not Found"))
+                    .andExpect(jsonPath("$.detail").value(String.format("Store not found with id: %d", nonExistentId)));
         }
     }
 }
