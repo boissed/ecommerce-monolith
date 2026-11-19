@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.net.URI;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/stores")
@@ -52,5 +53,13 @@ public class StoreController {
     public ResponseEntity<StoreResponseDto> getStoreByName(@RequestParam String name) {
         StoreResponse storeResponse = storeService.getStoreByName(name);
         return ResponseEntity.ok(StoreResponseDto.from(storeResponse));
+    }
+
+    @GetMapping
+    public ResponseEntity<List<StoreResponseDto>> getAllStores() {
+        List<StoreResponseDto> stores = storeService.getAllStores().stream()
+                .map(StoreResponseDto::from)
+                .toList();
+        return ResponseEntity.ok(stores);
     }
 }

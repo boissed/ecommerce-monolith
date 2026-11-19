@@ -1,4 +1,3 @@
-
 package com.ecommerce.inventory.api;
 
 import com.ecommerce.inventory.application.CreateStoreCommand;
@@ -20,6 +19,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
@@ -244,6 +244,58 @@ class StoreControllerTest {
                     .andExpect(jsonPath("$.detail").value(String.format("Store not found with name: %s", nonExistentName)));
 
             verify(storeService).getStoreByName(nonExistentName);
+        }
+    }
+
+    @Nested
+    @DisplayName("GET /api/stores - List All Stores")
+    class GetAllStoresTests {
+
+        @Test
+        @DisplayName("API-1.4: should return 200 OK and list of all stores")
+        void should_list_all_stores_successfully() throws Exception {
+            // Given
+            StoreResponse store1 = new StoreResponse(
+                    new StoreId(1L),
+                    "Main Flagship Store",
+                    "https://store1.example.com",
+                    "123 Commerce St, Seattle, WA",
+                    new BigDecimal("47.6062"),
+                    new BigDecimal("-122.3321"),
+                    false,
+                    null,
+                    null
+            );
+
+            StoreResponse store2 = new StoreResponse(
+                    new StoreId(2L),
+                    "Downtown Branch",
+                    "https://store2.example.com",
+                    "456 Market St, Seattle, WA",
+                    new BigDecimal("47.6080"),
+                    new BigDecimal("-122.3350"),
+                    true,
+                    "branch-logo.png",
+                    "image/png"
+            );
+
+            when(storeService.getAllStores()).thenReturn(List.of(store1, store2));
+
+            // When & Then
+            mockMvc.perform(get("/api/stores"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$").isArray())
+                    .andExpect(jsonPath("$.length()").value(2))
+                    .andExpect(jsonPath("$[0].id").value(1L))
+                    .andExpect(jsonPath("$[0].storeName").value("Main Flagship Store"))
+                    .andExpect(jsonPath("$[0].hasLogo").value(false))
+                    .andExpect(jsonPath("$[1].id").value(2L))
+                    .andExpect(jsonPath("$[1].storeName").value("Downtown Branch"))
+                    .andExpect(jsonPath("$[1].hasLogo").value(true))
+                    .andExpect(jsonPath("$[1].logoFilename").value("branch-logo.png"))
+                    .andExpect(jsonPath("$[1].logoMimeType").value("image/png"));
+
+            verify(storeService).getAllStores();
         }
     }
 }
