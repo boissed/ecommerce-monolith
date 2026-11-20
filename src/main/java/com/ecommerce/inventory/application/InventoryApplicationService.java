@@ -11,6 +11,7 @@ public interface InventoryApplicationService {
     StockOperationResponse reduceStock(ReduceStockCommand command);
     boolean isStockAvailable(CheckStockAvailabilityQuery query);
     InventoryResponse getInventory(GetInventoryQuery query);
+    InventoryResponse getInventoryById(GetInventoryByIdQuery query);
     List<InventoryResponse> getInventoryByStore(StoreId storeId);
     List<InventoryResponse> getInventoryByProduct(ProductId productId);
 }

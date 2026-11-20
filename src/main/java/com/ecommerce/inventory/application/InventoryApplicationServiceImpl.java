@@ -97,6 +97,14 @@ public class InventoryApplicationServiceImpl implements InventoryApplicationServ
 
     @Override
     @Transactional(readOnly = true)
+    public InventoryResponse getInventoryById(GetInventoryByIdQuery query) {
+        Inventory inventory = inventoryRepository.findById(query.inventoryId())
+                .orElseThrow(() -> new InventoryNotFoundException(String.format("Inventory not found with id: %d", query.inventoryId().value())));
+        return InventoryResponse.from(inventory);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<InventoryResponse> getInventoryByStore(StoreId storeId) {
         return inventoryRepository.findByStoreId(storeId).stream()
                 .map(InventoryResponse::from)
