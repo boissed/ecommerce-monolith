@@ -1,9 +1,12 @@
 package com.ecommerce.inventory.api;
 
 import com.ecommerce.inventory.application.CreateStoreCommand;
+import com.ecommerce.inventory.application.GetStoreLogoQuery;
 import com.ecommerce.inventory.application.GetStoreQuery;
 import com.ecommerce.inventory.application.StoreAlreadyExistsException;
 import com.ecommerce.inventory.application.StoreApplicationService;
+import com.ecommerce.inventory.application.StoreLogoNotFoundException;
+import com.ecommerce.inventory.application.StoreLogoResponse;
 import com.ecommerce.inventory.application.StoreNotFoundException;
 import com.ecommerce.inventory.application.StoreResponse;
 import com.ecommerce.inventory.application.UpdateStoreLogoCommand;
@@ -16,6 +19,7 @@ import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
@@ -34,6 +38,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -361,6 +366,72 @@ class StoreControllerTest {
                     .andExpect(jsonPath("$.status").value(404))
                     .andExpect(jsonPath("$.title").value("Not Found"))
                     .andExpect(jsonPath("$.detail").value(String.format("Store not found with id: %d", nonExistentId)));
+        }
+    }
+
+    @Nested
+    @DisplayName("GET /api/stores/{id}/logo - Download Store Logo")
+    class DownloadStoreLogoTests {
+
+        @Test
+        @DisplayName("API-1.6: should return 200 OK with binary content and headers when store has logo")
+        void should_download_store_logo_successfully() throws Exception {
+            // Given
+            Long storeId = 1L;
+            byte[] logoBytes = "image-binary-content".getBytes();
+            StoreLogoResponse logoResponse = new StoreLogoResponse(
+                    logoBytes,
+                    "image/png",
+                    "logo.png"
+            );
+
+            when(storeService.getStoreLogo(new GetStoreLogoQuery(new StoreId(storeId))))
+                    .thenReturn(logoResponse);
+
+            // When & Then
+            mockMvc.perform(get("/api/stores/{id}/logo", storeId))
+                    .andExpect(status().isOk())
+                    .andExpect(header().string(HttpHeaders.CONTENT_TYPE, "image/png"))
+                    .andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"logo.png\""))
+                    .andExpect(content().bytes(logoBytes));
+
+            verify(storeService).getStoreLogo(new GetStoreLogoQuery(new StoreId(storeId)));
+        }
+
+        @Test
+        @DisplayName("API-1.6: should return 404 Not Found when store does not exist")
+        void should_return_404_when_downloading_logo_from_non_existent_store() throws Exception {
+            // Given
+            Long nonExistentId = 999L;
+            when(storeService.getStoreLogo(new GetStoreLogoQuery(new StoreId(nonExistentId))))
+                    .thenThrow(new StoreNotFoundException(new StoreId(nonExistentId)));
+
+            // When & Then
+            mockMvc.perform(get("/api/stores/{id}/logo", nonExistentId))
+                    .andExpect(status().isNotFound())
+                    .andExpect(jsonPath("$.status").value(404))
+                    .andExpect(jsonPath("$.title").value("Not Found"))
+                    .andExpect(jsonPath("$.detail").value(String.format("Store not found with id: %d", nonExistentId)));
+
+            verify(storeService).getStoreLogo(new GetStoreLogoQuery(new StoreId(nonExistentId)));
+        }
+
+        @Test
+        @DisplayName("API-1.6: should return 404 Not Found when store has no logo")
+        void should_return_404_when_store_has_no_logo() throws Exception {
+            // Given
+            Long storeId = 1L;
+            when(storeService.getStoreLogo(new GetStoreLogoQuery(new StoreId(storeId))))
+                    .thenThrow(new StoreLogoNotFoundException(new StoreId(storeId)));
+
+            // When & Then
+            mockMvc.perform(get("/api/stores/{id}/logo", storeId))
+                    .andExpect(status().isNotFound())
+                    .andExpect(jsonPath("$.status").value(404))
+                    .andExpect(jsonPath("$.title").value("Not Found"))
+                    .andExpect(jsonPath("$.detail").value(String.format("Store logo not found for store id: %d", storeId)));
+
+            verify(storeService).getStoreLogo(new GetStoreLogoQuery(new StoreId(storeId)));
         }
     }
 }

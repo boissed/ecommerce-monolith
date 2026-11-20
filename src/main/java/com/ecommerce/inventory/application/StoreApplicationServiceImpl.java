@@ -68,6 +68,17 @@ public class StoreApplicationServiceImpl implements StoreApplicationService {
 
     @Override
     @Transactional(readOnly = true)
+    public StoreLogoResponse getStoreLogo(GetStoreLogoQuery query) {
+        Store store = storeRepository.findById(query.storeId())
+                .orElseThrow(() -> new StoreNotFoundException(query.storeId()));
+        if (store.logo() == null) {
+            throw new StoreLogoNotFoundException(query.storeId());
+        }
+        return StoreLogoResponse.from(store.logo());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public StoreResponse getStoreByName(String storeName) {
         Store store = storeRepository.findByName(storeName)
                 .orElseThrow(() -> new StoreNotFoundException(String.format("Store not found with name: %s", storeName)));

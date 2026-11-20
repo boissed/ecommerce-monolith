@@ -1,13 +1,17 @@
 package com.ecommerce.inventory.api;
 
 import com.ecommerce.inventory.application.CreateStoreCommand;
+import com.ecommerce.inventory.application.GetStoreLogoQuery;
 import com.ecommerce.inventory.application.GetStoreQuery;
 import com.ecommerce.inventory.application.StoreApplicationService;
+import com.ecommerce.inventory.application.StoreLogoResponse;
 import com.ecommerce.inventory.application.StoreResponse;
 import com.ecommerce.inventory.application.UpdateStoreLogoCommand;
 import com.ecommerce.inventory.domain.StoreId;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -80,5 +84,14 @@ public class StoreController {
                 null
         ));
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{id}/logo")
+    public ResponseEntity<byte[]> downloadLogo(@PathVariable Long id) {
+        StoreLogoResponse logo = storeService.getStoreLogo(new GetStoreLogoQuery(new StoreId(id)));
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(logo.mimeType()))
+                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + logo.filename() + "\"")
+                .body(logo.content());
     }
 }

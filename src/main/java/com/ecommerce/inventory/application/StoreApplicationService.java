@@ -1,3 +1,4 @@
+
 package com.ecommerce.inventory.application;
 
 import com.ecommerce.inventory.domain.StoreId;
@@ -8,6 +9,7 @@ public interface StoreApplicationService {
     void updateStoreLogo(UpdateStoreLogoCommand command);
     void removeStoreLogo(RemoveStoreLogoCommand command);
     StoreResponse getStore(GetStoreQuery query);
+    StoreLogoResponse getStoreLogo(GetStoreLogoQuery query);
     StoreResponse getStoreByName(String storeName);
     List<StoreResponse> getAllStores();
 }
