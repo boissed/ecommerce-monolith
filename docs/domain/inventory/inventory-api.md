@@ -350,7 +350,7 @@ The Inventory API Layer exposes RESTful HTTP endpoints for managing physical and
 | 1.4 - List All Stores | 🟢 Done | ✅ `should_list_all_stores_successfully()` | `StoreController.getAllStores()` |
 | 1.5 - Upload Store Logo | 🟢 Done | ✅ `should_upload_store_logo_successfully()`<br>✅ `should_return_404_when_uploading_logo_for_non_existent_store()` | `StoreController.uploadLogo(...)` |
 | 1.6 - Download Store Logo | 🟢 Done | ✅ `should_download_store_logo_successfully()`<br>✅ `should_return_404_when_downloading_logo_from_non_existent_store()`<br>✅ `should_return_404_when_store_has_no_logo()` | `StoreController.downloadLogo(...)` |
-| 1.7 - Remove Store Logo | 🔴 TODO | ⬜ `should_remove_store_logo_successfully()`<br>⬜ `should_return_404_when_removing_logo_for_non_existent_store()` | `StoreController.removeLogo(...)` |
+| 1.7 - Remove Store Logo | 🟢 Done | ✅ `should_remove_store_logo_successfully()`<br>✅ `should_return_404_when_removing_logo_for_non_existent_store()` | `StoreController.removeLogo(...)` |
 | **Category 2: Inventory Stock REST Endpoints** | | | |
 | 2.1 - Initialize Inventory | 🔴 TODO | ⬜ `should_initialize_inventory_successfully()`<br>⬜ `should_return_400_when_inventory_payload_is_invalid()`<br>⬜ `should_return_404_when_store_not_found_for_initialization()`<br>⬜ `should_return_409_when_inventory_already_exists()` | `InventoryController.initializeInventory(...)` |
 | 2.2 - Get Inventory by ID | 🔴 TODO | ⬜ `should_get_inventory_by_id_successfully()`<br>⬜ `should_return_404_when_inventory_not_found_by_id()` | `InventoryController.getInventoryById(...)` |
@@ -360,6 +360,7 @@ The Inventory API Layer exposes RESTful HTTP endpoints for managing physical and
 | 2.6 - Check Stock Availability | 🔴 TODO | ⬜ `should_check_stock_availability_successfully()`<br>⬜ `should_return_404_when_checking_availability_for_non_existent_inventory()` | `InventoryController.checkAvailability(...)` |
 
 *Legend: 🔴 TODO | 🟡 In Progress | 🟢 Done*
+
 
 ---
 

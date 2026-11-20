@@ -3,6 +3,7 @@ package com.ecommerce.inventory.api;
 import com.ecommerce.inventory.application.CreateStoreCommand;
 import com.ecommerce.inventory.application.GetStoreLogoQuery;
 import com.ecommerce.inventory.application.GetStoreQuery;
+import com.ecommerce.inventory.application.RemoveStoreLogoCommand;
 import com.ecommerce.inventory.application.StoreAlreadyExistsException;
 import com.ecommerce.inventory.application.StoreApplicationService;
 import com.ecommerce.inventory.application.StoreLogoNotFoundException;
@@ -35,6 +36,7 @@ import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -432,6 +434,42 @@ class StoreControllerTest {
                     .andExpect(jsonPath("$.detail").value(String.format("Store logo not found for store id: %d", storeId)));
 
             verify(storeService).getStoreLogo(new GetStoreLogoQuery(new StoreId(storeId)));
+        }
+    }
+
+    @Nested
+    @DisplayName("DELETE /api/stores/{id}/logo - Remove Store Logo")
+    class RemoveStoreLogoTests {
+
+        @Test
+        @DisplayName("API-1.7: should return 204 No Content when store logo is removed successfully")
+        void should_remove_store_logo_successfully() throws Exception {
+            // Given
+            Long storeId = 1L;
+
+            // When & Then
+            mockMvc.perform(delete("/api/stores/{id}/logo", storeId))
+                    .andExpect(status().isNoContent());
+
+            verify(storeService).removeStoreLogo(new RemoveStoreLogoCommand(new StoreId(storeId)));
+        }
+
+        @Test
+        @DisplayName("API-1.7: should return 404 Not Found when removing logo for non-existent store")
+        void should_return_404_when_removing_logo_for_non_existent_store() throws Exception {
+            // Given
+            Long nonExistentId = 999L;
+            doThrow(new StoreNotFoundException(new StoreId(nonExistentId)))
+                    .when(storeService).removeStoreLogo(new RemoveStoreLogoCommand(new StoreId(nonExistentId)));
+
+            // When & Then
+            mockMvc.perform(delete("/api/stores/{id}/logo", nonExistentId))
+                    .andExpect(status().isNotFound())
+                    .andExpect(jsonPath("$.status").value(404))
+                    .andExpect(jsonPath("$.title").value("Not Found"))
+                    .andExpect(jsonPath("$.detail").value(String.format("Store not found with id: %d", nonExistentId)));
+
+            verify(storeService).removeStoreLogo(new RemoveStoreLogoCommand(new StoreId(nonExistentId)));
         }
     }
 }
