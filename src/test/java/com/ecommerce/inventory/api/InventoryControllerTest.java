@@ -1,6 +1,7 @@
 package com.ecommerce.inventory.api;
 
 import com.ecommerce.inventory.application.GetInventoryByIdQuery;
+import com.ecommerce.inventory.application.GetInventoryQuery;
 import com.ecommerce.inventory.application.InitializeInventoryCommand;
 import com.ecommerce.inventory.application.InventoryAlreadyExistsException;
 import com.ecommerce.inventory.application.InventoryApplicationService;
@@ -20,6 +21,8 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+
+import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
@@ -192,10 +195,8 @@ class InventoryControllerTest {
         void should_return_404_when_inventory_not_found_by_id() throws Exception {
             // Given
             Long nonExistentId = 999L;
-            when(inventoryService.getInventoryById(new GetInventoryByIdQuery
-                    (new InventoryId(nonExistentId))))
-                    .thenThrow(new InventoryNotFoundException(
-                            String.format("Inventory not found with id: %d", nonExistentId)));
+            when(inventoryService.getInventoryById(new GetInventoryByIdQuery(new InventoryId(nonExistentId))))
+                    .thenThrow(new InventoryNotFoundException(String.format("Inventory not found with id: %d", nonExistentId)));
 
             // When & Then
             mockMvc.perform(get("/api/inventory/{id}", nonExistentId))
@@ -205,6 +206,118 @@ class InventoryControllerTest {
                     .andExpect(jsonPath("$.detail").value(String.format("Inventory not found with id: %d", nonExistentId)));
 
             verify(inventoryService).getInventoryById(new GetInventoryByIdQuery(new InventoryId(nonExistentId)));
+        }
+    }
+
+    @Nested
+    @DisplayName("GET /api/inventory - Query Inventory")
+    class QueryInventoryTests {
+
+        @Test
+        @DisplayName("API-2.3: should return 200 OK with single inventory record " +
+                "when querying by storeId and productId")
+        void should_get_inventory_by_store_and_product() throws Exception {
+            // Given
+            Long storeId = 1L;
+            Long productId = 100L;
+            InventoryResponse inventoryResponse = new InventoryResponse(
+                    new InventoryId(10L),
+                    new StoreId(storeId),
+                    new ProductId(productId),
+                    45
+            );
+
+            when(inventoryService.getInventory(new GetInventoryQuery(new StoreId(storeId), new ProductId(productId))))
+                    .thenReturn(inventoryResponse);
+
+            // When & Then
+            mockMvc.perform(get("/api/inventory")
+                            .param("storeId", storeId.toString())
+                            .param("productId", productId.toString()))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.id").value(10L))
+                    .andExpect(jsonPath("$.storeId").value(storeId))
+                    .andExpect(jsonPath("$.productId").value(productId))
+                    .andExpect(jsonPath("$.productInventory").value(45));
+
+            verify(inventoryService).getInventory(new GetInventoryQuery(new StoreId(storeId), new ProductId(productId)));
+        }
+
+        @Test
+        @DisplayName("API-2.3: should return 200 OK with list of inventory records " +
+                "when querying by storeId only")
+        void should_list_inventory_by_store() throws Exception {
+            // Given
+            Long storeId = 1L;
+            InventoryResponse inv1 = new InventoryResponse(new InventoryId(10L), new StoreId(storeId), new ProductId(101L), 30);
+            InventoryResponse inv2 = new InventoryResponse(new InventoryId(11L), new StoreId(storeId), new ProductId(102L), 15);
+
+            when(inventoryService.getInventoryByStore(new StoreId(storeId)))
+                    .thenReturn(List.of(inv1, inv2));
+
+            // When & Then
+            mockMvc.perform(get("/api/inventory")
+                            .param("storeId", storeId.toString()))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$").isArray())
+                    .andExpect(jsonPath("$.length()").value(2))
+                    .andExpect(jsonPath("$[0].id").value(10L))
+                    .andExpect(jsonPath("$[0].productId").value(101L))
+                    .andExpect(jsonPath("$[0].productInventory").value(30))
+                    .andExpect(jsonPath("$[1].id").value(11L))
+                    .andExpect(jsonPath("$[1].productId").value(102L))
+                    .andExpect(jsonPath("$[1].productInventory").value(15));
+
+            verify(inventoryService).getInventoryByStore(new StoreId(storeId));
+        }
+
+        @Test
+        @DisplayName("API-2.3: should return 200 OK with list of inventory records " +
+                "when querying by productId only")
+        void should_list_inventory_by_product() throws Exception {
+            // Given
+            Long productId = 100L;
+            InventoryResponse inv1 = new InventoryResponse(new InventoryId(10L), new StoreId(1L), new ProductId(productId), 40);
+            InventoryResponse inv2 = new InventoryResponse(new InventoryId(12L), new StoreId(2L), new ProductId(productId), 25);
+
+            when(inventoryService.getInventoryByProduct(new ProductId(productId)))
+                    .thenReturn(List.of(inv1, inv2));
+
+            // When & Then
+            mockMvc.perform(get("/api/inventory")
+                            .param("productId", productId.toString()))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$").isArray())
+                    .andExpect(jsonPath("$.length()").value(2))
+                    .andExpect(jsonPath("$[0].id").value(10L))
+                    .andExpect(jsonPath("$[0].storeId").value(1L))
+                    .andExpect(jsonPath("$[0].productInventory").value(40))
+                    .andExpect(jsonPath("$[1].id").value(12L))
+                    .andExpect(jsonPath("$[1].storeId").value(2L))
+                    .andExpect(jsonPath("$[1].productInventory").value(25));
+
+            verify(inventoryService).getInventoryByProduct(new ProductId(productId));
+        }
+
+        @Test
+        @DisplayName("API-2.3: should return 404 Not Found when inventory not found by store and product")
+        void should_return_404_when_store_and_product_inventory_not_found() throws Exception {
+            // Given
+            Long storeId = 1L;
+            Long productId = 999L;
+            when(inventoryService.getInventory(new GetInventoryQuery(new StoreId(storeId), new ProductId(productId))))
+                    .thenThrow(new InventoryNotFoundException(new StoreId(storeId), new ProductId(productId)));
+
+            // When & Then
+            mockMvc.perform(get("/api/inventory")
+                            .param("storeId", storeId.toString())
+                            .param("productId", productId.toString()))
+                    .andExpect(status().isNotFound())
+                    .andExpect(jsonPath("$.status").value(404))
+                    .andExpect(jsonPath("$.title").value("Not Found"))
+                    .andExpect(jsonPath("$.detail").value(String.format("Inventory not found for store %d and product %d", storeId, productId)));
+
+            verify(inventoryService).getInventory(new GetInventoryQuery(new StoreId(storeId), new ProductId(productId)));
         }
     }
 }

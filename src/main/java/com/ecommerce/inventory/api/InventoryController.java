@@ -1,6 +1,7 @@
 package com.ecommerce.inventory.api;
 
 import com.ecommerce.inventory.application.GetInventoryByIdQuery;
+import com.ecommerce.inventory.application.GetInventoryQuery;
 import com.ecommerce.inventory.application.InitializeInventoryCommand;
 import com.ecommerce.inventory.application.InventoryApplicationService;
 import com.ecommerce.inventory.application.InventoryResponse;
@@ -15,9 +16,11 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.net.URI;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/inventory")
@@ -45,5 +48,34 @@ public class InventoryController {
     public ResponseEntity<InventoryResponseDto> getInventoryById(@PathVariable Long id) {
         InventoryResponse response = inventoryService.getInventoryById(new GetInventoryByIdQuery(new InventoryId(id)));
         return ResponseEntity.ok(InventoryResponseDto.from(response));
+    }
+
+    @GetMapping(params = {"storeId", "productId"})
+    public ResponseEntity<InventoryResponseDto> getInventoryByStoreAndProduct(
+            @RequestParam Long storeId,
+            @RequestParam Long productId
+    ) {
+        InventoryResponse response = inventoryService.getInventory(new GetInventoryQuery(
+                new StoreId(storeId),
+                new ProductId(productId)
+        ));
+        return ResponseEntity.ok(InventoryResponseDto.from(response));
+    }
+
+    @GetMapping(params = "storeId")
+    public ResponseEntity<List<InventoryResponseDto>> getInventoryByStore(@RequestParam Long storeId) {
+        List<InventoryResponseDto> responses =
+                inventoryService.getInventoryByStore(new StoreId(storeId)).stream()
+                .map(InventoryResponseDto::from)
+                .toList();
+        return ResponseEntity.ok(responses);
+    }
+
+    @GetMapping(params = "productId")
+    public ResponseEntity<List<InventoryResponseDto>> getInventoryByProduct(@RequestParam Long productId) {
+        List<InventoryResponseDto> responses = inventoryService.getInventoryByProduct(new ProductId(productId)).stream()
+                .map(InventoryResponseDto::from)
+                .toList();
+        return ResponseEntity.ok(responses);
     }
 }
