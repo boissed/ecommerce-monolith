@@ -7,11 +7,13 @@ import com.ecommerce.inventory.application.InventoryAlreadyExistsException;
 import com.ecommerce.inventory.application.InventoryApplicationService;
 import com.ecommerce.inventory.application.InventoryNotFoundException;
 import com.ecommerce.inventory.application.InventoryResponse;
+import com.ecommerce.inventory.application.ReduceStockCommand;
 import com.ecommerce.inventory.application.ReplenishStockCommand;
 import com.ecommerce.inventory.application.StockOperationResponse;
 import com.ecommerce.inventory.application.StoreNotFoundException;
 import com.ecommerce.inventory.domain.InventoryId;
 import com.ecommerce.inventory.domain.StoreId;
+import com.ecommerce.inventory.domain.exception.InsufficientStockException;
 import com.ecommerce.shared.api.GlobalExceptionHandler;
 import com.ecommerce.shared.domain.ProductId;
 import com.ecommerce.shared.domain.Quantity;
@@ -417,6 +419,130 @@ class InventoryControllerTest {
                     .andExpect(jsonPath("$.status").value(404))
                     .andExpect(jsonPath("$.title").value("Not Found"))
                     .andExpect(jsonPath("$.detail").value(String.format("Inventory not found for store %d and product %d", storeId, productId)));
+        }
+    }
+
+    @Nested
+    @DisplayName("POST /api/inventory/reduce - Reduce Stock")
+    class ReduceStockTests {
+
+        @Test
+        @DisplayName("API-2.5: should return 200 OK and updated stock info when reduce request is valid")
+        void should_reduce_stock_successfully() throws Exception {
+            // Given
+            Long storeId = 1L;
+            Long productId = 100L;
+            StockOperationResponse operationResponse = new StockOperationResponse(
+                    new StoreId(storeId),
+                    new ProductId(productId),
+                    new Quantity(5),
+                    70
+            );
+
+            when(inventoryService.reduceStock(any(ReduceStockCommand.class)))
+                    .thenReturn(operationResponse);
+
+            String requestBody = """
+                    {
+                        "storeId": 1,
+                        "productId": 100,
+                        "quantity": 5
+                    }
+                    """;
+
+            // When & Then
+            mockMvc.perform(post("/api/inventory/reduce")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(requestBody))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.storeId").value(storeId))
+                    .andExpect(jsonPath("$.productId").value(productId))
+                    .andExpect(jsonPath("$.quantity").value(5))
+                    .andExpect(jsonPath("$.availableStock").value(70));
+
+            verify(inventoryService).reduceStock(new ReduceStockCommand(
+                    new StoreId(storeId),
+                    new ProductId(productId),
+                    new Quantity(5)
+            ));
+        }
+
+        @Test
+        @DisplayName("API-2.5: should return 400 Bad Request when reduce payload is invalid")
+        void should_return_400_when_reduce_payload_is_invalid() throws Exception {
+            // Given
+            String requestBody = """
+                    {
+                        "storeId": null,
+                        "productId": null,
+                        "quantity": -1
+                    }
+                    """;
+
+            // When & Then
+            mockMvc.perform(post("/api/inventory/reduce")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(requestBody))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.status").value(400))
+                    .andExpect(jsonPath("$.title").value("Bad Request"))
+                    .andExpect(jsonPath("$.errors.storeId").value("Store ID cannot be null"))
+                    .andExpect(jsonPath("$.errors.productId").value("Product ID cannot be null"))
+                    .andExpect(jsonPath("$.errors.quantity").value("Quantity must be positive"));
+
+            verify(inventoryService, never()).reduceStock(any());
+        }
+
+        @Test
+        @DisplayName("API-2.5: should return 404 Not Found when reducing non-existent inventory")
+        void should_return_404_when_reducing_non_existent_inventory() throws Exception {
+            // Given
+            Long storeId = 1L;
+            Long productId = 999L;
+            when(inventoryService.reduceStock(any(ReduceStockCommand.class)))
+                    .thenThrow(new InventoryNotFoundException(new StoreId(storeId), new ProductId(productId)));
+
+            String requestBody = """
+                    {
+                        "storeId": 1,
+                        "productId": 999,
+                        "quantity": 5
+                    }
+                    """;
+
+            // When & Then
+            mockMvc.perform(post("/api/inventory/reduce")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(requestBody))
+                    .andExpect(status().isNotFound())
+                    .andExpect(jsonPath("$.status").value(404))
+                    .andExpect(jsonPath("$.title").value("Not Found"))
+                    .andExpect(jsonPath("$.detail").value(String.format("Inventory not found for store %d and product %d", storeId, productId)));
+        }
+
+        @Test
+        @DisplayName("API-2.5: should return 409 Conflict when reducing insufficient stock")
+        void should_return_409_when_reducing_insufficient_stock() throws Exception {
+            // Given
+            when(inventoryService.reduceStock(any(ReduceStockCommand.class)))
+                    .thenThrow(new InsufficientStockException("Insufficient stock: available 2, requested 5"));
+
+            String requestBody = """
+                    {
+                        "storeId": 1,
+                        "productId": 100,
+                        "quantity": 5
+                    }
+                    """;
+
+            // When & Then
+            mockMvc.perform(post("/api/inventory/reduce")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(requestBody))
+                    .andExpect(status().isConflict())
+                    .andExpect(jsonPath("$.status").value(409))
+                    .andExpect(jsonPath("$.title").value("Conflict"))
+                    .andExpect(jsonPath("$.detail").value("Insufficient stock: available 2, requested 5"));
         }
     }
 }

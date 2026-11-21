@@ -7,6 +7,7 @@ import com.ecommerce.inventory.application.InventoryNotFoundException;
 import com.ecommerce.inventory.application.StoreAlreadyExistsException;
 import com.ecommerce.inventory.application.StoreLogoNotFoundException;
 import com.ecommerce.inventory.application.StoreNotFoundException;
+import com.ecommerce.inventory.domain.exception.InsufficientStockException;
 import com.ecommerce.order.domain.exception.OrderAccessDeniedException;
 import com.ecommerce.order.domain.exception.OrderNotFoundException;
 import com.ecommerce.order.domain.exception.OrderStateException;
@@ -87,6 +88,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(StoreLogoNotFoundException.class)
     public ProblemDetail handleStoreLogoNotFoundException(StoreLogoNotFoundException ex) {
         return buildProblemDetail(HttpStatus.NOT_FOUND, "Not Found", ex.getMessage());
+    }
+
+    @ExceptionHandler(InsufficientStockException.class)
+    public ProblemDetail handleInsufficientStockException(InsufficientStockException ex) {
+        return buildProblemDetail(HttpStatus.CONFLICT, "Conflict", ex.getMessage());
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

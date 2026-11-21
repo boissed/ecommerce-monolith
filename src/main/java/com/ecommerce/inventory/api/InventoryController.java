@@ -5,6 +5,7 @@ import com.ecommerce.inventory.application.GetInventoryQuery;
 import com.ecommerce.inventory.application.InitializeInventoryCommand;
 import com.ecommerce.inventory.application.InventoryApplicationService;
 import com.ecommerce.inventory.application.InventoryResponse;
+import com.ecommerce.inventory.application.ReduceStockCommand;
 import com.ecommerce.inventory.application.ReplenishStockCommand;
 import com.ecommerce.inventory.application.StockOperationResponse;
 import com.ecommerce.inventory.domain.InventoryId;
@@ -86,6 +87,18 @@ public class InventoryController {
             @Valid @RequestBody ReplenishStockRequest request
     ) {
         StockOperationResponse response = inventoryService.replenishStock(new ReplenishStockCommand(
+                new StoreId(request.storeId()),
+                new ProductId(request.productId()),
+                new Quantity(request.quantity())
+        ));
+        return ResponseEntity.ok(StockOperationResponseDto.from(response));
+    }
+
+    @PostMapping("/reduce")
+    public ResponseEntity<StockOperationResponseDto> reduceStock(
+            @Valid @RequestBody ReduceStockRequest request
+    ) {
+        StockOperationResponse response = inventoryService.reduceStock(new ReduceStockCommand(
                 new StoreId(request.storeId()),
                 new ProductId(request.productId()),
                 new Quantity(request.quantity())
