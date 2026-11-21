@@ -357,9 +357,10 @@ The Inventory API Layer exposes RESTful HTTP endpoints for managing physical and
 | 2.3 - Query Inventory (Store / Product) | 🟢 Done | ✅ `should_get_inventory_by_store_and_product()`<br>✅ `should_list_inventory_by_store()`<br>✅ `should_list_inventory_by_product()`<br>✅ `should_return_404_when_store_and_product_inventory_not_found()` | `InventoryController.getInventory(...)` |
 | 2.4 - Replenish Stock | 🟢 Done | ✅ `should_replenish_stock_successfully()`<br>✅ `should_return_400_when_replenish_payload_is_invalid()`<br>✅ `should_return_404_when_replenishing_non_existent_inventory()` | `InventoryController.replenishStock(...)` |
 | 2.5 - Reduce Stock | 🟢 Done | ✅ `should_reduce_stock_successfully()`<br>✅ `should_return_400_when_reduce_payload_is_invalid()`<br>✅ `should_return_404_when_reducing_non_existent_inventory()`<br>✅ `should_return_409_when_reducing_insufficient_stock()` | `InventoryController.reduceStock(...)` |
-| 2.6 - Check Stock Availability | 🔴 TODO | ⬜ `should_check_stock_availability_successfully()`<br>⬜ `should_return_404_when_checking_availability_for_non_existent_inventory()` | `InventoryController.checkAvailability(...)` |
+| 2.6 - Check Stock Availability | 🟢 Done | ✅ `should_check_stock_availability_successfully()`<br>✅ `should_return_404_when_checking_availability_for_non_existent_inventory()` | `InventoryController.checkAvailability(...)` |
 
 *Legend: 🔴 TODO | 🟡 In Progress | 🟢 Done*
+// ... existing code ...
 
 ---
 

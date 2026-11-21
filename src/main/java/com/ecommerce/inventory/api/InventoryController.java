@@ -1,5 +1,7 @@
+
 package com.ecommerce.inventory.api;
 
+import com.ecommerce.inventory.application.CheckStockAvailabilityQuery;
 import com.ecommerce.inventory.application.GetInventoryByIdQuery;
 import com.ecommerce.inventory.application.GetInventoryQuery;
 import com.ecommerce.inventory.application.InitializeInventoryCommand;
@@ -52,6 +54,20 @@ public class InventoryController {
     public ResponseEntity<InventoryResponseDto> getInventoryById(@PathVariable Long id) {
         InventoryResponse response = inventoryService.getInventoryById(new GetInventoryByIdQuery(new InventoryId(id)));
         return ResponseEntity.ok(InventoryResponseDto.from(response));
+    }
+
+    @GetMapping("/availability")
+    public ResponseEntity<StockAvailabilityResponseDto> checkAvailability(
+            @RequestParam Long storeId,
+            @RequestParam Long productId,
+            @RequestParam int quantity
+    ) {
+        boolean available = inventoryService.isStockAvailable(new CheckStockAvailabilityQuery(
+                new StoreId(storeId),
+                new ProductId(productId),
+                new Quantity(quantity)
+        ));
+        return ResponseEntity.ok(new StockAvailabilityResponseDto(storeId, productId, quantity, available));
     }
 
     @GetMapping(params = {"storeId", "productId"})

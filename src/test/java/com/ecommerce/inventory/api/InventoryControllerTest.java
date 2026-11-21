@@ -1,5 +1,6 @@
 package com.ecommerce.inventory.api;
 
+import com.ecommerce.inventory.application.CheckStockAvailabilityQuery;
 import com.ecommerce.inventory.application.GetInventoryByIdQuery;
 import com.ecommerce.inventory.application.GetInventoryQuery;
 import com.ecommerce.inventory.application.InitializeInventoryCommand;
@@ -543,6 +544,68 @@ class InventoryControllerTest {
                     .andExpect(jsonPath("$.status").value(409))
                     .andExpect(jsonPath("$.title").value("Conflict"))
                     .andExpect(jsonPath("$.detail").value("Insufficient stock: available 2, requested 5"));
+        }
+    }
+
+    @Nested
+    @DisplayName("GET /api/inventory/availability - Check Stock Availability")
+    class CheckStockAvailabilityTests {
+
+        @Test
+        @DisplayName("API-2.6: should return 200 OK and availability response when stock is available")
+        void should_check_stock_availability_successfully() throws Exception {
+            // Given
+            Long storeId = 1L;
+            Long productId = 100L;
+            int quantity = 10;
+
+            when(inventoryService.isStockAvailable(new CheckStockAvailabilityQuery(
+                    new StoreId(storeId),
+                    new ProductId(productId),
+                    new Quantity(quantity)
+            ))).thenReturn(true);
+
+            // When & Then
+            mockMvc.perform(get("/api/inventory/availability")
+                            .param("storeId", storeId.toString())
+                            .param("productId", productId.toString())
+                            .param("quantity", String.valueOf(quantity)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.storeId").value(storeId))
+                    .andExpect(jsonPath("$.productId").value(productId))
+                    .andExpect(jsonPath("$.quantity").value(quantity))
+                    .andExpect(jsonPath("$.available").value(true));
+
+            verify(inventoryService).isStockAvailable(new CheckStockAvailabilityQuery(
+                    new StoreId(storeId),
+                    new ProductId(productId),
+                    new Quantity(quantity)
+            ));
+        }
+
+        @Test
+        @DisplayName("API-2.6: should return 404 Not Found when checking availability for non-existent inventory")
+        void should_return_404_when_checking_availability_for_non_existent_inventory() throws Exception {
+            // Given
+            Long storeId = 1L;
+            Long productId = 999L;
+            int quantity = 10;
+
+            when(inventoryService.isStockAvailable(new CheckStockAvailabilityQuery(
+                    new StoreId(storeId),
+                    new ProductId(productId),
+                    new Quantity(quantity)
+            ))).thenThrow(new InventoryNotFoundException(new StoreId(storeId), new ProductId(productId)));
+
+            // When & Then
+            mockMvc.perform(get("/api/inventory/availability")
+                            .param("storeId", storeId.toString())
+                            .param("productId", productId.toString())
+                            .param("quantity", String.valueOf(quantity)))
+                    .andExpect(status().isNotFound())
+                    .andExpect(jsonPath("$.status").value(404))
+                    .andExpect(jsonPath("$.title").value("Not Found"))
+                    .andExpect(jsonPath("$.detail").value(String.format("Inventory not found for store %d and product %d", storeId, productId)));
         }
     }
 }
