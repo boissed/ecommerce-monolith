@@ -5,9 +5,12 @@ import com.ecommerce.inventory.application.GetInventoryQuery;
 import com.ecommerce.inventory.application.InitializeInventoryCommand;
 import com.ecommerce.inventory.application.InventoryApplicationService;
 import com.ecommerce.inventory.application.InventoryResponse;
+import com.ecommerce.inventory.application.ReplenishStockCommand;
+import com.ecommerce.inventory.application.StockOperationResponse;
 import com.ecommerce.inventory.domain.InventoryId;
 import com.ecommerce.inventory.domain.StoreId;
 import com.ecommerce.shared.domain.ProductId;
+import com.ecommerce.shared.domain.Quantity;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -64,8 +67,7 @@ public class InventoryController {
 
     @GetMapping(params = "storeId")
     public ResponseEntity<List<InventoryResponseDto>> getInventoryByStore(@RequestParam Long storeId) {
-        List<InventoryResponseDto> responses =
-                inventoryService.getInventoryByStore(new StoreId(storeId)).stream()
+        List<InventoryResponseDto> responses = inventoryService.getInventoryByStore(new StoreId(storeId)).stream()
                 .map(InventoryResponseDto::from)
                 .toList();
         return ResponseEntity.ok(responses);
@@ -77,5 +79,17 @@ public class InventoryController {
                 .map(InventoryResponseDto::from)
                 .toList();
         return ResponseEntity.ok(responses);
+    }
+
+    @PostMapping("/replenish")
+    public ResponseEntity<StockOperationResponseDto> replenishStock(
+            @Valid @RequestBody ReplenishStockRequest request
+    ) {
+        StockOperationResponse response = inventoryService.replenishStock(new ReplenishStockCommand(
+                new StoreId(request.storeId()),
+                new ProductId(request.productId()),
+                new Quantity(request.quantity())
+        ));
+        return ResponseEntity.ok(StockOperationResponseDto.from(response));
     }
 }

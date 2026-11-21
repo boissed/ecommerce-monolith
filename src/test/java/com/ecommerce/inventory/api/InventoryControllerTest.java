@@ -7,11 +7,14 @@ import com.ecommerce.inventory.application.InventoryAlreadyExistsException;
 import com.ecommerce.inventory.application.InventoryApplicationService;
 import com.ecommerce.inventory.application.InventoryNotFoundException;
 import com.ecommerce.inventory.application.InventoryResponse;
+import com.ecommerce.inventory.application.ReplenishStockCommand;
+import com.ecommerce.inventory.application.StockOperationResponse;
 import com.ecommerce.inventory.application.StoreNotFoundException;
 import com.ecommerce.inventory.domain.InventoryId;
 import com.ecommerce.inventory.domain.StoreId;
 import com.ecommerce.shared.api.GlobalExceptionHandler;
 import com.ecommerce.shared.domain.ProductId;
+import com.ecommerce.shared.domain.Quantity;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -214,8 +217,7 @@ class InventoryControllerTest {
     class QueryInventoryTests {
 
         @Test
-        @DisplayName("API-2.3: should return 200 OK with single inventory record " +
-                "when querying by storeId and productId")
+        @DisplayName("API-2.3: should return 200 OK with single inventory record when querying by storeId and productId")
         void should_get_inventory_by_store_and_product() throws Exception {
             // Given
             Long storeId = 1L;
@@ -244,8 +246,7 @@ class InventoryControllerTest {
         }
 
         @Test
-        @DisplayName("API-2.3: should return 200 OK with list of inventory records " +
-                "when querying by storeId only")
+        @DisplayName("API-2.3: should return 200 OK with list of inventory records when querying by storeId only")
         void should_list_inventory_by_store() throws Exception {
             // Given
             Long storeId = 1L;
@@ -272,8 +273,7 @@ class InventoryControllerTest {
         }
 
         @Test
-        @DisplayName("API-2.3: should return 200 OK with list of inventory records " +
-                "when querying by productId only")
+        @DisplayName("API-2.3: should return 200 OK with list of inventory records when querying by productId only")
         void should_list_inventory_by_product() throws Exception {
             // Given
             Long productId = 100L;
@@ -318,6 +318,105 @@ class InventoryControllerTest {
                     .andExpect(jsonPath("$.detail").value(String.format("Inventory not found for store %d and product %d", storeId, productId)));
 
             verify(inventoryService).getInventory(new GetInventoryQuery(new StoreId(storeId), new ProductId(productId)));
+        }
+    }
+
+    @Nested
+    @DisplayName("POST /api/inventory/replenish - Replenish Stock")
+    class ReplenishStockTests {
+
+        @Test
+        @DisplayName("API-2.4: should return 200 OK and updated stock info when replenish request is valid")
+        void should_replenish_stock_successfully() throws Exception {
+            // Given
+            Long storeId = 1L;
+            Long productId = 100L;
+            StockOperationResponse operationResponse = new StockOperationResponse(
+                    new StoreId(storeId),
+                    new ProductId(productId),
+                    new Quantity(25),
+                    75
+            );
+
+            when(inventoryService.replenishStock(any(ReplenishStockCommand.class)))
+                    .thenReturn(operationResponse);
+
+            String requestBody = """
+                    {
+                        "storeId": 1,
+                        "productId": 100,
+                        "quantity": 25
+                    }
+                    """;
+
+            // When & Then
+            mockMvc.perform(post("/api/inventory/replenish")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(requestBody))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.storeId").value(storeId))
+                    .andExpect(jsonPath("$.productId").value(productId))
+                    .andExpect(jsonPath("$.quantity").value(25))
+                    .andExpect(jsonPath("$.availableStock").value(75));
+
+            verify(inventoryService).replenishStock(new ReplenishStockCommand(
+                    new StoreId(storeId),
+                    new ProductId(productId),
+                    new Quantity(25)
+            ));
+        }
+
+        @Test
+        @DisplayName("API-2.4: should return 400 Bad Request when replenish payload is invalid")
+        void should_return_400_when_replenish_payload_is_invalid() throws Exception {
+            // Given
+            String requestBody = """
+                    {
+                        "storeId": null,
+                        "productId": null,
+                        "quantity": 0
+                    }
+                    """;
+
+            // When & Then
+            mockMvc.perform(post("/api/inventory/replenish")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(requestBody))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.status").value(400))
+                    .andExpect(jsonPath("$.title").value("Bad Request"))
+                    .andExpect(jsonPath("$.errors.storeId").value("Store ID cannot be null"))
+                    .andExpect(jsonPath("$.errors.productId").value("Product ID cannot be null"))
+                    .andExpect(jsonPath("$.errors.quantity").value("Quantity must be positive"));
+
+            verify(inventoryService, never()).replenishStock(any());
+        }
+
+        @Test
+        @DisplayName("API-2.4: should return 404 Not Found when replenishing non-existent inventory")
+        void should_return_404_when_replenishing_non_existent_inventory() throws Exception {
+            // Given
+            Long storeId = 1L;
+            Long productId = 999L;
+            when(inventoryService.replenishStock(any(ReplenishStockCommand.class)))
+                    .thenThrow(new InventoryNotFoundException(new StoreId(storeId), new ProductId(productId)));
+
+            String requestBody = """
+                    {
+                        "storeId": 1,
+                        "productId": 999,
+                        "quantity": 25
+                    }
+                    """;
+
+            // When & Then
+            mockMvc.perform(post("/api/inventory/replenish")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(requestBody))
+                    .andExpect(status().isNotFound())
+                    .andExpect(jsonPath("$.status").value(404))
+                    .andExpect(jsonPath("$.title").value("Not Found"))
+                    .andExpect(jsonPath("$.detail").value(String.format("Inventory not found for store %d and product %d", storeId, productId)));
         }
     }
 }
