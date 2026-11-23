@@ -151,7 +151,7 @@ The Shipping bounded context is responsible for package fulfillment, dispatch tr
 | Rule | Status | Test Case | Target / Implementation |
 | :--- | :---: | :--- | :--- |
 | **Category 1: Shipment Aggregate Invariants** | | | |
-| 1.1 - Valid Shipment Creation | 🔴 TODO | ⬜ `should_create_shipment_with_valid_attributes()` | `Shipment.create(...)` |
+| 1.1 - Valid Shipment Creation | 🟢 Done | ✅ `should_create_shipment_with_valid_attributes()` | `Shipment.create(...)` |
 | 1.1 - Pre-assigned ID Creation | 🔴 TODO | ⬜ `should_create_shipment_with_pre_assigned_id()` | `Shipment.create(...)` |
 | 1.1 - Reconstitution | 🔴 TODO | ⬜ `should_reconstitute_shipment()`<br>⬜ `should_throw_exception_when_reconstituting_shipment_with_null_id()`<br>⬜ `should_throw_exception_when_reconstituting_shipment_with_null_status()` | `Shipment.reconstitute(...)` |
 | 1.1 - Store & Customer ID Validation | 🔴 TODO | ⬜ `should_throw_exception_when_creating_shipment_with_null_store_id()`<br>⬜ `should_throw_exception_when_creating_shipment_with_null_customer_id()` | `Shipment` validation |

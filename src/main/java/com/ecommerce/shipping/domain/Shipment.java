@@ -1,0 +1,45 @@
+package com.ecommerce.shipping.domain;
+
+import com.ecommerce.inventory.domain.StoreId;
+import com.ecommerce.shared.domain.CustomerId;
+
+public class Shipment {
+
+    private ShipmentId id;
+    private StoreId storeId;
+    private CustomerId customerId;
+    private String deliveryAddress;
+    private ShipmentStatus status;
+
+    private Shipment() {
+    }
+
+    public static Shipment create(StoreId storeId, CustomerId customerId, String deliveryAddress) {
+        Shipment shipment = new Shipment();
+        shipment.storeId = storeId;
+        shipment.customerId = customerId;
+        shipment.deliveryAddress = deliveryAddress;
+        shipment.status = ShipmentStatus.CREATED;
+        return shipment;
+    }
+
+    public ShipmentId id() {
+        return id;
+    }
+
+    public StoreId storeId() {
+        return storeId;
+    }
+
+    public CustomerId customerId() {
+        return customerId;
+    }
+
+    public String deliveryAddress() {
+        return deliveryAddress;
+    }
+
+    public ShipmentStatus status() {
+        return status;
+    }
+}
