@@ -15,7 +15,12 @@ public class Shipment {
     }
 
     public static Shipment create(StoreId storeId, CustomerId customerId, String deliveryAddress) {
+        return create(null, storeId, customerId, deliveryAddress);
+    }
+
+    public static Shipment create(ShipmentId id, StoreId storeId, CustomerId customerId, String deliveryAddress) {
         Shipment shipment = new Shipment();
+        shipment.id = id;
         shipment.storeId = storeId;
         shipment.customerId = customerId;
         shipment.deliveryAddress = deliveryAddress;
