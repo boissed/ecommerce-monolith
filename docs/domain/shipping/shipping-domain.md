@@ -160,7 +160,8 @@ The Shipping bounded context is responsible for package fulfillment, dispatch tr
 | 2.1 - CREATED -> SHIPPED | 🟢 Done | ✅ `should_transition_from_created_to_shipped()`<br>✅ `should_throw_exception_when_shipping_from_invalid_state()` | `Shipment.markAsShipped()` |
 | 2.2 - SHIPPED -> IN_TRANSIT | 🟢 Done | ✅ `should_transition_from_shipped_to_in_transit()`<br>✅ `should_throw_exception_when_setting_in_transit_from_invalid_state()` | `Shipment.markAsInTransit()` |
 | 2.3 - IN_TRANSIT -> DELIVERED | 🟢 Done | ✅ `should_transition_from_in_transit_to_delivered()`<br>✅ `should_throw_exception_when_delivering_from_invalid_state()` | `Shipment.markAsDelivered()` |
-| **Category 3: Identity & Equality** | 🔴 TODO | ⬜ `should_verify_shipment_equality()` | `Shipment.equals()` |
+| **Category 3: Identity & Equality** | | | |
+| 3.1 - Aggregate Equality | 🟢 Done | ✅ `should_verify_shipment_equality()` | `Shipment.equals()` |
 
 *Legend: 🔴 TODO | 🟡 In Progress | 🟢 Done*
 

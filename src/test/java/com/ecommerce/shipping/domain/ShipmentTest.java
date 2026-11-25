@@ -228,4 +228,25 @@ class ShipmentTest {
                 .isInstanceOf(IllegalShipmentStateException.class)
                 .hasMessage("Cannot deliver shipment in status: " + nonInTransitStatus);
     }
+
+    @Test
+    @DisplayName("should verify shipment equality based on id")
+    void should_verify_shipment_equality() {
+        ShipmentId shipmentId = new ShipmentId(100L);
+        StoreId storeId1 = new StoreId(1L);
+        StoreId storeId2 = new StoreId(2L);
+        CustomerId customerId1 = new CustomerId(10L);
+        CustomerId customerId2 = new CustomerId(20L);
+
+        Shipment shipment1 = Shipment.reconstitute(shipmentId, storeId1, customerId1, "Address 1", ShipmentStatus.CREATED);
+        Shipment shipment2 = Shipment.reconstitute(shipmentId, storeId2, customerId2, "Address 2", ShipmentStatus.DELIVERED);
+        Shipment shipment3 = Shipment.reconstitute(new ShipmentId(200L), storeId1, customerId1, "Address 1", ShipmentStatus.CREATED);
+
+        assertThat(shipment1)
+                .isEqualTo(shipment2)
+                .hasSameHashCodeAs(shipment2)
+                .isNotEqualTo(shipment3)
+                .isNotEqualTo(null)
+                .isNotEqualTo(new Object());
+    }
 }

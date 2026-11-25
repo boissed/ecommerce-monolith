@@ -5,6 +5,8 @@ import com.ecommerce.shared.domain.CustomerId;
 import com.ecommerce.shipping.domain.exception.IllegalShipmentStateException;
 import com.ecommerce.shipping.domain.exception.ShipmentValidationException;
 
+import java.util.Objects;
+
 public class Shipment {
 
     private static final int MAX_DELIVERY_ADDRESS_LENGTH = 512;
@@ -122,5 +124,18 @@ public class Shipment {
 
     public ShipmentStatus status() {
         return status;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Shipment shipment = (Shipment) o;
+        return Objects.equals(id, shipment.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id);
     }
 }
