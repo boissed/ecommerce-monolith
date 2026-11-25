@@ -76,6 +76,13 @@ public class Shipment {
         this.status = ShipmentStatus.IN_TRANSIT;
     }
 
+    public void markAsDelivered() {
+        if (this.status != ShipmentStatus.IN_TRANSIT) {
+            throw new IllegalShipmentStateException("Cannot deliver shipment in status: " + this.status);
+        }
+        this.status = ShipmentStatus.DELIVERED;
+    }
+
     private static void validateStoreId(StoreId storeId) {
         if (storeId == null) {
             throw new ShipmentValidationException("Store ID cannot be null");
