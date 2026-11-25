@@ -154,7 +154,7 @@ The Shipping bounded context is responsible for package fulfillment, dispatch tr
 | 1.1 - Valid Shipment Creation | 🟢 Done | ✅ `should_create_shipment_with_valid_attributes()` | `Shipment.create(...)` |
 | 1.1 - Pre-assigned ID Creation | 🟢 Done | ✅ `should_create_shipment_with_pre_assigned_id()` | `Shipment.create(...)` |
 | 1.1 - Reconstitution | 🟢 Done | ✅ `should_reconstitute_shipment()`<br>✅ `should_throw_exception_when_reconstituting_shipment_with_null_id()`<br>✅ `should_throw_exception_when_reconstituting_shipment_with_null_status()` | `Shipment.reconstitute(...)` |
-| 1.1 - Store & Customer ID Validation | 🔴 TODO | ⬜ `should_throw_exception_when_creating_shipment_with_null_store_id()`<br>⬜ `should_throw_exception_when_creating_shipment_with_null_customer_id()` | `Shipment` validation |
+| 1.1 - Store & Customer ID Validation | 🟢 Done | ✅ `should_throw_exception_when_creating_shipment_with_null_store_id()`<br>✅ `should_throw_exception_when_creating_shipment_with_null_customer_id()` | `Shipment` validation |
 | 1.1 - Delivery Address Validation | 🔴 TODO | ⬜ `should_throw_exception_when_delivery_address_is_blank()`<br>⬜ `should_throw_exception_when_delivery_address_exceeds_max_length()` | `Shipment` / `DeliveryAddress` |
 | **Category 2: Status Transitions & Events** | | | |
 | 2.1 - CREATED -> SHIPPED | 🔴 TODO | ⬜ `should_transition_from_created_to_shipped()`<br>⬜ `should_throw_exception_when_shipping_from_invalid_state()` | `Shipment.markAsShipped()` |

@@ -20,6 +20,9 @@ public class Shipment {
     }
 
     public static Shipment create(ShipmentId id, StoreId storeId, CustomerId customerId, String deliveryAddress) {
+        validateStoreId(storeId);
+        validateCustomerId(customerId);
+
         Shipment shipment = new Shipment();
         shipment.id = id;
         shipment.storeId = storeId;
@@ -42,6 +45,8 @@ public class Shipment {
         if (status == null) {
             throw new ShipmentValidationException("Shipment status cannot be null when reconstituting");
         }
+        validateStoreId(storeId);
+        validateCustomerId(customerId);
 
         Shipment shipment = new Shipment();
         shipment.id = id;
@@ -50,6 +55,18 @@ public class Shipment {
         shipment.deliveryAddress = deliveryAddress;
         shipment.status = status;
         return shipment;
+    }
+
+    private static void validateStoreId(StoreId storeId) {
+        if (storeId == null) {
+            throw new ShipmentValidationException("Store ID cannot be null");
+        }
+    }
+
+    private static void validateCustomerId(CustomerId customerId) {
+        if (customerId == null) {
+            throw new ShipmentValidationException("Customer ID cannot be null");
+        }
     }
 
     public ShipmentId id() {

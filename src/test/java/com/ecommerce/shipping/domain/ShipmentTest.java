@@ -89,4 +89,26 @@ class ShipmentTest {
                 .isInstanceOf(ShipmentValidationException.class)
                 .hasMessage("Shipment status cannot be null when reconstituting");
     }
+
+    @Test
+    @DisplayName("should throw exception when creating shipment with null store id")
+    void should_throw_exception_when_creating_shipment_with_null_store_id() {
+        CustomerId customerId = new CustomerId(10L);
+        String deliveryAddress = "123 Main Street, Springfield";
+
+        assertThatThrownBy(() -> Shipment.create(null, customerId, deliveryAddress))
+                .isInstanceOf(ShipmentValidationException.class)
+                .hasMessage("Store ID cannot be null");
+    }
+
+    @Test
+    @DisplayName("should throw exception when creating shipment with null customer id")
+    void should_throw_exception_when_creating_shipment_with_null_customer_id() {
+        StoreId storeId = new StoreId(1L);
+        String deliveryAddress = "123 Main Street, Springfield";
+
+        assertThatThrownBy(() -> Shipment.create(storeId, null, deliveryAddress))
+                .isInstanceOf(ShipmentValidationException.class)
+                .hasMessage("Customer ID cannot be null");
+    }
 }
