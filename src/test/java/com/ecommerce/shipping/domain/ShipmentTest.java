@@ -2,10 +2,12 @@ package com.ecommerce.shipping.domain;
 
 import com.ecommerce.inventory.domain.StoreId;
 import com.ecommerce.shared.domain.CustomerId;
+import com.ecommerce.shipping.domain.exception.ShipmentValidationException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class ShipmentTest {
 
@@ -42,5 +44,49 @@ class ShipmentTest {
         assertThat(shipment.customerId()).isEqualTo(customerId);
         assertThat(shipment.deliveryAddress()).isEqualTo(deliveryAddress);
         assertThat(shipment.status()).isEqualTo(ShipmentStatus.CREATED);
+    }
+
+    @Test
+    @DisplayName("should reconstitute shipment")
+    void should_reconstitute_shipment() {
+        ShipmentId shipmentId = new ShipmentId(100L);
+        StoreId storeId = new StoreId(1L);
+        CustomerId customerId = new CustomerId(10L);
+        String deliveryAddress = "123 Main Street, Springfield";
+        ShipmentStatus status = ShipmentStatus.SHIPPED;
+
+        Shipment shipment = Shipment.reconstitute(shipmentId, storeId, customerId, deliveryAddress, status);
+
+        assertThat(shipment).isNotNull();
+        assertThat(shipment.id()).isEqualTo(shipmentId);
+        assertThat(shipment.storeId()).isEqualTo(storeId);
+        assertThat(shipment.customerId()).isEqualTo(customerId);
+        assertThat(shipment.deliveryAddress()).isEqualTo(deliveryAddress);
+        assertThat(shipment.status()).isEqualTo(ShipmentStatus.SHIPPED);
+    }
+
+    @Test
+    @DisplayName("should throw exception when reconstituting shipment with null id")
+    void should_throw_exception_when_reconstituting_shipment_with_null_id() {
+        StoreId storeId = new StoreId(1L);
+        CustomerId customerId = new CustomerId(10L);
+        String deliveryAddress = "123 Main Street, Springfield";
+
+        assertThatThrownBy(() -> Shipment.reconstitute(null, storeId, customerId, deliveryAddress, ShipmentStatus.CREATED))
+                .isInstanceOf(ShipmentValidationException.class)
+                .hasMessage("Shipment ID cannot be null when reconstituting");
+    }
+
+    @Test
+    @DisplayName("should throw exception when reconstituting shipment with null status")
+    void should_throw_exception_when_reconstituting_shipment_with_null_status() {
+        ShipmentId shipmentId = new ShipmentId(100L);
+        StoreId storeId = new StoreId(1L);
+        CustomerId customerId = new CustomerId(10L);
+        String deliveryAddress = "123 Main Street, Springfield";
+
+        assertThatThrownBy(() -> Shipment.reconstitute(shipmentId, storeId, customerId, deliveryAddress, null))
+                .isInstanceOf(ShipmentValidationException.class)
+                .hasMessage("Shipment status cannot be null when reconstituting");
     }
 }

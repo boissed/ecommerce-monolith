@@ -2,6 +2,7 @@ package com.ecommerce.shipping.domain;
 
 import com.ecommerce.inventory.domain.StoreId;
 import com.ecommerce.shared.domain.CustomerId;
+import com.ecommerce.shipping.domain.exception.ShipmentValidationException;
 
 public class Shipment {
 
@@ -25,6 +26,29 @@ public class Shipment {
         shipment.customerId = customerId;
         shipment.deliveryAddress = deliveryAddress;
         shipment.status = ShipmentStatus.CREATED;
+        return shipment;
+    }
+
+    public static Shipment reconstitute(
+            ShipmentId id,
+            StoreId storeId,
+            CustomerId customerId,
+            String deliveryAddress,
+            ShipmentStatus status
+    ) {
+        if (id == null) {
+            throw new ShipmentValidationException("Shipment ID cannot be null when reconstituting");
+        }
+        if (status == null) {
+            throw new ShipmentValidationException("Shipment status cannot be null when reconstituting");
+        }
+
+        Shipment shipment = new Shipment();
+        shipment.id = id;
+        shipment.storeId = storeId;
+        shipment.customerId = customerId;
+        shipment.deliveryAddress = deliveryAddress;
+        shipment.status = status;
         return shipment;
     }
 
