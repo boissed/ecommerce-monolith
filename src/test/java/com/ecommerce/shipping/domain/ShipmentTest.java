@@ -169,4 +169,33 @@ class ShipmentTest {
                 .isInstanceOf(IllegalShipmentStateException.class)
                 .hasMessage("Cannot ship shipment in status: " + nonCreatedStatus);
     }
+
+    @Test
+    @DisplayName("should transition from shipped to in transit")
+    void should_transition_from_shipped_to_in_transit() {
+        StoreId storeId = new StoreId(1L);
+        CustomerId customerId = new CustomerId(10L);
+        String deliveryAddress = "123 Main Street, Springfield";
+        Shipment shipment = Shipment.create(storeId, customerId, deliveryAddress);
+        shipment.markAsShipped();
+
+        shipment.markAsInTransit();
+
+        assertThat(shipment.status()).isEqualTo(ShipmentStatus.IN_TRANSIT);
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = ShipmentStatus.class, names = {"CREATED", "IN_TRANSIT", "DELIVERED"})
+    @DisplayName("should throw exception when setting in transit from invalid state")
+    void should_throw_exception_when_setting_in_transit_from_invalid_state(ShipmentStatus nonShippedStatus) {
+        ShipmentId shipmentId = new ShipmentId(100L);
+        StoreId storeId = new StoreId(1L);
+        CustomerId customerId = new CustomerId(10L);
+        String deliveryAddress = "123 Main Street, Springfield";
+        Shipment shipment = Shipment.reconstitute(shipmentId, storeId, customerId, deliveryAddress, nonShippedStatus);
+
+        assertThatThrownBy(shipment::markAsInTransit)
+                .isInstanceOf(IllegalShipmentStateException.class)
+                .hasMessage("Cannot set in-transit for shipment in status: " + nonShippedStatus);
+    }
 }

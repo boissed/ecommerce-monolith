@@ -69,6 +69,13 @@ public class Shipment {
         this.status = ShipmentStatus.SHIPPED;
     }
 
+    public void markAsInTransit() {
+        if (this.status != ShipmentStatus.SHIPPED) {
+            throw new IllegalShipmentStateException("Cannot set in-transit for shipment in status: " + this.status);
+        }
+        this.status = ShipmentStatus.IN_TRANSIT;
+    }
+
     private static void validateStoreId(StoreId storeId) {
         if (storeId == null) {
             throw new ShipmentValidationException("Store ID cannot be null");
