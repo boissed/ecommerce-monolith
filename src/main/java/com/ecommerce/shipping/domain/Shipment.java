@@ -2,6 +2,7 @@ package com.ecommerce.shipping.domain;
 
 import com.ecommerce.inventory.domain.StoreId;
 import com.ecommerce.shared.domain.CustomerId;
+import com.ecommerce.shipping.domain.exception.IllegalShipmentStateException;
 import com.ecommerce.shipping.domain.exception.ShipmentValidationException;
 
 public class Shipment {
@@ -59,6 +60,13 @@ public class Shipment {
         shipment.deliveryAddress = deliveryAddress;
         shipment.status = status;
         return shipment;
+    }
+
+    public void markAsShipped() {
+        if (this.status != ShipmentStatus.CREATED) {
+            throw new IllegalShipmentStateException("Cannot ship shipment in status: " + this.status);
+        }
+        this.status = ShipmentStatus.SHIPPED;
     }
 
     private static void validateStoreId(StoreId storeId) {

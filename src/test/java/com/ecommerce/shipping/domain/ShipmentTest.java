@@ -2,10 +2,12 @@ package com.ecommerce.shipping.domain;
 
 import com.ecommerce.inventory.domain.StoreId;
 import com.ecommerce.shared.domain.CustomerId;
+import com.ecommerce.shipping.domain.exception.IllegalShipmentStateException;
 import com.ecommerce.shipping.domain.exception.ShipmentValidationException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -138,5 +140,33 @@ class ShipmentTest {
         assertThatThrownBy(() -> Shipment.create(storeId, customerId, longAddress))
                 .isInstanceOf(ShipmentValidationException.class)
                 .hasMessage("Delivery address cannot exceed 512 characters");
+    }
+
+    @Test
+    @DisplayName("should transition from created to shipped")
+    void should_transition_from_created_to_shipped() {
+        StoreId storeId = new StoreId(1L);
+        CustomerId customerId = new CustomerId(10L);
+        String deliveryAddress = "123 Main Street, Springfield";
+        Shipment shipment = Shipment.create(storeId, customerId, deliveryAddress);
+
+        shipment.markAsShipped();
+
+        assertThat(shipment.status()).isEqualTo(ShipmentStatus.SHIPPED);
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = ShipmentStatus.class, names = {"SHIPPED", "IN_TRANSIT", "DELIVERED"})
+    @DisplayName("should throw exception when shipping from invalid state")
+    void should_throw_exception_when_shipping_from_invalid_state(ShipmentStatus nonCreatedStatus) {
+        ShipmentId shipmentId = new ShipmentId(100L);
+        StoreId storeId = new StoreId(1L);
+        CustomerId customerId = new CustomerId(10L);
+        String deliveryAddress = "123 Main Street, Springfield";
+        Shipment shipment = Shipment.reconstitute(shipmentId, storeId, customerId, deliveryAddress, nonCreatedStatus);
+
+        assertThatThrownBy(shipment::markAsShipped)
+                .isInstanceOf(IllegalShipmentStateException.class)
+                .hasMessage("Cannot ship shipment in status: " + nonCreatedStatus);
     }
 }
