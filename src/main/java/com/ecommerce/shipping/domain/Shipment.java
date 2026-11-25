@@ -6,6 +6,8 @@ import com.ecommerce.shipping.domain.exception.ShipmentValidationException;
 
 public class Shipment {
 
+    private static final int MAX_DELIVERY_ADDRESS_LENGTH = 512;
+
     private ShipmentId id;
     private StoreId storeId;
     private CustomerId customerId;
@@ -22,6 +24,7 @@ public class Shipment {
     public static Shipment create(ShipmentId id, StoreId storeId, CustomerId customerId, String deliveryAddress) {
         validateStoreId(storeId);
         validateCustomerId(customerId);
+        validateDeliveryAddress(deliveryAddress);
 
         Shipment shipment = new Shipment();
         shipment.id = id;
@@ -47,6 +50,7 @@ public class Shipment {
         }
         validateStoreId(storeId);
         validateCustomerId(customerId);
+        validateDeliveryAddress(deliveryAddress);
 
         Shipment shipment = new Shipment();
         shipment.id = id;
@@ -66,6 +70,15 @@ public class Shipment {
     private static void validateCustomerId(CustomerId customerId) {
         if (customerId == null) {
             throw new ShipmentValidationException("Customer ID cannot be null");
+        }
+    }
+
+    private static void validateDeliveryAddress(String deliveryAddress) {
+        if (deliveryAddress == null || deliveryAddress.isBlank()) {
+            throw new ShipmentValidationException("Delivery address cannot be blank");
+        }
+        if (deliveryAddress.length() > MAX_DELIVERY_ADDRESS_LENGTH) {
+            throw new ShipmentValidationException("Delivery address cannot exceed 512 characters");
         }
     }
 

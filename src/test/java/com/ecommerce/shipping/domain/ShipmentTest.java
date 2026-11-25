@@ -5,6 +5,9 @@ import com.ecommerce.shared.domain.CustomerId;
 import com.ecommerce.shipping.domain.exception.ShipmentValidationException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -110,5 +113,30 @@ class ShipmentTest {
         assertThatThrownBy(() -> Shipment.create(storeId, null, deliveryAddress))
                 .isInstanceOf(ShipmentValidationException.class)
                 .hasMessage("Customer ID cannot be null");
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {" ", "   ", "\t", "\n"})
+    @DisplayName("should throw exception when delivery address is blank")
+    void should_throw_exception_when_delivery_address_is_blank(String invalidAddress) {
+        StoreId storeId = new StoreId(1L);
+        CustomerId customerId = new CustomerId(10L);
+
+        assertThatThrownBy(() -> Shipment.create(storeId, customerId, invalidAddress))
+                .isInstanceOf(ShipmentValidationException.class)
+                .hasMessage("Delivery address cannot be blank");
+    }
+
+    @Test
+    @DisplayName("should throw exception when delivery address exceeds max length")
+    void should_throw_exception_when_delivery_address_exceeds_max_length() {
+        StoreId storeId = new StoreId(1L);
+        CustomerId customerId = new CustomerId(10L);
+        String longAddress = "A".repeat(513);
+
+        assertThatThrownBy(() -> Shipment.create(storeId, customerId, longAddress))
+                .isInstanceOf(ShipmentValidationException.class)
+                .hasMessage("Delivery address cannot exceed 512 characters");
     }
 }
