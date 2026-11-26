@@ -7,6 +7,7 @@ import com.ecommerce.shipping.domain.ShipmentId;
 import com.ecommerce.shipping.domain.ShipmentRepository;
 import com.ecommerce.shipping.domain.ShipmentStatus;
 import com.ecommerce.shipping.domain.event.ShipmentCreatedEvent;
+import com.ecommerce.shipping.domain.event.ShipmentInTransitEvent;
 import com.ecommerce.shipping.domain.event.ShipmentShippedEvent;
 import com.ecommerce.shipping.domain.exception.ShipmentNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
@@ -139,6 +140,61 @@ class ShipmentApplicationServiceTest {
 
         // When & Then
         assertThatThrownBy(() -> shipmentService.shipPackage(command))
+                .isInstanceOf(ShipmentNotFoundException.class)
+                .hasMessageContaining("999");
+
+        verify(shipmentRepository).findById(shipmentId);
+        verify(shipmentRepository, never()).save(any());
+        verify(eventPublisher, never()).publishEvent(any());
+    }
+
+    @Test
+    @DisplayName("Should track shipment in transit, persist it, publish ShipmentInTransitEvent and return ShipmentResponse")
+    void should_track_shipment_in_transit_and_publish_event() {
+        // Given
+        ShipmentId shipmentId = new ShipmentId(1L);
+        TrackShipmentInTransitCommand command = new TrackShipmentInTransitCommand(shipmentId);
+
+        Shipment existingShipment = Shipment.reconstitute(
+                shipmentId,
+                new StoreId(10L),
+                new CustomerId(20L),
+                "123 Main Street, Springfield",
+                ShipmentStatus.SHIPPED
+        );
+
+        when(shipmentRepository.findById(shipmentId)).thenReturn(Optional.of(existingShipment));
+        when(shipmentRepository.save(existingShipment)).thenReturn(existingShipment);
+
+        // When
+        ShipmentResponse response = shipmentService.trackShipmentInTransit(command);
+
+        // Then
+        assertThat(response).isNotNull();
+        assertThat(response.shipmentId()).isEqualTo(shipmentId);
+        assertThat(response.status()).isEqualTo(ShipmentStatus.IN_TRANSIT);
+
+        verify(shipmentRepository).findById(shipmentId);
+        verify(shipmentRepository).save(existingShipment);
+
+        ArgumentCaptor<ShipmentInTransitEvent> eventCaptor = ArgumentCaptor.forClass(ShipmentInTransitEvent.class);
+        verify(eventPublisher).publishEvent(eventCaptor.capture());
+        ShipmentInTransitEvent capturedEvent = eventCaptor.getValue();
+        assertThat(capturedEvent.shipmentId()).isEqualTo(shipmentId);
+        assertThat(capturedEvent.occurredAt()).isNotNull();
+    }
+
+    @Test
+    @DisplayName("Should throw ShipmentNotFoundException when tracking in transit for non-existent shipment")
+    void should_throw_exception_when_tracking_in_transit_for_non_existent_shipment() {
+        // Given
+        ShipmentId shipmentId = new ShipmentId(999L);
+        TrackShipmentInTransitCommand command = new TrackShipmentInTransitCommand(shipmentId);
+
+        when(shipmentRepository.findById(shipmentId)).thenReturn(Optional.empty());
+
+        // When & Then
+        assertThatThrownBy(() -> shipmentService.trackShipmentInTransit(command))
                 .isInstanceOf(ShipmentNotFoundException.class)
                 .hasMessageContaining("999");
 
