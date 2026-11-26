@@ -169,15 +169,15 @@ The Shipping Application Layer orchestrates domain operations on the `Shipment` 
 | Rule | Status | Test Case | Target / Implementation |
 | :--- | :---: | :--- | :--- |
 | **Category 1: Command Services** | | | |
-| 1.1 - Create Shipment | 🔴 TODO | ⬜ `should_create_shipment_and_publish_event()` | `CreateShipmentService.create(...)` |
-| 1.2 - Ship Package | 🔴 TODO | ⬜ `should_ship_package_and_publish_event()`<br>⬜ `should_throw_exception_when_shipping_non_existent_shipment()` | `ShipPackageService.ship(...)` |
-| 1.3 - Track In-Transit | 🔴 TODO | ⬜ `should_track_shipment_in_transit_and_publish_event()`<br>⬜ `should_throw_exception_when_tracking_in_transit_for_non_existent_shipment()` | `TrackShipmentInTransitService.trackInTransit(...)` |
-| 1.4 - Deliver Shipment | 🔴 TODO | ⬜ `should_deliver_shipment_and_publish_event()`<br>⬜ `should_throw_exception_when_delivering_non_existent_shipment()` | `DeliverShipmentService.deliver(...)` |
+| 1.1 - Create Shipment | 🟢 Done | ✅ `should_create_shipment_and_publish_event()` | `ShipmentApplicationService.createShipment(...)` |
+| 1.2 - Ship Package | 🔴 TODO | ⬜ `should_ship_package_and_publish_event()`<br>⬜ `should_throw_exception_when_shipping_non_existent_shipment()` | `ShipmentApplicationService.shipPackage(...)` |
+| 1.3 - Track In-Transit | 🔴 TODO | ⬜ `should_track_shipment_in_transit_and_publish_event()`<br>⬜ `should_throw_exception_when_tracking_in_transit_for_non_existent_shipment()` | `ShipmentApplicationService.trackShipmentInTransit(...)` |
+| 1.4 - Deliver Shipment | 🔴 TODO | ⬜ `should_deliver_shipment_and_publish_event()`<br>⬜ `should_throw_exception_when_delivering_non_existent_shipment()` | `ShipmentApplicationService.deliverShipment(...)` |
 | **Category 2: Query Services** | | | |
-| 2.1 - Get Shipment by ID | 🔴 TODO | ⬜ `should_get_shipment_by_id()`<br>⬜ `should_throw_exception_when_shipment_not_found()` | `GetShipmentService.getById(...)` |
-| 2.2 - List by Store | 🔴 TODO | ⬜ `should_list_shipments_by_store()` | `ListShipmentsByStoreService.listByStore(...)` |
-| 2.3 - List by Customer | 🔴 TODO | ⬜ `should_list_shipments_by_customer()` | `ListShipmentsByCustomerService.listByCustomer(...)` |
-| 2.4 - List by Status | 🔴 TODO | ⬜ `should_list_shipments_by_status()` | `ListShipmentsByStatusService.listByStatus(...)` |
+| 2.1 - Get Shipment by ID | 🔴 TODO | ⬜ `should_get_shipment_by_id()`<br>⬜ `should_throw_exception_when_shipment_not_found()` | `ShipmentApplicationService.getShipmentById(...)` |
+| 2.2 - List by Store | 🔴 TODO | ⬜ `should_list_shipments_by_store()` | `ShipmentApplicationService.getShipmentsByStore(...)` |
+| 2.3 - List by Customer | 🔴 TODO | ⬜ `should_list_shipments_by_customer()` | `ShipmentApplicationService.getShipmentsByCustomer(...)` |
+| 2.4 - List by Status | 🔴 TODO | ⬜ `should_list_shipments_by_status()` | `ShipmentApplicationService.getShipmentsByStatus(...)` |
 
 *Legend: 🔴 TODO | 🟡 In Progress | 🟢 Done*
 

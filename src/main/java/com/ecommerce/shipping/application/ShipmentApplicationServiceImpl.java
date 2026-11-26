@@ -1,0 +1,41 @@
+package com.ecommerce.shipping.application;
+
+import com.ecommerce.shipping.domain.Shipment;
+import com.ecommerce.shipping.domain.ShipmentRepository;
+import com.ecommerce.shipping.domain.event.ShipmentCreatedEvent;
+import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Instant;
+
+@Service
+@RequiredArgsConstructor
+@Transactional
+public class ShipmentApplicationServiceImpl implements ShipmentApplicationService {
+
+    private final ShipmentRepository shipmentRepository;
+    private final ApplicationEventPublisher eventPublisher;
+
+    @Override
+    public ShipmentResponse createShipment(CreateShipmentCommand command) {
+        Shipment shipment = Shipment.create(
+                command.storeId(),
+                command.customerId(),
+                command.deliveryAddress()
+        );
+
+        Shipment savedShipment = shipmentRepository.save(shipment);
+
+        eventPublisher.publishEvent(new ShipmentCreatedEvent(
+                savedShipment.id(),
+                savedShipment.storeId(),
+                savedShipment.customerId(),
+                savedShipment.deliveryAddress(),
+                Instant.now()
+        ));
+
+        return ShipmentResponse.from(savedShipment);
+    }
+}
