@@ -3,6 +3,8 @@ package com.ecommerce.shipping.application;
 import com.ecommerce.shipping.domain.Shipment;
 import com.ecommerce.shipping.domain.ShipmentRepository;
 import com.ecommerce.shipping.domain.event.ShipmentCreatedEvent;
+import com.ecommerce.shipping.domain.event.ShipmentShippedEvent;
+import com.ecommerce.shipping.domain.exception.ShipmentNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -33,6 +35,22 @@ public class ShipmentApplicationServiceImpl implements ShipmentApplicationServic
                 savedShipment.storeId(),
                 savedShipment.customerId(),
                 savedShipment.deliveryAddress(),
+                Instant.now()
+        ));
+
+        return ShipmentResponse.from(savedShipment);
+    }
+
+    @Override
+    public ShipmentResponse shipPackage(ShipPackageCommand command) {
+        Shipment shipment = shipmentRepository.findById(command.shipmentId())
+                .orElseThrow(() -> new ShipmentNotFoundException(command.shipmentId()));
+
+        shipment.markAsShipped();
+        Shipment savedShipment = shipmentRepository.save(shipment);
+
+        eventPublisher.publishEvent(new ShipmentShippedEvent(
+                savedShipment.id(),
                 Instant.now()
         ));
 

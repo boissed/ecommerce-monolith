@@ -7,6 +7,8 @@ import com.ecommerce.shipping.domain.ShipmentId;
 import com.ecommerce.shipping.domain.ShipmentRepository;
 import com.ecommerce.shipping.domain.ShipmentStatus;
 import com.ecommerce.shipping.domain.event.ShipmentCreatedEvent;
+import com.ecommerce.shipping.domain.event.ShipmentShippedEvent;
+import com.ecommerce.shipping.domain.exception.ShipmentNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -16,10 +18,12 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
 
+import java.util.Optional;
+
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("Shipment Application Service - Unit Tests")
@@ -86,5 +90,60 @@ class ShipmentApplicationServiceTest {
         assertThat(capturedEvent.customerId()).isEqualTo(customerId);
         assertThat(capturedEvent.deliveryAddress()).isEqualTo(deliveryAddress);
         assertThat(capturedEvent.occurredAt()).isNotNull();
+    }
+
+    @Test
+    @DisplayName("Should ship package, persist it, publish ShipmentShippedEvent and return ShipmentResponse")
+    void should_ship_package_and_publish_event() {
+        // Given
+        ShipmentId shipmentId = new ShipmentId(1L);
+        ShipPackageCommand command = new ShipPackageCommand(shipmentId);
+
+        Shipment existingShipment = Shipment.reconstitute(
+                shipmentId,
+                new StoreId(10L),
+                new CustomerId(20L),
+                "123 Main Street, Springfield",
+                ShipmentStatus.CREATED
+        );
+
+        when(shipmentRepository.findById(shipmentId)).thenReturn(Optional.of(existingShipment));
+        when(shipmentRepository.save(existingShipment)).thenReturn(existingShipment);
+
+        // When
+        ShipmentResponse response = shipmentService.shipPackage(command);
+
+        // Then
+        assertThat(response).isNotNull();
+        assertThat(response.shipmentId()).isEqualTo(shipmentId);
+        assertThat(response.status()).isEqualTo(ShipmentStatus.SHIPPED);
+
+        verify(shipmentRepository).findById(shipmentId);
+        verify(shipmentRepository).save(existingShipment);
+
+        ArgumentCaptor<ShipmentShippedEvent> eventCaptor = ArgumentCaptor.forClass(ShipmentShippedEvent.class);
+        verify(eventPublisher).publishEvent(eventCaptor.capture());
+        ShipmentShippedEvent capturedEvent = eventCaptor.getValue();
+        assertThat(capturedEvent.shipmentId()).isEqualTo(shipmentId);
+        assertThat(capturedEvent.occurredAt()).isNotNull();
+    }
+
+    @Test
+    @DisplayName("Should throw ShipmentNotFoundException when shipping non-existent shipment")
+    void should_throw_exception_when_shipping_non_existent_shipment() {
+        // Given
+        ShipmentId shipmentId = new ShipmentId(999L);
+        ShipPackageCommand command = new ShipPackageCommand(shipmentId);
+
+        when(shipmentRepository.findById(shipmentId)).thenReturn(Optional.empty());
+
+        // When & Then
+        assertThatThrownBy(() -> shipmentService.shipPackage(command))
+                .isInstanceOf(ShipmentNotFoundException.class)
+                .hasMessageContaining("999");
+
+        verify(shipmentRepository).findById(shipmentId);
+        verify(shipmentRepository, never()).save(any());
+        verify(eventPublisher, never()).publishEvent(any());
     }
 }
