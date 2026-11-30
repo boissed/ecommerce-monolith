@@ -4,6 +4,7 @@ import com.ecommerce.inventory.domain.StoreId;
 import com.ecommerce.shared.domain.CustomerId;
 import com.ecommerce.shipping.domain.Shipment;
 import com.ecommerce.shipping.domain.ShipmentRepository;
+import com.ecommerce.shipping.domain.ShipmentStatus;
 import com.ecommerce.shipping.domain.event.ShipmentCreatedEvent;
 import com.ecommerce.shipping.domain.event.ShipmentDeliveredEvent;
 import com.ecommerce.shipping.domain.event.ShipmentInTransitEvent;
@@ -115,6 +116,14 @@ public class ShipmentApplicationServiceImpl implements ShipmentApplicationServic
     @Transactional(readOnly = true)
     public List<ShipmentResponse> getShipmentsByCustomer(CustomerId customerId) {
         return shipmentRepository.findByCustomerId(customerId).stream()
+                .map(ShipmentResponse::from)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ShipmentResponse> getShipmentsByStatus(ShipmentStatus status) {
+        return shipmentRepository.findByStatus(status).stream()
                 .map(ShipmentResponse::from)
                 .toList();
     }

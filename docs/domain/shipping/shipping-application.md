@@ -177,7 +177,7 @@ The Shipping Application Layer orchestrates domain operations on the `Shipment` 
 | 2.1 - Get Shipment by ID | 🟢 Done | ✅ `should_get_shipment_by_id()`<br>✅ `should_throw_exception_when_shipment_not_found()` | `ShipmentApplicationService.getShipmentById(...)` |
 | 2.2 - List by Store | 🟢 Done | ✅ `should_list_shipments_by_store()` | `ShipmentApplicationService.getShipmentsByStore(...)` |
 | 2.3 - List by Customer | 🟢 Done | ✅ `should_list_shipments_by_customer()` | `ShipmentApplicationService.getShipmentsByCustomer(...)` |
-| 2.4 - List by Status | 🔴 TODO | ⬜ `should_list_shipments_by_status()` | `ShipmentApplicationService.getShipmentsByStatus(...)` |
+| 2.4 - List by Status | 🟢 Done | ✅ `should_list_shipments_by_status()` | `ShipmentApplicationService.getShipmentsByStatus(...)` |
 
 *Legend: 🔴 TODO | 🟡 In Progress | 🟢 Done*
 ---

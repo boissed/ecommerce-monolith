@@ -387,4 +387,44 @@ class ShipmentApplicationServiceTest {
 
         verify(shipmentRepository).findByCustomerId(customerId);
     }
+
+    @Test
+    @DisplayName("Should return list of ShipmentResponse for a given status")
+    void should_list_shipments_by_status() {
+        // Given
+        ShipmentStatus status = ShipmentStatus.IN_TRANSIT;
+        Shipment shipment1 = Shipment.reconstitute(
+                new ShipmentId(1L),
+                new StoreId(10L),
+                new CustomerId(20L),
+                "123 Main Street",
+                status
+        );
+        Shipment shipment2 = Shipment.reconstitute(
+                new ShipmentId(2L),
+                new StoreId(11L),
+                new CustomerId(22L),
+                "789 Oak Avenue",
+                status
+        );
+
+        when(shipmentRepository.findByStatus(status)).thenReturn(List.of(shipment1, shipment2));
+
+        // When
+        List<ShipmentResponse> results = shipmentService.getShipmentsByStatus(status);
+
+        // Then
+        assertThat(results).hasSize(2);
+        assertThat(results.get(0).shipmentId()).isEqualTo(new ShipmentId(1L));
+        assertThat(results.get(0).storeId()).isEqualTo(new StoreId(10L));
+        assertThat(results.get(0).customerId()).isEqualTo(new CustomerId(20L));
+        assertThat(results.get(0).status()).isEqualTo(status);
+
+        assertThat(results.get(1).shipmentId()).isEqualTo(new ShipmentId(2L));
+        assertThat(results.get(1).storeId()).isEqualTo(new StoreId(11L));
+        assertThat(results.get(1).customerId()).isEqualTo(new CustomerId(22L));
+        assertThat(results.get(1).status()).isEqualTo(status);
+
+        verify(shipmentRepository).findByStatus(status);
+    }
 }
