@@ -172,7 +172,7 @@ The Shipping Application Layer orchestrates domain operations on the `Shipment` 
 | 1.1 - Create Shipment | 🟢 Done | ✅ `should_create_shipment_and_publish_event()` | `ShipmentApplicationService.createShipment(...)` |
 | 1.2 - Ship Package | 🟢 Done | ✅ `should_ship_package_and_publish_event()`<br>✅ `should_throw_exception_when_shipping_non_existent_shipment()` | `ShipmentApplicationService.shipPackage(...)` |
 | 1.3 - Track In-Transit | 🟢 Done | ✅ `should_track_shipment_in_transit_and_publish_event()`<br>✅ `should_throw_exception_when_tracking_in_transit_for_non_existent_shipment()` | `ShipmentApplicationService.trackShipmentInTransit(...)` |
-| 1.4 - Deliver Shipment | 🔴 TODO | ⬜ `should_deliver_shipment_and_publish_event()`<br>⬜ `should_throw_exception_when_delivering_non_existent_shipment()` | `ShipmentApplicationService.deliverShipment(...)` |
+| 1.4 - Deliver Shipment | 🟢 Done | ✅ `should_deliver_shipment_and_publish_event()`<br>✅ `should_throw_exception_when_delivering_non_existent_shipment()` | `ShipmentApplicationService.deliverShipment(...)` |
 | **Category 2: Query Services** | | | |
 | 2.1 - Get Shipment by ID | 🔴 TODO | ⬜ `should_get_shipment_by_id()`<br>⬜ `should_throw_exception_when_shipment_not_found()` | `ShipmentApplicationService.getShipmentById(...)` |
 | 2.2 - List by Store | 🔴 TODO | ⬜ `should_list_shipments_by_store()` | `ShipmentApplicationService.getShipmentsByStore(...)` |

@@ -3,6 +3,7 @@ package com.ecommerce.shipping.application;
 import com.ecommerce.shipping.domain.Shipment;
 import com.ecommerce.shipping.domain.ShipmentRepository;
 import com.ecommerce.shipping.domain.event.ShipmentCreatedEvent;
+import com.ecommerce.shipping.domain.event.ShipmentDeliveredEvent;
 import com.ecommerce.shipping.domain.event.ShipmentInTransitEvent;
 import com.ecommerce.shipping.domain.event.ShipmentShippedEvent;
 import com.ecommerce.shipping.domain.exception.ShipmentNotFoundException;
@@ -67,6 +68,22 @@ public class ShipmentApplicationServiceImpl implements ShipmentApplicationServic
         Shipment savedShipment = shipmentRepository.save(shipment);
 
         eventPublisher.publishEvent(new ShipmentInTransitEvent(
+                savedShipment.id(),
+                Instant.now()
+        ));
+
+        return ShipmentResponse.from(savedShipment);
+    }
+
+    @Override
+    public ShipmentResponse deliverShipment(DeliverShipmentCommand command) {
+        Shipment shipment = shipmentRepository.findById(command.shipmentId())
+                .orElseThrow(() -> new ShipmentNotFoundException(command.shipmentId()));
+
+        shipment.markAsDelivered();
+        Shipment savedShipment = shipmentRepository.save(shipment);
+
+        eventPublisher.publishEvent(new ShipmentDeliveredEvent(
                 savedShipment.id(),
                 Instant.now()
         ));

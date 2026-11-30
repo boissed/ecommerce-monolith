@@ -7,6 +7,7 @@ import com.ecommerce.shipping.domain.ShipmentId;
 import com.ecommerce.shipping.domain.ShipmentRepository;
 import com.ecommerce.shipping.domain.ShipmentStatus;
 import com.ecommerce.shipping.domain.event.ShipmentCreatedEvent;
+import com.ecommerce.shipping.domain.event.ShipmentDeliveredEvent;
 import com.ecommerce.shipping.domain.event.ShipmentInTransitEvent;
 import com.ecommerce.shipping.domain.event.ShipmentShippedEvent;
 import com.ecommerce.shipping.domain.exception.ShipmentNotFoundException;
@@ -195,6 +196,61 @@ class ShipmentApplicationServiceTest {
 
         // When & Then
         assertThatThrownBy(() -> shipmentService.trackShipmentInTransit(command))
+                .isInstanceOf(ShipmentNotFoundException.class)
+                .hasMessageContaining("999");
+
+        verify(shipmentRepository).findById(shipmentId);
+        verify(shipmentRepository, never()).save(any());
+        verify(eventPublisher, never()).publishEvent(any());
+    }
+
+    @Test
+    @DisplayName("Should deliver shipment, persist it, publish ShipmentDeliveredEvent and return ShipmentResponse")
+    void should_deliver_shipment_and_publish_event() {
+        // Given
+        ShipmentId shipmentId = new ShipmentId(1L);
+        DeliverShipmentCommand command = new DeliverShipmentCommand(shipmentId);
+
+        Shipment existingShipment = Shipment.reconstitute(
+                shipmentId,
+                new StoreId(10L),
+                new CustomerId(20L),
+                "123 Main Street, Springfield",
+                ShipmentStatus.IN_TRANSIT
+        );
+
+        when(shipmentRepository.findById(shipmentId)).thenReturn(Optional.of(existingShipment));
+        when(shipmentRepository.save(existingShipment)).thenReturn(existingShipment);
+
+        // When
+        ShipmentResponse response = shipmentService.deliverShipment(command);
+
+        // Then
+        assertThat(response).isNotNull();
+        assertThat(response.shipmentId()).isEqualTo(shipmentId);
+        assertThat(response.status()).isEqualTo(ShipmentStatus.DELIVERED);
+
+        verify(shipmentRepository).findById(shipmentId);
+        verify(shipmentRepository).save(existingShipment);
+
+        ArgumentCaptor<ShipmentDeliveredEvent> eventCaptor = ArgumentCaptor.forClass(ShipmentDeliveredEvent.class);
+        verify(eventPublisher).publishEvent(eventCaptor.capture());
+        ShipmentDeliveredEvent capturedEvent = eventCaptor.getValue();
+        assertThat(capturedEvent.shipmentId()).isEqualTo(shipmentId);
+        assertThat(capturedEvent.occurredAt()).isNotNull();
+    }
+
+    @Test
+    @DisplayName("Should throw ShipmentNotFoundException when delivering non-existent shipment")
+    void should_throw_exception_when_delivering_non_existent_shipment() {
+        // Given
+        ShipmentId shipmentId = new ShipmentId(999L);
+        DeliverShipmentCommand command = new DeliverShipmentCommand(shipmentId);
+
+        when(shipmentRepository.findById(shipmentId)).thenReturn(Optional.empty());
+
+        // When & Then
+        assertThatThrownBy(() -> shipmentService.deliverShipment(command))
                 .isInstanceOf(ShipmentNotFoundException.class)
                 .hasMessageContaining("999");
 
