@@ -1,6 +1,7 @@
 package com.ecommerce.shipping.application;
 
 import com.ecommerce.inventory.domain.StoreId;
+import com.ecommerce.shared.domain.CustomerId;
 
 import java.util.List;
 
@@ -11,4 +12,5 @@ public interface ShipmentApplicationService {
     ShipmentResponse deliverShipment(DeliverShipmentCommand command);
     ShipmentResponse getShipmentById(GetShipmentQuery query);
     List<ShipmentResponse> getShipmentsByStore(StoreId storeId);
+    List<ShipmentResponse> getShipmentsByCustomer(CustomerId customerId);
 }
