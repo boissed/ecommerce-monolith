@@ -20,6 +20,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -305,5 +306,45 @@ class ShipmentApplicationServiceTest {
                 .hasMessageContaining("999");
 
         verify(shipmentRepository).findById(shipmentId);
+    }
+
+    @Test
+    @DisplayName("Should return list of ShipmentResponse for a given store")
+    void should_list_shipments_by_store() {
+        // Given
+        StoreId storeId = new StoreId(10L);
+        Shipment shipment1 = Shipment.reconstitute(
+                new ShipmentId(1L),
+                storeId,
+                new CustomerId(20L),
+                "123 Main Street",
+                ShipmentStatus.CREATED
+        );
+        Shipment shipment2 = Shipment.reconstitute(
+                new ShipmentId(2L),
+                storeId,
+                new CustomerId(21L),
+                "456 Elm Street",
+                ShipmentStatus.SHIPPED
+        );
+
+        when(shipmentRepository.findByStoreId(storeId)).thenReturn(List.of(shipment1, shipment2));
+
+        // When
+        List<ShipmentResponse> results = shipmentService.getShipmentsByStore(storeId);
+
+        // Then
+        assertThat(results).hasSize(2);
+        assertThat(results.get(0).shipmentId()).isEqualTo(new ShipmentId(1L));
+        assertThat(results.get(0).storeId()).isEqualTo(storeId);
+        assertThat(results.get(0).customerId()).isEqualTo(new CustomerId(20L));
+        assertThat(results.get(0).status()).isEqualTo(ShipmentStatus.CREATED);
+
+        assertThat(results.get(1).shipmentId()).isEqualTo(new ShipmentId(2L));
+        assertThat(results.get(1).storeId()).isEqualTo(storeId);
+        assertThat(results.get(1).customerId()).isEqualTo(new CustomerId(21L));
+        assertThat(results.get(1).status()).isEqualTo(ShipmentStatus.SHIPPED);
+
+        verify(shipmentRepository).findByStoreId(storeId);
     }
 }

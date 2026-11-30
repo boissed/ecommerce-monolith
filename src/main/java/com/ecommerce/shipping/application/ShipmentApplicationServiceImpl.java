@@ -1,5 +1,6 @@
 package com.ecommerce.shipping.application;
 
+import com.ecommerce.inventory.domain.StoreId;
 import com.ecommerce.shipping.domain.Shipment;
 import com.ecommerce.shipping.domain.ShipmentRepository;
 import com.ecommerce.shipping.domain.event.ShipmentCreatedEvent;
@@ -13,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -98,5 +100,13 @@ public class ShipmentApplicationServiceImpl implements ShipmentApplicationServic
                 .orElseThrow(() -> new ShipmentNotFoundException(query.shipmentId()));
 
         return ShipmentResponse.from(shipment);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ShipmentResponse> getShipmentsByStore(StoreId storeId) {
+        return shipmentRepository.findByStoreId(storeId).stream()
+                .map(ShipmentResponse::from)
+                .toList();
     }
 }
