@@ -258,4 +258,52 @@ class ShipmentApplicationServiceTest {
         verify(shipmentRepository, never()).save(any());
         verify(eventPublisher, never()).publishEvent(any());
     }
+
+    @Test
+    @DisplayName("Should return ShipmentResponse when shipment exists by ID")
+    void should_get_shipment_by_id() {
+        // Given
+        ShipmentId shipmentId = new ShipmentId(1L);
+        GetShipmentQuery query = new GetShipmentQuery(shipmentId);
+
+        Shipment existingShipment = Shipment.reconstitute(
+                shipmentId,
+                new StoreId(10L),
+                new CustomerId(20L),
+                "123 Main Street, Springfield",
+                ShipmentStatus.CREATED
+        );
+
+        when(shipmentRepository.findById(shipmentId)).thenReturn(Optional.of(existingShipment));
+
+        // When
+        ShipmentResponse response = shipmentService.getShipmentById(query);
+
+        // Then
+        assertThat(response).isNotNull();
+        assertThat(response.shipmentId()).isEqualTo(shipmentId);
+        assertThat(response.storeId()).isEqualTo(new StoreId(10L));
+        assertThat(response.customerId()).isEqualTo(new CustomerId(20L));
+        assertThat(response.deliveryAddress()).isEqualTo("123 Main Street, Springfield");
+        assertThat(response.status()).isEqualTo(ShipmentStatus.CREATED);
+
+        verify(shipmentRepository).findById(shipmentId);
+    }
+
+    @Test
+    @DisplayName("Should throw ShipmentNotFoundException when shipment not found by ID")
+    void should_throw_exception_when_shipment_not_found() {
+        // Given
+        ShipmentId shipmentId = new ShipmentId(999L);
+        GetShipmentQuery query = new GetShipmentQuery(shipmentId);
+
+        when(shipmentRepository.findById(shipmentId)).thenReturn(Optional.empty());
+
+        // When & Then
+        assertThatThrownBy(() -> shipmentService.getShipmentById(query))
+                .isInstanceOf(ShipmentNotFoundException.class)
+                .hasMessageContaining("999");
+
+        verify(shipmentRepository).findById(shipmentId);
+    }
 }

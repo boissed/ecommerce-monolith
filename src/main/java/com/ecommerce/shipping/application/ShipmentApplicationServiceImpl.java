@@ -90,4 +90,13 @@ public class ShipmentApplicationServiceImpl implements ShipmentApplicationServic
 
         return ShipmentResponse.from(savedShipment);
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ShipmentResponse getShipmentById(GetShipmentQuery query) {
+        Shipment shipment = shipmentRepository.findById(query.shipmentId())
+                .orElseThrow(() -> new ShipmentNotFoundException(query.shipmentId()));
+
+        return ShipmentResponse.from(shipment);
+    }
 }

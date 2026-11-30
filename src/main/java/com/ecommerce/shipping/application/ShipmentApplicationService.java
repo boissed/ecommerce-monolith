@@ -5,4 +5,5 @@ public interface ShipmentApplicationService {
     ShipmentResponse shipPackage(ShipPackageCommand command);
     ShipmentResponse trackShipmentInTransit(TrackShipmentInTransitCommand command);
     ShipmentResponse deliverShipment(DeliverShipmentCommand command);
+    ShipmentResponse getShipmentById(GetShipmentQuery query);
 }
