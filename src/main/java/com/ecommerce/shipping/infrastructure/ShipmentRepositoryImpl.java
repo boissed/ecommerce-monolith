@@ -47,7 +47,9 @@ public class ShipmentRepositoryImpl implements ShipmentRepository {
 
     @Override
     public List<Shipment> findByCustomerId(CustomerId customerId) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        return jpaRepository.findByCustomerId(customerId.value()).stream()
+                .map(this::toDomain)
+                .toList();
     }
 
     @Override

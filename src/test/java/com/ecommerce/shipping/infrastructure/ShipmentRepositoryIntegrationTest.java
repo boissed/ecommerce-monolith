@@ -134,4 +134,31 @@ class ShipmentRepositoryIntegrationTest {
         assertThat(emptyResults).isEmpty();
         assertThat(nullResults).isEmpty();
     }
+
+    @Test
+    @DisplayName("should find shipments by customer id")
+    void should_find_shipments_by_customer_id() {
+        // Given
+        CustomerId customerId1 = new CustomerId(1L);
+        CustomerId customerId2 = new CustomerId(2L);
+
+        Shipment shipment1 = shipmentRepository.save(
+                Shipment.create(new StoreId(1L), customerId1, "Address 1, City A")
+        );
+        Shipment shipment2 = shipmentRepository.save(
+                Shipment.create(new StoreId(2L), customerId1, "Address 2, City B")
+        );
+        Shipment shipmentOtherCustomer = shipmentRepository.save(
+                Shipment.create(new StoreId(1L), customerId2, "Address 3, City C")
+        );
+
+        // When
+        List<Shipment> customer1Shipments = shipmentRepository.findByCustomerId(customerId1);
+
+        // Then
+        assertThat(customer1Shipments)
+                .extracting(Shipment::id)
+                .contains(shipment1.id(), shipment2.id())
+                .doesNotContain(shipmentOtherCustomer.id());
+    }
 }
