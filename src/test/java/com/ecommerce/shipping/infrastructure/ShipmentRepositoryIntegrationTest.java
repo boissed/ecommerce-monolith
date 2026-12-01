@@ -53,4 +53,32 @@ class ShipmentRepositoryIntegrationTest {
         assertThat(foundShipment.deliveryAddress()).isEqualTo("123 Shipping Lane, Suite 100, New York, NY");
         assertThat(foundShipment.status()).isEqualTo(ShipmentStatus.CREATED);
     }
+
+    @Test
+    @DisplayName("should update an existing shipment aggregate")
+    void should_update_existing_shipment() {
+        // Arrange
+        Shipment shipment = Shipment.create(
+                new StoreId(10L),
+                new CustomerId(200L),
+                "123 Shipping Lane, Suite 100, New York, NY"
+        );
+        Shipment savedShipment = shipmentRepository.save(shipment);
+
+        savedShipment.markAsShipped();
+        savedShipment.markAsInTransit();
+
+        // Act
+        Shipment updatedShipment = shipmentRepository.save(savedShipment);
+
+        // Assert
+        assertThat(updatedShipment.id()).isEqualTo(savedShipment.id());
+        assertThat(updatedShipment.status()).isEqualTo(ShipmentStatus.IN_TRANSIT);
+
+        Optional<Shipment> foundShipmentOpt = shipmentRepository.findById(savedShipment.id());
+        assertThat(foundShipmentOpt).isPresent();
+        Shipment foundShipment = foundShipmentOpt.get();
+        assertThat(foundShipment.id()).isEqualTo(savedShipment.id());
+        assertThat(foundShipment.status()).isEqualTo(ShipmentStatus.IN_TRANSIT);
+    }
 }
