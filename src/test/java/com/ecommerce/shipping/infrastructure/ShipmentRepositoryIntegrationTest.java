@@ -3,6 +3,7 @@ package com.ecommerce.shipping.infrastructure;
 import com.ecommerce.inventory.domain.StoreId;
 import com.ecommerce.shared.domain.CustomerId;
 import com.ecommerce.shipping.domain.Shipment;
+import com.ecommerce.shipping.domain.ShipmentId;
 import com.ecommerce.shipping.domain.ShipmentRepository;
 import com.ecommerce.shipping.domain.ShipmentStatus;
 import org.junit.jupiter.api.DisplayName;
@@ -80,5 +81,17 @@ class ShipmentRepositoryIntegrationTest {
         Shipment foundShipment = foundShipmentOpt.get();
         assertThat(foundShipment.id()).isEqualTo(savedShipment.id());
         assertThat(foundShipment.status()).isEqualTo(ShipmentStatus.IN_TRANSIT);
+    }
+
+    @Test
+    @DisplayName("should return empty optional when shipment is not found by id")
+    void should_return_empty_when_shipment_not_found_by_id() {
+        // Act
+        Optional<Shipment> notFoundById = shipmentRepository.findById(new ShipmentId(999999L));
+        Optional<Shipment> notFoundByNull = shipmentRepository.findById(null);
+
+        // Assert
+        assertThat(notFoundById).isEmpty();
+        assertThat(notFoundByNull).isEmpty();
     }
 }

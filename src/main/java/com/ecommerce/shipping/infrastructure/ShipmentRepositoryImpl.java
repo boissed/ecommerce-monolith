@@ -29,6 +29,9 @@ public class ShipmentRepositoryImpl implements ShipmentRepository {
 
     @Override
     public Optional<Shipment> findById(ShipmentId id) {
+        if (id == null || id.value() == null) {
+            return Optional.empty();
+        }
         return jpaRepository.findById(id.value()).map(this::toDomain);
     }
 
