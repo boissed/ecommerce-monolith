@@ -115,7 +115,7 @@ The Shipping Infrastructure Layer provides persistence implementations for the S
 | :--- | :---: | :--- | :--- |
 | **Category 1: Infrastructure Persistence & Mapping** | | | |
 | 1.1 - Save and Reconstitute Shipment | 🟢 Done | ✅ `should_save_and_reconstitute_shipment()`<br>✅ `should_update_existing_shipment()`<br>✅ `should_return_empty_when_shipment_not_found_by_id()` | `ShipmentRepositoryImpl.save(...)`<br>`ShipmentRepositoryImpl.findById(...)` |
-| 1.2 - Find by Store ID | 🟡 In Progress | ✅ `should_find_shipments_by_store_id()`<br>⬜ `should_return_empty_list_when_no_shipments_found_for_store_id()` | `ShipmentRepositoryImpl.findByStoreId(...)` |
+| 1.2 - Find by Store ID | 🟢 Done | ✅ `should_find_shipments_by_store_id()`<br>✅ `should_return_empty_list_when_no_shipments_found_for_store_id()` | `ShipmentRepositoryImpl.findByStoreId(...)` |
 | 1.3 - Find by Customer ID | 🔴 TODO | ⬜ `should_find_shipments_by_customer_id()`<br>⬜ `should_return_empty_list_when_no_shipments_found_for_customer_id()` | `ShipmentRepositoryImpl.findByCustomerId(...)` |
 | 1.4 - Find by Status | 🔴 TODO | ⬜ `should_find_shipments_by_status()`<br>⬜ `should_return_empty_list_when_no_shipments_found_for_status()` | `ShipmentRepositoryImpl.findByStatus(...)` |
 
