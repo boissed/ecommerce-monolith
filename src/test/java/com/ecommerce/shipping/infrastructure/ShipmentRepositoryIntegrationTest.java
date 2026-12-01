@@ -13,6 +13,7 @@ import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.context.annotation.Import;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -28,20 +29,20 @@ class ShipmentRepositoryIntegrationTest {
     @Test
     @DisplayName("should save and reconstitute a new shipment aggregate")
     void should_save_and_reconstitute_shipment() {
-        // Arrange
+        // Given
         Shipment shipment = Shipment.create(
-                new StoreId(10L),
-                new CustomerId(200L),
+                new StoreId(1L),
+                new CustomerId(1L),
                 "123 Shipping Lane, Suite 100, New York, NY"
         );
 
-        // Act
+        // When
         Shipment savedShipment = shipmentRepository.save(shipment);
 
-        // Assert
+        // Then
         assertThat(savedShipment.id()).isNotNull();
-        assertThat(savedShipment.storeId()).isEqualTo(new StoreId(10L));
-        assertThat(savedShipment.customerId()).isEqualTo(new CustomerId(200L));
+        assertThat(savedShipment.storeId()).isEqualTo(new StoreId(1L));
+        assertThat(savedShipment.customerId()).isEqualTo(new CustomerId(1L));
         assertThat(savedShipment.deliveryAddress()).isEqualTo("123 Shipping Lane, Suite 100, New York, NY");
         assertThat(savedShipment.status()).isEqualTo(ShipmentStatus.CREATED);
 
@@ -49,8 +50,8 @@ class ShipmentRepositoryIntegrationTest {
         assertThat(foundShipmentOpt).isPresent();
         Shipment foundShipment = foundShipmentOpt.get();
         assertThat(foundShipment.id()).isEqualTo(savedShipment.id());
-        assertThat(foundShipment.storeId()).isEqualTo(new StoreId(10L));
-        assertThat(foundShipment.customerId()).isEqualTo(new CustomerId(200L));
+        assertThat(foundShipment.storeId()).isEqualTo(new StoreId(1L));
+        assertThat(foundShipment.customerId()).isEqualTo(new CustomerId(1L));
         assertThat(foundShipment.deliveryAddress()).isEqualTo("123 Shipping Lane, Suite 100, New York, NY");
         assertThat(foundShipment.status()).isEqualTo(ShipmentStatus.CREATED);
     }
@@ -58,10 +59,10 @@ class ShipmentRepositoryIntegrationTest {
     @Test
     @DisplayName("should update an existing shipment aggregate")
     void should_update_existing_shipment() {
-        // Arrange
+        // Given
         Shipment shipment = Shipment.create(
-                new StoreId(10L),
-                new CustomerId(200L),
+                new StoreId(1L),
+                new CustomerId(1L),
                 "123 Shipping Lane, Suite 100, New York, NY"
         );
         Shipment savedShipment = shipmentRepository.save(shipment);
@@ -69,10 +70,10 @@ class ShipmentRepositoryIntegrationTest {
         savedShipment.markAsShipped();
         savedShipment.markAsInTransit();
 
-        // Act
+        // When
         Shipment updatedShipment = shipmentRepository.save(savedShipment);
 
-        // Assert
+        // Then
         assertThat(updatedShipment.id()).isEqualTo(savedShipment.id());
         assertThat(updatedShipment.status()).isEqualTo(ShipmentStatus.IN_TRANSIT);
 
@@ -86,12 +87,39 @@ class ShipmentRepositoryIntegrationTest {
     @Test
     @DisplayName("should return empty optional when shipment is not found by id")
     void should_return_empty_when_shipment_not_found_by_id() {
-        // Act
+        // When
         Optional<Shipment> notFoundById = shipmentRepository.findById(new ShipmentId(999999L));
         Optional<Shipment> notFoundByNull = shipmentRepository.findById(null);
 
-        // Assert
+        // Then
         assertThat(notFoundById).isEmpty();
         assertThat(notFoundByNull).isEmpty();
+    }
+
+    @Test
+    @DisplayName("should find shipments by store id")
+    void should_find_shipments_by_store_id() {
+        // Given
+        StoreId storeId1 = new StoreId(1L);
+        StoreId storeId2 = new StoreId(2L);
+
+        Shipment shipment1 = shipmentRepository.save(
+                Shipment.create(storeId1, new CustomerId(1L), "Address 1, City A")
+        );
+        Shipment shipment2 = shipmentRepository.save(
+                Shipment.create(storeId1, new CustomerId(2L), "Address 2, City B")
+        );
+        Shipment shipmentOtherStore = shipmentRepository.save(
+                Shipment.create(storeId2, new CustomerId(1L), "Address 3, City C")
+        );
+
+        // When
+        List<Shipment> store1Shipments = shipmentRepository.findByStoreId(storeId1);
+
+        // Then
+        assertThat(store1Shipments)
+                .extracting(Shipment::id)
+                .contains(shipment1.id(), shipment2.id())
+                .doesNotContain(shipmentOtherStore.id());
     }
 }
