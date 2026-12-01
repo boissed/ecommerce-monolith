@@ -57,6 +57,9 @@ public class ShipmentRepositoryImpl implements ShipmentRepository {
 
     @Override
     public List<Shipment> findByStatus(ShipmentStatus status) {
+        if (status == null) {
+            return List.of();
+        }
         String statusString = toDbStatus(status);
         return jpaRepository.findByStatus(statusString).stream()
                 .map(this::toDomain)

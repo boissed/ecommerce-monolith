@@ -198,4 +198,14 @@ class ShipmentRepositoryIntegrationTest {
                 .contains(inTransitShipment.id())
                 .doesNotContain(createdShipment.id());
     }
+
+    @Test
+    @DisplayName("should return empty list when status is null")
+    void should_return_empty_list_when_no_shipments_found_for_status() {
+        // When
+        List<Shipment> nullResults = shipmentRepository.findByStatus(null);
+
+        // Then
+        assertThat(nullResults).isEmpty();
+    }
 }
