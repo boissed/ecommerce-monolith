@@ -173,4 +173,29 @@ class ShipmentRepositoryIntegrationTest {
         assertThat(emptyResults).isEmpty();
         assertThat(nullResults).isEmpty();
     }
+
+    @Test
+    @DisplayName("should find shipments by status")
+    void should_find_shipments_by_status() {
+        // Given
+        Shipment createdShipment = shipmentRepository.save(
+                Shipment.create(new StoreId(1L), new CustomerId(1L), "Address 1, City A")
+        );
+
+        Shipment inTransitShipment = shipmentRepository.save(
+                Shipment.create(new StoreId(1L), new CustomerId(2L), "Address 2, City B")
+        );
+        inTransitShipment.markAsShipped();
+        inTransitShipment.markAsInTransit();
+        shipmentRepository.save(inTransitShipment);
+
+        // When
+        List<Shipment> inTransitShipments = shipmentRepository.findByStatus(ShipmentStatus.IN_TRANSIT);
+
+        // Then
+        assertThat(inTransitShipments)
+                .extracting(Shipment::id)
+                .contains(inTransitShipment.id())
+                .doesNotContain(createdShipment.id());
+    }
 }
