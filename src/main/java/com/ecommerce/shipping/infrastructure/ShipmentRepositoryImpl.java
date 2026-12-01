@@ -47,6 +47,9 @@ public class ShipmentRepositoryImpl implements ShipmentRepository {
 
     @Override
     public List<Shipment> findByCustomerId(CustomerId customerId) {
+        if (customerId == null || customerId.value() == null) {
+            return List.of();
+        }
         return jpaRepository.findByCustomerId(customerId.value()).stream()
                 .map(this::toDomain)
                 .toList();

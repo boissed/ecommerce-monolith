@@ -161,4 +161,16 @@ class ShipmentRepositoryIntegrationTest {
                 .contains(shipment1.id(), shipment2.id())
                 .doesNotContain(shipmentOtherCustomer.id());
     }
+
+    @Test
+    @DisplayName("should return empty list when no shipments found for customer id or when customer id is null")
+    void should_return_empty_list_when_no_shipments_found_for_customer_id() {
+        // When
+        List<Shipment> emptyResults = shipmentRepository.findByCustomerId(new CustomerId(999999L));
+        List<Shipment> nullResults = shipmentRepository.findByCustomerId(null);
+
+        // Then
+        assertThat(emptyResults).isEmpty();
+        assertThat(nullResults).isEmpty();
+    }
 }
