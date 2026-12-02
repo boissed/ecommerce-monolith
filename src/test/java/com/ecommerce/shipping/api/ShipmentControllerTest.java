@@ -299,5 +299,23 @@ class ShipmentControllerTest {
 
             verify(shipmentApplicationService).deliverShipment(new DeliverShipmentCommand(new ShipmentId(nonExistentId)));
         }
+
+        @Test
+        @DisplayName("API-1.4: should return 409 Conflict when delivering from invalid state")
+        void should_return_conflict_when_delivering_from_invalid_state() throws Exception {
+            // Given
+            Long shipmentId = 1L;
+            when(shipmentApplicationService.deliverShipment(new DeliverShipmentCommand(new ShipmentId(shipmentId))))
+                    .thenThrow(new IllegalShipmentStateException("Cannot deliver shipment in status: SHIPPED"));
+
+            // When & Then
+            mockMvc.perform(put("/api/shipments/{id}/deliver", shipmentId))
+                    .andExpect(status().isConflict())
+                    .andExpect(jsonPath("$.status").value(409))
+                    .andExpect(jsonPath("$.title").value("Conflict"))
+                    .andExpect(jsonPath("$.detail").value("Cannot deliver shipment in status: SHIPPED"));
+
+            verify(shipmentApplicationService).deliverShipment(new DeliverShipmentCommand(new ShipmentId(shipmentId)));
+        }
     }
 }
