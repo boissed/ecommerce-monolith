@@ -3,12 +3,16 @@ package com.ecommerce.shipping.api;
 import com.ecommerce.inventory.domain.StoreId;
 import com.ecommerce.shared.domain.CustomerId;
 import com.ecommerce.shipping.application.CreateShipmentCommand;
+import com.ecommerce.shipping.application.ShipPackageCommand;
 import com.ecommerce.shipping.application.ShipmentApplicationService;
 import com.ecommerce.shipping.application.ShipmentResponse;
+import com.ecommerce.shipping.domain.ShipmentId;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -32,5 +36,11 @@ public class ShipmentController {
         ShipmentResponse response = shipmentApplicationService.createShipment(command);
         URI location = URI.create("/api/shipments/" + response.shipmentId().value());
         return ResponseEntity.created(location).body(response);
+    }
+
+    @PutMapping("/{id}/ship")
+    public ResponseEntity<ShipmentResponse> shipPackage(@PathVariable Long id) {
+        ShipmentResponse response = shipmentApplicationService.shipPackage(new ShipPackageCommand(new ShipmentId(id)));
+        return ResponseEntity.ok(response);
     }
 }

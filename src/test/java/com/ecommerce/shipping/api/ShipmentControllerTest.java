@@ -4,6 +4,7 @@ import com.ecommerce.inventory.domain.StoreId;
 import com.ecommerce.shared.api.GlobalExceptionHandler;
 import com.ecommerce.shared.domain.CustomerId;
 import com.ecommerce.shipping.application.CreateShipmentCommand;
+import com.ecommerce.shipping.application.ShipPackageCommand;
 import com.ecommerce.shipping.application.ShipmentApplicationService;
 import com.ecommerce.shipping.application.ShipmentResponse;
 import com.ecommerce.shipping.domain.ShipmentId;
@@ -23,6 +24,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -112,6 +114,36 @@ class ShipmentControllerTest {
                     .andExpect(jsonPath("$.errors.deliveryAddress").value("Delivery address is required"));
 
             verify(shipmentApplicationService, never()).createShipment(any());
+        }
+    }
+
+    @Nested
+    @DisplayName("PUT /api/shipments/{id}/ship - Mark Shipment as Shipped")
+    class ShipPackageTests {
+
+        @Test
+        @DisplayName("API-1.2: should mark shipment as shipped and return 200 OK")
+        void should_mark_shipment_as_shipped() throws Exception {
+            // Given
+            Long shipmentId = 1L;
+            ShipmentResponse response = new ShipmentResponse(
+                    new ShipmentId(shipmentId),
+                    new StoreId(10L),
+                    new CustomerId(100L),
+                    "123 Main St, Springfield, OR",
+                    ShipmentStatus.SHIPPED
+            );
+
+            when(shipmentApplicationService.shipPackage(new ShipPackageCommand(new ShipmentId(shipmentId))))
+                    .thenReturn(response);
+
+            // When & Then
+            mockMvc.perform(put("/api/shipments/{id}/ship", shipmentId))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.shipmentId.value").value(shipmentId))
+                    .andExpect(jsonPath("$.status").value("SHIPPED"));
+
+            verify(shipmentApplicationService).shipPackage(new ShipPackageCommand(new ShipmentId(shipmentId)));
         }
     }
 }
