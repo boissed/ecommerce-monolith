@@ -356,5 +356,23 @@ class ShipmentControllerTest {
 
             verify(shipmentApplicationService).getShipmentById(new GetShipmentQuery(new ShipmentId(shipmentId)));
         }
+
+        @Test
+        @DisplayName("API-2.1: should return 404 Not Found when shipment not found by id")
+        void should_return_not_found_when_shipment_not_found_by_id() throws Exception {
+            // Given
+            Long nonExistentId = 999L;
+            when(shipmentApplicationService.getShipmentById(new GetShipmentQuery(new ShipmentId(nonExistentId))))
+                    .thenThrow(new ShipmentNotFoundException(new ShipmentId(nonExistentId)));
+
+            // When & Then
+            mockMvc.perform(get("/api/shipments/{id}", nonExistentId))
+                    .andExpect(status().isNotFound())
+                    .andExpect(jsonPath("$.status").value(404))
+                    .andExpect(jsonPath("$.title").value("Not Found"))
+                    .andExpect(jsonPath("$.detail").value(String.format("Shipment not found with id: %d", nonExistentId)));
+
+            verify(shipmentApplicationService).getShipmentById(new GetShipmentQuery(new ShipmentId(nonExistentId)));
+        }
     }
 }

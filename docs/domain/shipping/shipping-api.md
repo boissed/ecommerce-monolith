@@ -276,7 +276,7 @@ The Shipping API Layer exposes RESTful HTTP endpoints for creating new shipments
 | 1.3 - Mark as In-Transit | 🟢 Done | ✅ `should_mark_shipment_as_in_transit()`<br>✅ `should_return_not_found_when_tracking_in_transit_for_non_existent_shipment()`<br>✅ `should_return_conflict_when_tracking_in_transit_from_invalid_state()` | `ShipmentController.trackShipmentInTransit(...)` |
 | 1.4 - Mark as Delivered | 🟢 Done | ✅ `should_mark_shipment_as_delivered()`<br>✅ `should_return_not_found_when_delivering_non_existent_shipment()`<br>✅ `should_return_conflict_when_delivering_from_invalid_state()` | `ShipmentController.deliverShipment(...)` |
 | **Category 2: Query Endpoints** | | | |
-| 2.1 - Get Shipment by ID | 🟡 In Progress | ✅ `should_get_shipment_by_id()`<br>⬜ `should_return_not_found_when_shipment_not_found_by_id()` | `ShipmentController.getShipmentById(...)` |
+| 2.1 - Get Shipment by ID | 🟢 Done | ✅ `should_get_shipment_by_id()`<br>✅ `should_return_not_found_when_shipment_not_found_by_id()` | `ShipmentController.getShipmentById(...)` |
 | 2.2 - List Shipments by Store ID | 🔴 TODO | ⬜ `should_list_shipments_by_store_id()` | `ShipmentController.getShipments(...)` |
 | 2.3 - List Shipments by Customer ID | 🔴 TODO | ⬜ `should_list_shipments_by_customer_id()` | `ShipmentController.getShipments(...)` |
 | 2.4 - List Shipments by Status | 🔴 TODO | ⬜ `should_list_shipments_by_status()` | `ShipmentController.getShipments(...)` |
