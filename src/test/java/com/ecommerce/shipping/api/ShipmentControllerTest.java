@@ -232,5 +232,23 @@ class ShipmentControllerTest {
 
             verify(shipmentApplicationService).trackShipmentInTransit(new TrackShipmentInTransitCommand(new ShipmentId(nonExistentId)));
         }
+
+        @Test
+        @DisplayName("API-1.3: should return 409 Conflict when tracking in-transit from invalid state")
+        void should_return_conflict_when_tracking_in_transit_from_invalid_state() throws Exception {
+            // Given
+            Long shipmentId = 1L;
+            when(shipmentApplicationService.trackShipmentInTransit(new TrackShipmentInTransitCommand(new ShipmentId(shipmentId))))
+                    .thenThrow(new IllegalShipmentStateException("Cannot set in-transit for shipment in status: CREATED"));
+
+            // When & Then
+            mockMvc.perform(put("/api/shipments/{id}/in-transit", shipmentId))
+                    .andExpect(status().isConflict())
+                    .andExpect(jsonPath("$.status").value(409))
+                    .andExpect(jsonPath("$.title").value("Conflict"))
+                    .andExpect(jsonPath("$.detail").value("Cannot set in-transit for shipment in status: CREATED"));
+
+            verify(shipmentApplicationService).trackShipmentInTransit(new TrackShipmentInTransitCommand(new ShipmentId(shipmentId)));
+        }
     }
 }
