@@ -271,7 +271,7 @@ The Shipping API Layer exposes RESTful HTTP endpoints for creating new shipments
 | Rule | Status | Test Case | Target / Implementation |
 | :--- | :---: | :--- | :--- |
 | **Category 1: Command Endpoints** | | | |
-| 1.1 - Create Shipment | 🟡 In Progress | ✅ `should_create_shipment()`<br>⬜ `should_return_bad_request_when_create_shipment_request_invalid()` | `ShipmentController.createShipment(...)` |
+| 1.1 - Create Shipment | 🟢 Done | ✅ `should_create_shipment()`<br>✅ `should_return_bad_request_when_create_shipment_request_invalid()` | `ShipmentController.createShipment(...)` |
 | 1.2 - Mark as Shipped | 🔴 TODO | ⬜ `should_mark_shipment_as_shipped()`<br>⬜ `should_return_not_found_when_shipping_non_existent_shipment()`<br>⬜ `should_return_conflict_when_shipping_from_invalid_state()` | `ShipmentController.shipPackage(...)` |
 | 1.3 - Mark as In-Transit | 🔴 TODO | ⬜ `should_mark_shipment_as_in_transit()`<br>⬜ `should_return_not_found_when_tracking_in_transit_for_non_existent_shipment()`<br>⬜ `should_return_conflict_when_tracking_in_transit_from_invalid_state()` | `ShipmentController.trackShipmentInTransit(...)` |
 | 1.4 - Mark as Delivered | 🔴 TODO | ⬜ `should_mark_shipment_as_delivered()`<br>⬜ `should_return_not_found_when_delivering_non_existent_shipment()`<br>⬜ `should_return_conflict_when_delivering_from_invalid_state()` | `ShipmentController.deliverShipment(...)` |

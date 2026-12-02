@@ -19,6 +19,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -85,6 +86,32 @@ class ShipmentControllerTest {
                     new CustomerId(customerId),
                     deliveryAddress
             ));
+        }
+
+        @Test
+        @DisplayName("API-1.1: should return 400 Bad Request when create shipment request is invalid")
+        void should_return_bad_request_when_create_shipment_request_invalid() throws Exception {
+            // Given
+            String invalidRequestJson = """
+                    {
+                        "storeId": null,
+                        "customerId": null,
+                        "deliveryAddress": ""
+                    }
+                    """;
+
+            // When & Then
+            mockMvc.perform(post("/api/shipments")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(invalidRequestJson))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.status").value(400))
+                    .andExpect(jsonPath("$.title").value("Bad Request"))
+                    .andExpect(jsonPath("$.errors.storeId").value("Store ID is required"))
+                    .andExpect(jsonPath("$.errors.customerId").value("Customer ID is required"))
+                    .andExpect(jsonPath("$.errors.deliveryAddress").value("Delivery address is required"));
+
+            verify(shipmentApplicationService, never()).createShipment(any());
         }
     }
 }
