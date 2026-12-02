@@ -453,5 +453,40 @@ class ShipmentControllerTest {
 
             verify(shipmentApplicationService).getShipmentsByCustomer(new CustomerId(customerId));
         }
+
+        @Test
+        @DisplayName("API-2.4: should return 200 OK with shipments matching status")
+        void should_list_shipments_by_status() throws Exception {
+            // Given
+            ShipmentResponse s1 = new ShipmentResponse(
+                    new ShipmentId(1L),
+                    new StoreId(10L),
+                    new CustomerId(100L),
+                    "123 Main St, Springfield, OR",
+                    ShipmentStatus.SHIPPED
+            );
+            ShipmentResponse s2 = new ShipmentResponse(
+                    new ShipmentId(2L),
+                    new StoreId(20L),
+                    new CustomerId(101L),
+                    "456 Oak St, Springfield, OR",
+                    ShipmentStatus.SHIPPED
+            );
+
+            when(shipmentApplicationService.getShipmentsByStatus(ShipmentStatus.SHIPPED))
+                    .thenReturn(List.of(s1, s2));
+
+            // When & Then
+            mockMvc.perform(get("/api/shipments")
+                            .param("status", "SHIPPED"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.length()").value(2))
+                    .andExpect(jsonPath("$[0].shipmentId.value").value(1L))
+                    .andExpect(jsonPath("$[0].status").value("SHIPPED"))
+                    .andExpect(jsonPath("$[1].shipmentId.value").value(2L))
+                    .andExpect(jsonPath("$[1].status").value("SHIPPED"));
+
+            verify(shipmentApplicationService).getShipmentsByStatus(ShipmentStatus.SHIPPED);
+        }
     }
 }
