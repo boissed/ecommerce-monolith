@@ -1,0 +1,36 @@
+package com.ecommerce.shipping.api;
+
+import com.ecommerce.inventory.domain.StoreId;
+import com.ecommerce.shared.domain.CustomerId;
+import com.ecommerce.shipping.application.CreateShipmentCommand;
+import com.ecommerce.shipping.application.ShipmentApplicationService;
+import com.ecommerce.shipping.application.ShipmentResponse;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.net.URI;
+
+@RestController
+@RequestMapping("/api/shipments")
+@RequiredArgsConstructor
+public class ShipmentController {
+
+    private final ShipmentApplicationService shipmentApplicationService;
+
+    @PostMapping
+    public ResponseEntity<ShipmentResponse> createShipment(@Valid @RequestBody CreateShipmentRequest request) {
+        CreateShipmentCommand command = new CreateShipmentCommand(
+                new StoreId(request.storeId()),
+                new CustomerId(request.customerId()),
+                request.deliveryAddress()
+        );
+        ShipmentResponse response = shipmentApplicationService.createShipment(command);
+        URI location = URI.create("/api/shipments/" + response.shipmentId().value());
+        return ResponseEntity.created(location).body(response);
+    }
+}
