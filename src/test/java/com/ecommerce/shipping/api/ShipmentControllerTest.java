@@ -9,6 +9,7 @@ import com.ecommerce.shipping.application.ShipmentApplicationService;
 import com.ecommerce.shipping.application.ShipmentResponse;
 import com.ecommerce.shipping.domain.ShipmentId;
 import com.ecommerce.shipping.domain.ShipmentStatus;
+import com.ecommerce.shipping.domain.exception.ShipmentNotFoundException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -144,6 +145,24 @@ class ShipmentControllerTest {
                     .andExpect(jsonPath("$.status").value("SHIPPED"));
 
             verify(shipmentApplicationService).shipPackage(new ShipPackageCommand(new ShipmentId(shipmentId)));
+        }
+
+        @Test
+        @DisplayName("API-1.2: should return 404 Not Found when shipping non-existent shipment")
+        void should_return_not_found_when_shipping_non_existent_shipment() throws Exception {
+            // Given
+            Long nonExistentId = 999L;
+            when(shipmentApplicationService.shipPackage(new ShipPackageCommand(new ShipmentId(nonExistentId))))
+                    .thenThrow(new ShipmentNotFoundException(new ShipmentId(nonExistentId)));
+
+            // When & Then
+            mockMvc.perform(put("/api/shipments/{id}/ship", nonExistentId))
+                    .andExpect(status().isNotFound())
+                    .andExpect(jsonPath("$.status").value(404))
+                    .andExpect(jsonPath("$.title").value("Not Found"))
+                    .andExpect(jsonPath("$.detail").value(String.format("Shipment not found with id: %d", nonExistentId)));
+
+            verify(shipmentApplicationService).shipPackage(new ShipPackageCommand(new ShipmentId(nonExistentId)));
         }
     }
 }

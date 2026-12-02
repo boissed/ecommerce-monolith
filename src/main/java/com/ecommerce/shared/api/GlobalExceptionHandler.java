@@ -13,6 +13,7 @@ import com.ecommerce.order.domain.exception.OrderNotFoundException;
 import com.ecommerce.order.domain.exception.OrderStateException;
 import com.ecommerce.product.domain.exception.ProductNotFoundException;
 import com.ecommerce.product.domain.exception.ProductValidationException;
+import com.ecommerce.shipping.domain.exception.ShipmentNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.validation.FieldError;
@@ -48,6 +49,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ProductValidationException.class)
     public ProblemDetail handleProductValidationException(ProductValidationException ex) {
         return buildProblemDetail(HttpStatus.BAD_REQUEST, "Bad Request", ex.getMessage());
+    }
+
+    @ExceptionHandler(ShipmentNotFoundException.class)
+    public ProblemDetail handleShipmentNotFoundException(ShipmentNotFoundException ex) {
+        return buildProblemDetail(HttpStatus.NOT_FOUND, "Not Found", ex.getMessage());
     }
 
     @ExceptionHandler(OrderAccessDeniedException.class)
