@@ -4,6 +4,7 @@ import com.ecommerce.inventory.domain.StoreId;
 import com.ecommerce.shared.domain.CustomerId;
 import com.ecommerce.shipping.application.CreateShipmentCommand;
 import com.ecommerce.shipping.application.DeliverShipmentCommand;
+import com.ecommerce.shipping.application.GetShipmentQuery;
 import com.ecommerce.shipping.application.ShipPackageCommand;
 import com.ecommerce.shipping.application.ShipmentApplicationService;
 import com.ecommerce.shipping.application.ShipmentResponse;
@@ -12,6 +13,7 @@ import com.ecommerce.shipping.domain.ShipmentId;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -55,6 +57,12 @@ public class ShipmentController {
     @PutMapping("/{id}/deliver")
     public ResponseEntity<ShipmentResponse> deliverShipment(@PathVariable Long id) {
         ShipmentResponse response = shipmentApplicationService.deliverShipment(new DeliverShipmentCommand(new ShipmentId(id)));
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<ShipmentResponse> getShipmentById(@PathVariable Long id) {
+        ShipmentResponse response = shipmentApplicationService.getShipmentById(new GetShipmentQuery(new ShipmentId(id)));
         return ResponseEntity.ok(response);
     }
 }

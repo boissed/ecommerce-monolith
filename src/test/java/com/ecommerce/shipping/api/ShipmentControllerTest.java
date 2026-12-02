@@ -5,6 +5,7 @@ import com.ecommerce.shared.api.GlobalExceptionHandler;
 import com.ecommerce.shared.domain.CustomerId;
 import com.ecommerce.shipping.application.CreateShipmentCommand;
 import com.ecommerce.shipping.application.DeliverShipmentCommand;
+import com.ecommerce.shipping.application.GetShipmentQuery;
 import com.ecommerce.shipping.application.ShipPackageCommand;
 import com.ecommerce.shipping.application.ShipmentApplicationService;
 import com.ecommerce.shipping.application.ShipmentResponse;
@@ -27,6 +28,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -316,6 +318,43 @@ class ShipmentControllerTest {
                     .andExpect(jsonPath("$.detail").value("Cannot deliver shipment in status: SHIPPED"));
 
             verify(shipmentApplicationService).deliverShipment(new DeliverShipmentCommand(new ShipmentId(shipmentId)));
+        }
+    }
+
+    @Nested
+    @DisplayName("GET /api/shipments/{id} - Get Shipment by ID")
+    class GetShipmentByIdTests {
+
+        @Test
+        @DisplayName("API-2.1: should return 200 OK and shipment details when shipment exists")
+        void should_get_shipment_by_id() throws Exception {
+            // Given
+            Long shipmentId = 1L;
+            Long storeId = 10L;
+            Long customerId = 100L;
+            String deliveryAddress = "123 Main St, Springfield, OR";
+
+            ShipmentResponse response = new ShipmentResponse(
+                    new ShipmentId(shipmentId),
+                    new StoreId(storeId),
+                    new CustomerId(customerId),
+                    deliveryAddress,
+                    ShipmentStatus.CREATED
+            );
+
+            when(shipmentApplicationService.getShipmentById(new GetShipmentQuery(new ShipmentId(shipmentId))))
+                    .thenReturn(response);
+
+            // When & Then
+            mockMvc.perform(get("/api/shipments/{id}", shipmentId))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.shipmentId.value").value(shipmentId))
+                    .andExpect(jsonPath("$.storeId.value").value(storeId))
+                    .andExpect(jsonPath("$.customerId.value").value(customerId))
+                    .andExpect(jsonPath("$.deliveryAddress").value(deliveryAddress))
+                    .andExpect(jsonPath("$.status").value("CREATED"));
+
+            verify(shipmentApplicationService).getShipmentById(new GetShipmentQuery(new ShipmentId(shipmentId)));
         }
     }
 }
