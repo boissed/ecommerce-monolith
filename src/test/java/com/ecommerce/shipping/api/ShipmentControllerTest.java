@@ -214,5 +214,23 @@ class ShipmentControllerTest {
 
             verify(shipmentApplicationService).trackShipmentInTransit(new TrackShipmentInTransitCommand(new ShipmentId(shipmentId)));
         }
+
+        @Test
+        @DisplayName("API-1.3: should return 404 Not Found when tracking in-transit for non-existent shipment")
+        void should_return_not_found_when_tracking_in_transit_for_non_existent_shipment() throws Exception {
+            // Given
+            Long nonExistentId = 999L;
+            when(shipmentApplicationService.trackShipmentInTransit(new TrackShipmentInTransitCommand(new ShipmentId(nonExistentId))))
+                    .thenThrow(new ShipmentNotFoundException(new ShipmentId(nonExistentId)));
+
+            // When & Then
+            mockMvc.perform(put("/api/shipments/{id}/in-transit", nonExistentId))
+                    .andExpect(status().isNotFound())
+                    .andExpect(jsonPath("$.status").value(404))
+                    .andExpect(jsonPath("$.title").value("Not Found"))
+                    .andExpect(jsonPath("$.detail").value(String.format("Shipment not found with id: %d", nonExistentId)));
+
+            verify(shipmentApplicationService).trackShipmentInTransit(new TrackShipmentInTransitCommand(new ShipmentId(nonExistentId)));
+        }
     }
 }
