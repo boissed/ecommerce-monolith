@@ -24,6 +24,8 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.util.List;
+
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -373,6 +375,47 @@ class ShipmentControllerTest {
                     .andExpect(jsonPath("$.detail").value(String.format("Shipment not found with id: %d", nonExistentId)));
 
             verify(shipmentApplicationService).getShipmentById(new GetShipmentQuery(new ShipmentId(nonExistentId)));
+        }
+    }
+
+    @Nested
+    @DisplayName("GET /api/shipments - Query Shipments")
+    class QueryShipmentsTests {
+
+        @Test
+        @DisplayName("API-2.2: should return 200 OK with shipments matching storeId")
+        void should_list_shipments_by_store_id() throws Exception {
+            // Given
+            Long storeId = 10L;
+            ShipmentResponse s1 = new ShipmentResponse(
+                    new ShipmentId(1L),
+                    new StoreId(storeId),
+                    new CustomerId(100L),
+                    "123 Main St, Springfield, OR",
+                    ShipmentStatus.CREATED
+            );
+            ShipmentResponse s2 = new ShipmentResponse(
+                    new ShipmentId(2L),
+                    new StoreId(storeId),
+                    new CustomerId(101L),
+                    "456 Oak St, Springfield, OR",
+                    ShipmentStatus.SHIPPED
+            );
+
+            when(shipmentApplicationService.getShipmentsByStore(new StoreId(storeId)))
+                    .thenReturn(List.of(s1, s2));
+
+            // When & Then
+            mockMvc.perform(get("/api/shipments")
+                            .param("storeId", storeId.toString()))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.length()").value(2))
+                    .andExpect(jsonPath("$[0].shipmentId.value").value(1L))
+                    .andExpect(jsonPath("$[0].storeId.value").value(storeId))
+                    .andExpect(jsonPath("$[1].shipmentId.value").value(2L))
+                    .andExpect(jsonPath("$[1].storeId.value").value(storeId));
+
+            verify(shipmentApplicationService).getShipmentsByStore(new StoreId(storeId));
         }
     }
 }

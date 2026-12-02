@@ -10,6 +10,7 @@ import com.ecommerce.shipping.application.ShipmentApplicationService;
 import com.ecommerce.shipping.application.ShipmentResponse;
 import com.ecommerce.shipping.application.TrackShipmentInTransitCommand;
 import com.ecommerce.shipping.domain.ShipmentId;
+import com.ecommerce.shipping.domain.ShipmentStatus;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -19,9 +20,11 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.net.URI;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/shipments")
@@ -64,5 +67,23 @@ public class ShipmentController {
     public ResponseEntity<ShipmentResponse> getShipmentById(@PathVariable Long id) {
         ShipmentResponse response = shipmentApplicationService.getShipmentById(new GetShipmentQuery(new ShipmentId(id)));
         return ResponseEntity.ok(response);
+    }
+
+    @GetMapping
+    public ResponseEntity<List<ShipmentResponse>> getShipments(
+            @RequestParam(required = false) Long storeId,
+            @RequestParam(required = false) Long customerId,
+            @RequestParam(required = false) ShipmentStatus status
+    ) {
+        if (storeId != null) {
+            return ResponseEntity.ok(shipmentApplicationService.getShipmentsByStore(new StoreId(storeId)));
+        }
+        if (customerId != null) {
+            return ResponseEntity.ok(shipmentApplicationService.getShipmentsByCustomer(new CustomerId(customerId)));
+        }
+        if (status != null) {
+            return ResponseEntity.ok(shipmentApplicationService.getShipmentsByStatus(status));
+        }
+        return ResponseEntity.ok(List.of());
     }
 }
