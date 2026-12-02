@@ -4,6 +4,7 @@ import com.ecommerce.inventory.domain.StoreId;
 import com.ecommerce.shared.api.GlobalExceptionHandler;
 import com.ecommerce.shared.domain.CustomerId;
 import com.ecommerce.shipping.application.CreateShipmentCommand;
+import com.ecommerce.shipping.application.DeliverShipmentCommand;
 import com.ecommerce.shipping.application.ShipPackageCommand;
 import com.ecommerce.shipping.application.ShipmentApplicationService;
 import com.ecommerce.shipping.application.ShipmentResponse;
@@ -249,6 +250,36 @@ class ShipmentControllerTest {
                     .andExpect(jsonPath("$.detail").value("Cannot set in-transit for shipment in status: CREATED"));
 
             verify(shipmentApplicationService).trackShipmentInTransit(new TrackShipmentInTransitCommand(new ShipmentId(shipmentId)));
+        }
+    }
+
+    @Nested
+    @DisplayName("PUT /api/shipments/{id}/deliver - Mark Shipment as Delivered")
+    class DeliverShipmentTests {
+
+        @Test
+        @DisplayName("API-1.4: should mark shipment as delivered and return 200 OK")
+        void should_mark_shipment_as_delivered() throws Exception {
+            // Given
+            Long shipmentId = 1L;
+            ShipmentResponse response = new ShipmentResponse(
+                    new ShipmentId(shipmentId),
+                    new StoreId(10L),
+                    new CustomerId(100L),
+                    "123 Main St, Springfield, OR",
+                    ShipmentStatus.DELIVERED
+            );
+
+            when(shipmentApplicationService.deliverShipment(new DeliverShipmentCommand(new ShipmentId(shipmentId))))
+                    .thenReturn(response);
+
+            // When & Then
+            mockMvc.perform(put("/api/shipments/{id}/deliver", shipmentId))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.shipmentId.value").value(shipmentId))
+                    .andExpect(jsonPath("$.status").value("DELIVERED"));
+
+            verify(shipmentApplicationService).deliverShipment(new DeliverShipmentCommand(new ShipmentId(shipmentId)));
         }
     }
 }
