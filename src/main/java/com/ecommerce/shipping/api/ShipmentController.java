@@ -6,6 +6,7 @@ import com.ecommerce.shipping.application.CreateShipmentCommand;
 import com.ecommerce.shipping.application.ShipPackageCommand;
 import com.ecommerce.shipping.application.ShipmentApplicationService;
 import com.ecommerce.shipping.application.ShipmentResponse;
+import com.ecommerce.shipping.application.TrackShipmentInTransitCommand;
 import com.ecommerce.shipping.domain.ShipmentId;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -41,6 +42,12 @@ public class ShipmentController {
     @PutMapping("/{id}/ship")
     public ResponseEntity<ShipmentResponse> shipPackage(@PathVariable Long id) {
         ShipmentResponse response = shipmentApplicationService.shipPackage(new ShipPackageCommand(new ShipmentId(id)));
+        return ResponseEntity.ok(response);
+    }
+
+    @PutMapping("/{id}/in-transit")
+    public ResponseEntity<ShipmentResponse> trackShipmentInTransit(@PathVariable Long id) {
+        ShipmentResponse response = shipmentApplicationService.trackShipmentInTransit(new TrackShipmentInTransitCommand(new ShipmentId(id)));
         return ResponseEntity.ok(response);
     }
 }

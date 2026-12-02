@@ -7,6 +7,7 @@ import com.ecommerce.shipping.application.CreateShipmentCommand;
 import com.ecommerce.shipping.application.ShipPackageCommand;
 import com.ecommerce.shipping.application.ShipmentApplicationService;
 import com.ecommerce.shipping.application.ShipmentResponse;
+import com.ecommerce.shipping.application.TrackShipmentInTransitCommand;
 import com.ecommerce.shipping.domain.ShipmentId;
 import com.ecommerce.shipping.domain.ShipmentStatus;
 import com.ecommerce.shipping.domain.exception.IllegalShipmentStateException;
@@ -182,6 +183,36 @@ class ShipmentControllerTest {
                     .andExpect(jsonPath("$.detail").value("Cannot ship shipment in status: DELIVERED"));
 
             verify(shipmentApplicationService).shipPackage(new ShipPackageCommand(new ShipmentId(shipmentId)));
+        }
+    }
+
+    @Nested
+    @DisplayName("PUT /api/shipments/{id}/in-transit - Mark Shipment as In-Transit")
+    class TrackShipmentInTransitTests {
+
+        @Test
+        @DisplayName("API-1.3: should mark shipment as in-transit and return 200 OK")
+        void should_mark_shipment_as_in_transit() throws Exception {
+            // Given
+            Long shipmentId = 1L;
+            ShipmentResponse response = new ShipmentResponse(
+                    new ShipmentId(shipmentId),
+                    new StoreId(10L),
+                    new CustomerId(100L),
+                    "123 Main St, Springfield, OR",
+                    ShipmentStatus.IN_TRANSIT
+            );
+
+            when(shipmentApplicationService.trackShipmentInTransit(new TrackShipmentInTransitCommand(new ShipmentId(shipmentId))))
+                    .thenReturn(response);
+
+            // When & Then
+            mockMvc.perform(put("/api/shipments/{id}/in-transit", shipmentId))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.shipmentId.value").value(shipmentId))
+                    .andExpect(jsonPath("$.status").value("IN_TRANSIT"));
+
+            verify(shipmentApplicationService).trackShipmentInTransit(new TrackShipmentInTransitCommand(new ShipmentId(shipmentId)));
         }
     }
 }
