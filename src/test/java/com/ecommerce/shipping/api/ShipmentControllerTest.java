@@ -417,5 +417,41 @@ class ShipmentControllerTest {
 
             verify(shipmentApplicationService).getShipmentsByStore(new StoreId(storeId));
         }
+
+        @Test
+        @DisplayName("API-2.3: should return 200 OK with shipments matching customerId")
+        void should_list_shipments_by_customer_id() throws Exception {
+            // Given
+            Long customerId = 100L;
+            ShipmentResponse s1 = new ShipmentResponse(
+                    new ShipmentId(1L),
+                    new StoreId(10L),
+                    new CustomerId(customerId),
+                    "123 Main St, Springfield, OR",
+                    ShipmentStatus.CREATED
+            );
+            ShipmentResponse s2 = new ShipmentResponse(
+                    new ShipmentId(3L),
+                    new StoreId(20L),
+                    new CustomerId(customerId),
+                    "123 Main St, Springfield, OR",
+                    ShipmentStatus.DELIVERED
+            );
+
+            when(shipmentApplicationService.getShipmentsByCustomer(new CustomerId(customerId)))
+                    .thenReturn(List.of(s1, s2));
+
+            // When & Then
+            mockMvc.perform(get("/api/shipments")
+                            .param("customerId", customerId.toString()))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.length()").value(2))
+                    .andExpect(jsonPath("$[0].shipmentId.value").value(1L))
+                    .andExpect(jsonPath("$[0].customerId.value").value(customerId))
+                    .andExpect(jsonPath("$[1].shipmentId.value").value(3L))
+                    .andExpect(jsonPath("$[1].customerId.value").value(customerId));
+
+            verify(shipmentApplicationService).getShipmentsByCustomer(new CustomerId(customerId));
+        }
     }
 }

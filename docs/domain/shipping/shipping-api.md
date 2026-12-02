@@ -278,7 +278,7 @@ The Shipping API Layer exposes RESTful HTTP endpoints for creating new shipments
 | **Category 2: Query Endpoints** | | | |
 | 2.1 - Get Shipment by ID | 🟢 Done | ✅ `should_get_shipment_by_id()`<br>✅ `should_return_not_found_when_shipment_not_found_by_id()` | `ShipmentController.getShipmentById(...)` |
 | 2.2 - List Shipments by Store ID | 🟢 Done | ✅ `should_list_shipments_by_store_id()` | `ShipmentController.getShipments(...)` |
-| 2.3 - List Shipments by Customer ID | 🔴 TODO | ⬜ `should_list_shipments_by_customer_id()` | `ShipmentController.getShipments(...)` |
+| 2.3 - List Shipments by Customer ID | 🟢 Done | ✅ `should_list_shipments_by_customer_id()` | `ShipmentController.getShipments(...)` |
 | 2.4 - List Shipments by Status | 🔴 TODO | ⬜ `should_list_shipments_by_status()` | `ShipmentController.getShipments(...)` |
 
 *Legend: 🔴 TODO | 🟡 In Progress | 🟢 Done*
