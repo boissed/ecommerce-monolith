@@ -9,6 +9,7 @@ import com.ecommerce.shipping.application.ShipmentApplicationService;
 import com.ecommerce.shipping.application.ShipmentResponse;
 import com.ecommerce.shipping.domain.ShipmentId;
 import com.ecommerce.shipping.domain.ShipmentStatus;
+import com.ecommerce.shipping.domain.exception.IllegalShipmentStateException;
 import com.ecommerce.shipping.domain.exception.ShipmentNotFoundException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -163,6 +164,24 @@ class ShipmentControllerTest {
                     .andExpect(jsonPath("$.detail").value(String.format("Shipment not found with id: %d", nonExistentId)));
 
             verify(shipmentApplicationService).shipPackage(new ShipPackageCommand(new ShipmentId(nonExistentId)));
+        }
+
+        @Test
+        @DisplayName("API-1.2: should return 409 Conflict when shipping from invalid state")
+        void should_return_conflict_when_shipping_from_invalid_state() throws Exception {
+            // Given
+            Long shipmentId = 1L;
+            when(shipmentApplicationService.shipPackage(new ShipPackageCommand(new ShipmentId(shipmentId))))
+                    .thenThrow(new IllegalShipmentStateException("Cannot ship shipment in status: DELIVERED"));
+
+            // When & Then
+            mockMvc.perform(put("/api/shipments/{id}/ship", shipmentId))
+                    .andExpect(status().isConflict())
+                    .andExpect(jsonPath("$.status").value(409))
+                    .andExpect(jsonPath("$.title").value("Conflict"))
+                    .andExpect(jsonPath("$.detail").value("Cannot ship shipment in status: DELIVERED"));
+
+            verify(shipmentApplicationService).shipPackage(new ShipPackageCommand(new ShipmentId(shipmentId)));
         }
     }
 }

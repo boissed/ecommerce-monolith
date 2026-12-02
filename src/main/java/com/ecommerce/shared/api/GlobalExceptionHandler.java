@@ -13,6 +13,7 @@ import com.ecommerce.order.domain.exception.OrderNotFoundException;
 import com.ecommerce.order.domain.exception.OrderStateException;
 import com.ecommerce.product.domain.exception.ProductNotFoundException;
 import com.ecommerce.product.domain.exception.ProductValidationException;
+import com.ecommerce.shipping.domain.exception.IllegalShipmentStateException;
 import com.ecommerce.shipping.domain.exception.ShipmentNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -54,6 +55,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ShipmentNotFoundException.class)
     public ProblemDetail handleShipmentNotFoundException(ShipmentNotFoundException ex) {
         return buildProblemDetail(HttpStatus.NOT_FOUND, "Not Found", ex.getMessage());
+    }
+
+    @ExceptionHandler(IllegalShipmentStateException.class)
+    public ProblemDetail handleIllegalShipmentStateException(IllegalShipmentStateException ex) {
+        return buildProblemDetail(HttpStatus.CONFLICT, "Conflict", ex.getMessage());
     }
 
     @ExceptionHandler(OrderAccessDeniedException.class)
