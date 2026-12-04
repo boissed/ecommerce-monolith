@@ -61,7 +61,7 @@ Communication between bounded contexts follows an asynchronous event-driven chor
 | 1.1 - Order Confirmed -> Stock Reduced | 🟢 Done | ✅ `should_reduce_inventory_stock_when_order_confirmed()` | `InventoryEventListener.handleOrderConfirmed(...)` |
 | 1.2 - Order Cancelled -> Stock Replenished | 🟢 Done | ✅ `should_replenish_inventory_stock_when_order_cancelled()` | `InventoryEventListener.handleOrderCancelled(...)` |
 | **Category 2: Order to Shipping Event Choreography** | | | |
-| 2.1 - Order Confirmed -> Shipment Created | 🔴 TODO | ⬜ `should_create_shipment_when_order_confirmed()` | `ShippingEventListener.handleOrderConfirmed(...)` |
+| 2.1 - Order Confirmed -> Shipment Created | 🟢 Done | ✅ `should_create_shipment_when_order_confirmed()` | `ShippingEventListener.handleOrderConfirmed(...)` |
 | **Category 3: Shipping & Inventory Notification Listeners** | | | |
 | 3.1 - Inventory Audit Listener | 🔴 TODO | ⬜ `should_handle_stock_reduced_event()`<br>⬜ `should_handle_stock_replenished_event()` | `InventoryAuditEventListener` |
 | 3.2 - Shipping Notification Listener | 🔴 TODO | ⬜ `should_handle_shipment_shipped_event()`<br>⬜ `should_handle_shipment_in_transit_event()`<br>⬜ `should_handle_shipment_delivered_event()` | `ShippingNotificationEventListener` |
@@ -71,7 +71,10 @@ Communication between bounded contexts follows an asynchronous event-driven chor
 ---
 
 ## Technical Debt & Future Improvements
-
 - [ ] **Option A Refactoring: Explicit StoreId in Order Aggregate Root**
   - **Context:** The `ORDERS` DB table defines a mandatory `STORE_ID` column. Currently, `OrderDTO` uses a backwards-compatible default (`StoreId(1L)`), while `Order` domain aggregate relies on reconstitution/persistence mapping for `storeId`.
   - **Action Item:** Refactor `Order.create(customerId, storeId, items)`, `PlaceOrderCommand`, and relevant domain/API tests to pass `StoreId` explicitly through the domain aggregate root rather than defaulting in the DTO layer.
+
+- [ ] **Explicit Delivery Address on Order Placement**
+  - **Context:** Currently, `PlaceOrderCommand` and `Order` do not capture a physical delivery address; `ShippingEventListener` synthesizes a placeholder delivery address from customer details to satisfy `CreateShipmentCommand` constraints.
+  - **Action Item:** Extend `PlaceOrderCommand`, `Order` aggregate, `OrderDTO`, and the `ORDERS` database schema to capture the customer's chosen delivery address at checkout time and propagate it directly to the shipping context.
