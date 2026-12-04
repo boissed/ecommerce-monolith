@@ -94,7 +94,7 @@ public class OrderServiceImpl implements OrderService {
         Order order = orderRepository.findById(query.orderId())
                 .orElseThrow(() -> new OrderNotFoundException(query.orderId()));
 
-        if (!order.customerId().equals(query.requestingCustomerId())) {
+        if (query.requestingCustomerId() != null && !order.customerId().equals(query.requestingCustomerId())) {
             throw new OrderAccessDeniedException(query.requestingCustomerId(), query.orderId());
         }
 
