@@ -59,7 +59,7 @@ Communication between bounded contexts follows an asynchronous event-driven chor
 | :--- | :---: | :--- | :--- |
 | **Category 1: Order to Inventory Event Choreography** | | | |
 | 1.1 - Order Confirmed -> Stock Reduced | 🟢 Done | ✅ `should_reduce_inventory_stock_when_order_confirmed()` | `InventoryEventListener.handleOrderConfirmed(...)` |
-| 1.2 - Order Cancelled -> Stock Replenished | 🔴 TODO | ⬜ `should_replenish_inventory_stock_when_order_cancelled()` | `InventoryEventListener.handleOrderCancelled(...)` |
+| 1.2 - Order Cancelled -> Stock Replenished | 🟢 Done | ✅ `should_replenish_inventory_stock_when_order_cancelled()` | `InventoryEventListener.handleOrderCancelled(...)` |
 | **Category 2: Order to Shipping Event Choreography** | | | |
 | 2.1 - Order Confirmed -> Shipment Created | 🔴 TODO | ⬜ `should_create_shipment_when_order_confirmed()` | `ShippingEventListener.handleOrderConfirmed(...)` |
 | **Category 3: Shipping & Inventory Notification Listeners** | | | |
@@ -67,11 +67,6 @@ Communication between bounded contexts follows an asynchronous event-driven chor
 | 3.2 - Shipping Notification Listener | 🔴 TODO | ⬜ `should_handle_shipment_shipped_event()`<br>⬜ `should_handle_shipment_in_transit_event()`<br>⬜ `should_handle_shipment_delivered_event()` | `ShippingNotificationEventListener` |
 
 *Legend: 🔴 TODO | 🟡 In Progress | 🟢 Done*
-
----
-
-## Technical Debt & Future Improvements
-// ... existing code ...
 
 ---
 
