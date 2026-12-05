@@ -18,17 +18,17 @@ The Customer API Layer exposes RESTful HTTP endpoints for customer operations, h
 - **Request Validation:** Enforce syntactic and boundary validation on incoming payloads using Jakarta Validation constraints (`@Valid`, `@NotBlank`, `@Email`, etc.).
 - **Application Coordination:** Delegate use cases to `CustomerApplicationService` via application commands and queries.
 - **Response Serialization:** Return appropriate HTTP status codes, headers (e.g., `Location`), and DTO payloads.
-- **Exception & Error Handling:** Map domain and application exceptions into standardized HTTP error responses with appropriate HTTP status codes:
+- **Exception & Error Handling:** Map domain and application exceptions into standardized RFC 7807 `ProblemDetail` responses:
     - `CustomerNotFoundException` -> `404 Not Found`
     - `DuplicateCustomerEmailException` -> `409 Conflict`
-    - `CustomerValidationException` / `MethodArgumentNotValidException` / `IllegalArgumentException` -> `400 Bad Request`
-
+    - `CustomerValidationException`, `MethodArgumentNotValidException`, `IllegalArgumentException` -> `400 Bad Request`
 ---
 
 ## Endpoints Specification
 
-### 1. Register Customer
+### Category 1: Customer Registration Endpoint
 
+#### 1. Register Customer
 - **Method / Path:** `POST /api/customers`
 - **Description:** Registers a new customer in the system.
 - **Request Body:** `RegisterCustomerRequest`
@@ -56,8 +56,9 @@ The Customer API Layer exposes RESTful HTTP endpoints for customer operations, h
 
 ---
 
-### 2. Get Customer by ID
+### Category 2: Customer Retrieval Endpoints
 
+#### 2. Get Customer by ID
 - **Method / Path:** `GET /api/customers/{id}`
 - **Description:** Retrieves customer profile details by ID.
 - **Path Variable:** `Long id`
@@ -77,8 +78,7 @@ The Customer API Layer exposes RESTful HTTP endpoints for customer operations, h
 
 ---
 
-### 3. Get Customer by Email
-
+#### 3. Get Customer by Email
 - **Method / Path:** `GET /api/customers?email={email}`
 - **Description:** Retrieves customer profile details by email address.
 - **Query Parameter:** `String email`
@@ -98,8 +98,9 @@ The Customer API Layer exposes RESTful HTTP endpoints for customer operations, h
 
 ---
 
-### 4. Update Customer Profile
+### Category 3: Customer Profile Management Endpoint
 
+#### 4. Update Customer Profile
 - **Method / Path:** `PUT /api/customers/{id}`
 - **Description:** Updates the profile information (email, full name) of an existing customer.
 - **Path Variable:** `Long id`
@@ -126,32 +127,24 @@ The Customer API Layer exposes RESTful HTTP endpoints for customer operations, h
 
 | Rule | Status | Test Case | Target / Implementation |
 | :--- | :---: | :--- | :--- |
-| **Category 1: Store Aggregate Invariants** | | | |
-| 1.1 - Valid Store Creation & Reconstitution | 🟢 Done | ✅ `should_create_store_with_valid_attributes()`<br>✅ `should_create_store_with_pre_assigned_id()`<br>✅ `should_reconstitute_store()`<br>✅ `should_throw_exception_when_reconstituting_store_with_null_id()` | `Store.create(...)`<br>`Store.reconstitute(...)` |
-| 1.2 - Store Name Invariant | 🟢 Done | ✅ `should_throw_exception_when_store_name_is_blank()`<br>✅ `should_throw_exception_when_store_name_exceeds_max_length()` | `Store` validation |
-| 1.3 - Address Invariant | 🟢 Done | ✅ `should_create_store_with_only_web_address()`<br>✅ `should_create_store_with_only_physical_address()`<br>✅ `should_throw_exception_when_store_has_no_address()`<br>✅ `should_throw_exception_when_web_address_exceeds_max_length()`<br>✅ `should_throw_exception_when_physical_address_exceeds_max_length()` | `Store` address validation |
-| 1.4 - Geographic Coordinates Invariant | 🟢 Done | ✅ `should_throw_exception_when_only_latitude_is_provided()`<br>✅ `should_throw_exception_when_only_longitude_is_provided()`<br>✅ `should_throw_exception_when_latitude_is_out_of_range()`<br>✅ `should_throw_exception_when_longitude_is_out_of_range()` | `Store` coordinate validation |
-| 1.5 - Logo Management | 🔴 TODO | ⬜ `should_attach_store_logo()`<br>⬜ `should_remove_store_logo()` | `StoreLogo` / `Store` |
-| **Category 2: Inventory Aggregate Invariants** | | | |
-| 2.1 - Valid Inventory Creation | 🔴 TODO | ⬜ `should_create_inventory_with_valid_attributes()`<br>⬜ `should_reconstitute_inventory()`<br>⬜ `should_throw_exception_when_creating_inventory_with_null_store_or_product()`<br>⬜ `should_throw_exception_when_initial_stock_is_negative()` | `Inventory.create(...)`<br>`Inventory.reconstitute(...)` |
-| 2.2 - Stock Replenishment | 🔴 TODO | ⬜ `should_replenish_stock_successfully()`<br>⬜ `should_throw_exception_when_replenishing_with_null_quantity()` | `Inventory.replenishStock(...)` |
-| 2.3 - Stock Reduction | 🔴 TODO | ⬜ `should_reduce_stock_successfully()`<br>⬜ `should_throw_insufficient_stock_exception_when_reducing_more_than_available()`<br>⬜ `should_throw_exception_when_reducing_with_null_quantity()` | `Inventory.reduceStock(...)` |
-| 2.4 - Stock Availability Check | 🔴 TODO | ⬜ `should_check_stock_availability_correctly()` | `Inventory.isAvailable(...)` |
-| **Category 3: Identity & Equality** | | | |
-| 3.1 - Aggregate Equality | 🔴 TODO | ⬜ `should_verify_store_equality()`<br>⬜ `should_verify_inventory_equality()` | `Store.equals()`, `Inventory.equals()` |
+| **Category 1: Customer Registration Endpoint** | | | |
+| 1.1 - Register Customer | 🟢 Done | ✅ `should_return_201_when_register_customer_is_valid()`<br>✅ `should_return_400_when_email_is_blank()`<br>✅ `should_return_400_when_email_is_invalid_format()`<br>✅ `should_return_400_when_full_name_is_blank()`<br>✅ `should_return_409_when_registering_with_duplicate_email()` | `CustomerController.registerCustomer(...)` |
+| **Category 2: Customer Retrieval Endpoints** | | | |
+| 2.1 - Get Customer by ID | 🟢 Done | ✅ `should_get_customer_by_id_and_return_200_ok()`<br>✅ `should_return_404_when_customer_not_found_by_id()` | `CustomerController.getCustomerById(...)` |
+| 2.2 - Get Customer by Email | 🟢 Done | ✅ `should_get_customer_by_email_and_return_200_ok()`<br>✅ `should_return_404_when_customer_not_found_by_email()` | `CustomerController.getCustomerByEmail(...)` |
+| **Category 3: Customer Profile Management Endpoint** | | | |
+| 3.1 - Update Customer Profile | 🟢 Done | ✅ `should_update_customer_profile_and_return_204_no_content()`<br>✅ `should_return_400_when_updating_profile_with_blank_email()`<br>✅ `should_return_400_when_updating_profile_with_invalid_email_format()`<br>✅ `should_return_400_when_updating_profile_with_blank_full_name()`<br>✅ `should_return_404_when_updating_missing_customer()`<br>✅ `should_return_409_when_updating_profile_with_duplicate_email()` | `CustomerController.updateCustomerProfile(...)` |
 
 *Legend: 🔴 TODO | 🟡 In Progress | 🟢 Done*
-
-
-
 
 ---
 
 ## Test Strategy (API Slice Tests)
 
 - **Test Slice:** `@WebMvcTest(CustomerController.class)` using `MockMvc`.
-- **Mocking:** Application layer mocked via `@MockitoBean` / `@MockBean CustomerApplicationService`.
-- **Payload Verification:** JSON serialization/deserialization, headers, status codes, and error response bodies.
+- **Global Error Handler:** `@Import(GlobalExceptionHandler.class)`.
+- **Mocking:** Application layer mocked via `@MockitoBean CustomerApplicationService`.
+- **Payload Verification:** JSON serialization/deserialization, headers (`Location`), status codes, and ProblemDetail error response bodies.
 
 ---
 

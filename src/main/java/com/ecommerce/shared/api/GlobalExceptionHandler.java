@@ -1,6 +1,7 @@
 package com.ecommerce.shared.api;
 
 import com.ecommerce.customer.domain.exception.CustomerNotFoundException;
+import com.ecommerce.customer.domain.exception.CustomerValidationException;
 import com.ecommerce.customer.domain.exception.DuplicateCustomerEmailException;
 import com.ecommerce.inventory.application.InventoryAlreadyExistsException;
 import com.ecommerce.inventory.application.InventoryNotFoundException;
@@ -40,6 +41,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(CustomerNotFoundException.class)
     public ProblemDetail handleCustomerNotFoundException(CustomerNotFoundException ex) {
         return buildProblemDetail(HttpStatus.NOT_FOUND, "Not Found", ex.getMessage());
+    }
+
+    @ExceptionHandler(CustomerValidationException.class)
+    public ProblemDetail handleCustomerValidationException(CustomerValidationException ex) {
+        return buildProblemDetail(HttpStatus.BAD_REQUEST, "Bad Request", ex.getMessage());
     }
 
     @ExceptionHandler(ProductNotFoundException.class)

@@ -360,7 +360,6 @@ The Inventory API Layer exposes RESTful HTTP endpoints for managing physical and
 | 2.6 - Check Stock Availability | 🟢 Done | ✅ `should_check_stock_availability_successfully()`<br>✅ `should_return_404_when_checking_availability_for_non_existent_inventory()` | `InventoryController.checkAvailability(...)` |
 
 *Legend: 🔴 TODO | 🟡 In Progress | 🟢 Done*
-// ... existing code ...
 
 ---
 
