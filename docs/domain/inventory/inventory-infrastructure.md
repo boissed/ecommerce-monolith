@@ -201,4 +201,4 @@ The Inventory Infrastructure Layer bridges the inventory domain model and the re
 
 - [Inventory Domain Business Rules](inventory-domain.md)
 - [Inventory Application Layer](inventory-application.md)
-- [Inventory API Layer](inventory-api.md) *(Upcoming)*
+- [Inventory API Layer](inventory-api.md)

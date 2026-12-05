@@ -165,21 +165,40 @@ The Inventory Application Layer orchestrates domain logic for managing store loc
 
 ## Implementation Status
 
-| Rule | Status | Test Case | Target / Implementation |
+| Use Case | Status | Test Case | Target / Implementation |
 | :--- | :---: | :--- | :--- |
 | **Category 1: Store Management** | | | |
-| 1.1 - Create Store |  Done | ✅ `should_create_store_successfully()`<br>✅ `should_throw_exception_when_store_name_already_exists()` | `StoreApplicationService.createStore(...)` |
-| 1.2 - Update Store Logo |  Done | ✅ `should_update_store_logo_successfully()`<br>✅ `should_throw_exception_when_updating_logo_for_non_existent_store()` | `StoreApplicationService.updateStoreLogo(...)` |
-| 1.3 - Remove Store Logo |  Done | ✅ `should_remove_store_logo_successfully()`<br>✅ `should_throw_exception_when_removing_logo_for_non_existent_store()` | `StoreApplicationService.removeStoreLogo(...)` |
-| 1.4 - Get Store |  Done | ✅ `should_get_store_by_id_successfully()`<br>✅ `should_throw_exception_when_store_not_found_by_id()`<br>✅ `should_get_store_by_name_successfully()`<br>✅ `should_throw_exception_when_store_not_found_by_name()`<br>✅ `should_list_all_stores()` | `StoreApplicationService.getStore(...)` |
+| APP-1.1 - Create Store | 🟢 Done | ✅ `should_create_store_successfully()` | `StoreApplicationService.createStore(...)` |
+| APP-1.2 - Reject Duplicate Store Name | 🟢 Done | ✅ `should_throw_exception_when_store_name_already_exists()` | `StoreApplicationService.createStore(...)` |
+| APP-1.3 - Update Store Logo | 🟢 Done | ✅ `should_update_store_logo_successfully()` | `StoreApplicationService.updateStoreLogo(...)` |
+| APP-1.4 - Reject Logo Update for Missing Store | 🟢 Done | ✅ `should_throw_exception_when_updating_logo_for_non_existent_store()` | `StoreApplicationService.updateStoreLogo(...)` |
+| APP-1.5 - Remove Store Logo | 🟢 Done | ✅ `should_remove_store_logo_successfully()` | `StoreApplicationService.removeStoreLogo(...)` |
+| APP-1.6 - Reject Logo Removal for Missing Store | 🟢 Done | ✅ `should_throw_exception_when_removing_logo_for_non_existent_store()` | `StoreApplicationService.removeStoreLogo(...)` |
+| APP-1.7 - Get Store by ID | 🟢 Done | ✅ `should_get_store_by_id_successfully()` | `StoreApplicationService.getStore(...)` |
+| APP-1.8 - Reject Missing Store by ID | 🟢 Done | ✅ `should_throw_exception_when_store_not_found_by_id()` | `StoreApplicationService.getStore(...)` |
+| APP-1.9 - Get Store by Name | 🟢 Done | ✅ `should_get_store_by_name_successfully()` | `StoreApplicationService.getStoreByName(...)` |
+| APP-1.10 - Reject Missing Store by Name | 🟢 Done | ✅ `should_throw_exception_when_store_not_found_by_name()` | `StoreApplicationService.getStoreByName(...)` |
+| APP-1.11 - List All Stores | 🟢 Done | ✅ `should_list_all_stores()` | `StoreApplicationService.getAllStores()` |
 | **Category 2: Inventory Stock Management** | | | |
-| 2.1 - Initialize Inventory |  Done | ✅ `should_initialize_inventory_successfully()`<br>✅ `should_throw_exception_when_initializing_inventory_for_non_existent_store()`<br>✅ `should_throw_exception_when_inventory_already_exists()` | `InventoryApplicationService.initializeInventory(...)` |
-| 2.2 - Replenish Stock |  Done | ✅ `should_replenish_stock_successfully()`<br>✅ `should_publish_stock_replenished_event_when_stock_replenished()`<br>✅ `should_throw_exception_when_replenishing_non_existent_inventory()` | `InventoryApplicationService.replenishStock(...)` |
-| 2.3 - Reduce Stock |  Done | ✅ `should_reduce_stock_successfully()`<br>✅ `should_publish_stock_reduced_event_when_stock_reduced()`<br>✅ `should_throw_exception_when_reducing_non_existent_inventory()`<br>✅ `should_throw_exception_when_stock_is_insufficient()` | `InventoryApplicationService.reduceStock(...)` |
-| 2.4 - Check Stock Availability |  Done | ✅ `should_return_true_when_stock_is_available()`<br>✅ `should_return_false_when_stock_is_not_available()`<br>✅ `should_throw_exception_when_checking_availability_for_non_existent_inventory()` | `InventoryApplicationService.isStockAvailable(...)` |
-| 2.5 - Get Inventory |  Done | ✅ `should_get_inventory_by_store_and_product()`<br>✅ `should_throw_exception_when_inventory_not_found_by_store_and_product()`<br>✅ `should_list_inventory_by_store()`<br>✅ `should_list_inventory_by_product()` | `InventoryApplicationService.getInventory(...)` |
+| APP-2.1 - Initialize Inventory | 🟢 Done | ✅ `should_initialize_inventory_successfully()` | `InventoryApplicationService.initializeInventory(...)` |
+| APP-2.2 - Reject Initialization for Missing Store | 🟢 Done | ✅ `should_throw_exception_when_initializing_inventory_for_non_existent_store()` | `InventoryApplicationService.initializeInventory(...)` |
+| APP-2.3 - Reject Duplicate Store-Product Inventory | 🟢 Done | ✅ `should_throw_exception_when_inventory_already_exists()` | `InventoryApplicationService.initializeInventory(...)` |
+| APP-2.4 - Replenish Stock | 🟢 Done | ✅ `should_replenish_stock_successfully()` | `InventoryApplicationService.replenishStock(...)` |
+| APP-2.5 - Publish Event on Stock Replenishment | 🟢 Done | ✅ `should_publish_stock_replenished_event_when_stock_replenished()` | `InventoryApplicationService.replenishStock(...)` |
+| APP-2.6 - Reject Replenishing Missing Inventory | 🟢 Done | ✅ `should_throw_exception_when_replenishing_non_existent_inventory()` | `InventoryApplicationService.replenishStock(...)` |
+| APP-2.7 - Reduce Stock | 🟢 Done | ✅ `should_reduce_stock_successfully()` | `InventoryApplicationService.reduceStock(...)` |
+| APP-2.8 - Publish Event on Stock Reduction | 🟢 Done | ✅ `should_publish_stock_reduced_event_when_stock_reduced()` | `InventoryApplicationService.reduceStock(...)` |
+| APP-2.9 - Reject Reducing Missing Inventory | 🟢 Done | ✅ `should_throw_exception_when_reducing_non_existent_inventory()` | `InventoryApplicationService.reduceStock(...)` |
+| APP-2.10 - Reject Stock Reduction Exceeding Available Level | 🟢 Done | ✅ `should_throw_exception_when_stock_is_insufficient()` | `InventoryApplicationService.reduceStock(...)` |
+| APP-2.11 - Check Stock Availability (In Stock) | 🟢 Done | ✅ `should_return_true_when_stock_is_available()` | `InventoryApplicationService.isStockAvailable(...)` |
+| APP-2.12 - Check Stock Availability (Out of Stock / Insufficient) | 🟢 Done | ✅ `should_return_false_when_stock_is_not_available()` | `InventoryApplicationService.isStockAvailable(...)` |
+| APP-2.13 - Reject Checking Availability for Missing Inventory | 🟢 Done | ✅ `should_throw_exception_when_checking_availability_for_non_existent_inventory()` | `InventoryApplicationService.isStockAvailable(...)` |
+| APP-2.14 - Get Inventory by Store and Product | 🟢 Done | ✅ `should_get_inventory_by_store_and_product()` | `InventoryApplicationService.getInventory(...)` |
+| APP-2.15 - Reject Missing Inventory by Store and Product | 🟢 Done | ✅ `should_throw_exception_when_inventory_not_found_by_store_and_product()` | `InventoryApplicationService.getInventory(...)` |
+| APP-2.16 - List Inventory by Store | 🟢 Done | ✅ `should_list_inventory_by_store()` | `InventoryApplicationService.getInventoryByStore(...)` |
+| APP-2.17 - List Inventory by Product | 🟢 Done | ✅ `should_list_inventory_by_product()` | `InventoryApplicationService.getInventoryByProduct(...)` |
 
-*Legend:  TODO |  In Progress |  Done*
+*Legend: 🔴 TODO | 🟡 In Progress | 🟢 Done*
 
 ---
 

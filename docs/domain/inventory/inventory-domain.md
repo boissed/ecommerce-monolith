@@ -249,6 +249,6 @@ The Inventory bounded context is responsible for managing physical and digital s
 ---
 
 ## Related Documentation
-- [Inventory Application Layer](inventory-application.md) *(Upcoming)*
-- [Inventory Infrastructure Layer](inventory-infrastructure.md) *(Upcoming)*
-- [Inventory API Layer](inventory-api.md) *(Upcoming)*
+- [Inventory Application Layer](inventory-application.md)
+- [Inventory Infrastructure Layer](inventory-infrastructure.md)
+- [Inventory API Layer](inventory-api.md)
