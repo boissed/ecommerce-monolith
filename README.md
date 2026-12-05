@@ -81,7 +81,9 @@ graph TB
         end
 
         subgraph SharedKernel["Shared Kernel"]
-            VO[Money, Quantity, Base IDs]
+            direction TB
+            SharedDom["domain: Money, Quantity, CustomerId, ProductId, DomainEvent"]
+            SharedAPI["api: GlobalExceptionHandler"]
         end
 
         CustomerBC -. uses .-> SharedKernel
