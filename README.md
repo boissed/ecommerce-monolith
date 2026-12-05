@@ -4,7 +4,7 @@
 [![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.x-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
 [![Spring Data JPA](https://img.shields.io/badge/Spring_Data_JPA-Hibernate-59666C?style=for-the-badge&logo=hibernate&logoColor=white)](https://spring.io/projects/spring-data-jpa)
 [![Oracle Database](https://img.shields.io/badge/Oracle_Database-23c_/_21c-F80000?style=for-the-badge&logo=oracle&logoColor=white)](https://www.oracle.com/database/)
-[![JUnit 5](https://img.shields.io/badge/JUnit_5-TDD_100%25-25A162?style=for-the-badge&logo=junit5&logoColor=white)](https://junit.org/junit5/)
+[![Tests](https://img.shields.io/badge/Tests-339%20Passed%20(100%25%20Green)-25A162?style=for-the-badge&logo=junit5&logoColor=white)](https://junit.org/junit5/)
 [![AssertJ](https://img.shields.io/badge/AssertJ-Fluent_Assertions-blue?style=for-the-badge)](https://assertj.github.io/doc/)
 [![Mockito](https://img.shields.io/badge/Mockito-Mocking_Framework-C8252C?style=for-the-badge)](https://site.mockito.org/)
 [![IntelliJ IDEA](https://img.shields.io/badge/IntelliJ_IDEA-IDE-000000?style=for-the-badge&logo=intellij-idea&logoColor=white)](https://www.jetbrains.com/idea/)
@@ -39,7 +39,7 @@ An enterprise-grade **Modular Monolith** e-commerce backend built with **Java 17
 - **Pure Domain Encapsulation:** Domain models contain zero framework dependencies. All business rules and state transition invariants are enforced directly within aggregate roots and value objects.
 - **Asynchronous Domain Event Choreography:** Contexts communicate across transactional boundaries via Spring's `ApplicationEventPublisher` and `@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)`.
 - **Relational Integrity on Oracle Schema:** Mapped to the Oracle `CO` (Customer Orders) schema with transactional consistency, pessimistic row-level locking for inventory allocation, and BLOB/JSON type handling.
-- **100% Green TDD Test Suite:** Unit, integration, slice (`@WebMvcTest`, `@DataJpaTest`), and transactional choreography tests.
+- **339 Automated Green Tests (100% TDD):** Full test pyramid coverage spanning pure domain invariants, application service use cases, `@DataJpaTest` persistence integration, `@WebMvcTest` API slices, and cross-context choreography.
 - **Modern Developer Tooling:** Developed and tested using IntelliJ IDEA (Maven tool window, Database tool window, in-editor test runners) and AI Assistant for iterative TDD implementation and comprehensive architecture documentation.
 
 ---
