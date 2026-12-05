@@ -1,174 +1,309 @@
 # E-Commerce Modular Monolith
 
-A **Modular Monolith** application demonstrating **Domain-Driven Design (DDD)** and **Test-Driven Development (TDD)**, organized by decoupled bounded contexts using **Spring Boot 3**, **Spring Data JPA**, and **Oracle Database**.
+[![Java 17](https://img.shields.io/badge/Java-17-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](https://openjdk.org/projects/jdk/17/)
+[![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.x-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
+[![Spring Data JPA](https://img.shields.io/badge/Spring_Data_JPA-Hibernate-59666C?style=for-the-badge&logo=hibernate&logoColor=white)](https://spring.io/projects/spring-data-jpa)
+[![Oracle Database](https://img.shields.io/badge/Oracle_Database-23c_/_21c-F80000?style=for-the-badge&logo=oracle&logoColor=white)](https://www.oracle.com/database/)
+[![JUnit 5](https://img.shields.io/badge/JUnit_5-TDD_100%25-25A162?style=for-the-badge&logo=junit5&logoColor=white)](https://junit.org/junit5/)
+[![AssertJ](https://img.shields.io/badge/AssertJ-Fluent_Assertions-blue?style=for-the-badge)](https://assertj.github.io/doc/)
+[![Mockito](https://img.shields.io/badge/Mockito-Mocking_Framework-C8252C?style=for-the-badge)](https://site.mockito.org/)
+[![IntelliJ IDEA](https://img.shields.io/badge/IntelliJ_IDEA-IDE-000000?style=for-the-badge&logo=intellij-idea&logoColor=white)](https://www.jetbrains.com/idea/)
+[![Lombok](https://img.shields.io/badge/Lombok-Boilerplate_Reduction-bc2121?style=for-the-badge)](https://projectlombok.org/)
+
+An enterprise-grade **Modular Monolith** e-commerce backend built with **Java 17**, **Spring Boot 4.x**, and **Oracle Database**. The project demonstrates strict adherence to **Domain-Driven Design (DDD)**, **Clean / Hexagonal Architecture**, and **100% Test-Driven Development (TDD)** with asynchronous domain event choreography.
 
 ---
 
-## Tech Stack
-- **Java 17**
-- **Spring Boot 3.x** (`spring-boot-starter-web`, `spring-boot-starter-validation`)
-- **Spring Data JPA / Hibernate**
-- **Oracle Database** (`ojdbc11`)
-- **Lombok**
-- **JUnit 5 & AssertJ**
+## Table of Contents
+
+- [Executive Summary & Highlights](#executive-summary--highlights)
+- [Architectural Design](#architectural-design)
+  - [Modular Monolith Architecture](#modular-monolith-architecture)
+  - [Hexagonal (Ports & Adapters) Structure per Context](#hexagonal-ports--adapters-structure-per-context)
+  - [Cross-Context Event Choreography](#cross-context-event-choreography)
+- [Bounded Contexts & Database Mapping](#bounded-contexts--database-mapping)
+- [Project Directory Structure](#project-directory-structure)
+- [Master Documentation Index (21 Guides)](#master-documentation-index-21-guides)
+- [Technical Stack & Tooling](#technical-stack--tooling)
+- [Getting Started](#getting-started)
+  - [Prerequisites](#prerequisites)
+  - [Configuration](#configuration)
+  - [Build & Run](#build--run)
+  - [Running the Test Suite](#running-the-test-suite)
 
 ---
 
-## Architectural Principles & Design
+## Executive Summary & Highlights
 
-1. **Modular Monolith by Bounded Contexts:**
-   - Single deployable artifact structured into explicit, decoupled bounded contexts (`order`, `product`, `customer`, `inventory`, `shipping`, and `shared`).
-   - Cross-context communication is orchestrated via application services and in-memory domain events rather than direct repository access across boundaries.
+- **5 Bounded Contexts:** Fully encapsulated domain modules for `Customer`, `Product`, `Order`, `Inventory`, and `Shipping` plus a `Shared Kernel`.
+- **Pure Domain Encapsulation:** Domain models contain zero framework dependencies. All business rules and state transition invariants are enforced directly within aggregate roots and value objects.
+- **Asynchronous Domain Event Choreography:** Contexts communicate across transactional boundaries via Spring's `ApplicationEventPublisher` and `@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)`.
+- **Relational Integrity on Oracle Schema:** Mapped to the Oracle `CO` (Customer Orders) schema with transactional consistency, pessimistic row-level locking for inventory allocation, and BLOB/JSON type handling.
+- **100% Green TDD Test Suite:** Unit, integration, slice (`@WebMvcTest`, `@DataJpaTest`), and transactional choreography tests.
+- **Modern Developer Tooling:** Developed and tested with IntelliJ IDEA, Maven, and AI Assistant integration.
 
-2. **In-Memory Domain Events & Eventual Consistency:**
-   - Asynchronous and transactional event publishing using Spring's `ApplicationEventPublisher` and `@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)`.
-   - Keeps contexts decoupled within the same JVM while guaranteeing that domain events (e.g., `OrderConfirmedEvent`, `OrderCancelledEvent`) fire only after successful database commits.
+---
 
-3. **Layered DDD Architecture per Context:**
-   - `domain`: Contains Aggregate Roots, Entities, Value Objects, Domain Exceptions, and Domain Events. Free from framework dependencies.
-   - `application`: Use case orchestration, command/query handlers, transaction boundaries, and event dispatching.
-   - `infrastructure`: Spring Data JPA repositories, database entity mapping, and adapter implementations.
-   - `api`: REST controllers and request/response DTOs.
-   - `shared`: Generic kernel containing reusable domain building blocks (e.g., `Money`, `Quantity`, base IDs).
+## Architectural Design
 
-4. **Idempotency & Lifecycle Invariants:**
-   - Domain operations enforce business invariants and state transitions (e.g., pending order confirmation and cancellation).
-   - Idempotent execution paths for terminal and retry operations to ensure safe retries without redundant domain events.
+### Modular Monolith Architecture
+
+```mermaid
+graph TB
+    subgraph Client["API & Consumers"]
+        REST[REST Clients / OpenAPI]
+    end
+
+    subgraph ModularMonolith["E-Commerce Modular Monolith"]
+        subgraph CustomerBC["Customer Context"]
+            CustAPI[API] --> CustApp[Application] --> CustDom[Domain]
+            CustInfra[Infrastructure] -. implements .-> CustDom
+        end
+
+        subgraph ProductBC["Product Context"]
+            ProdAPI[API] --> ProdApp[Application] --> ProdDom[Domain]
+            ProdInfra[Infrastructure] -. implements .-> ProdDom
+        end
+
+        subgraph OrderBC["Order Context"]
+            OrderAPI[API] --> OrderApp[Application] --> OrderDom[Domain]
+            OrderInfra[Infrastructure] -. implements .-> OrderDom
+        end
+
+        subgraph InventoryBC["Inventory Context"]
+            InvAPI[API] --> InvApp[Application] --> InvDom[Domain]
+            InvInfra[Infrastructure] -. implements .-> InvDom
+        end
+
+        subgraph ShippingBC["Shipping Context"]
+            ShipAPI[API] --> ShipApp[Application] --> ShipDom[Domain]
+            ShipInfra[Infrastructure] -. implements .-> ShipDom
+        end
+
+        subgraph SharedKernel["Shared Kernel"]
+            VO[Money, Quantity, Base IDs]
+        end
+
+        CustomerBC -. uses .-> SharedKernel
+        ProductBC -. uses .-> SharedKernel
+        OrderBC -. uses .-> SharedKernel
+        InventoryBC -. uses .-> SharedKernel
+        ShippingBC -. uses .-> SharedKernel
+    end
+
+    REST --> CustAPI
+    REST --> ProdAPI
+    REST --> OrderAPI
+    REST --> InvAPI
+    REST --> ShipAPI
+```
+
+---
+
+### Hexagonal (Ports & Adapters) Structure per Context
+
+Each Bounded Context strictly separates concerns into 4 decoupled layers:
+
+1. **Domain Layer (`domain`):** Pure Java. Contains Aggregate Roots, Entities, Value Objects, Domain Events, Domain Exceptions, and Outbound Repository Interfaces (Ports).
+2. **Application Layer (`application`):** Use case orchestration, Application Services, Inbound Command/Query DTOs, Application Contracts, and Transaction Boundaries (`@Transactional`).
+3. **Infrastructure Layer (`infrastructure`):** Outbound Port Adapters, Spring Data JPA Repositories, JPA Entities, Mappers, BLOB/JSON Converters, and Event Listeners (`@TransactionalEventListener`).
+4. **API Layer (`api`):** Inbound Adapters, Spring REST Controllers, Request/Response DTOs, Jakarta Validation, and RFC 7807 `ProblemDetail` Global Exception Handling.
+
+---
+
+### Cross-Context Event Choreography
+
+Cross-boundary side effects are choreographed asynchronously after database transactions commit:
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Customer as Client / Customer
+    participant OrderAPI as Order API
+    participant OrderApp as Order Application
+    participant OrderDB as Oracle DB (ORDERS)
+    participant SpringBus as Spring Event Bus
+    participant InvListener as Inventory Event Listener
+    participant InvApp as Inventory Application
+    participant ShipListener as Shipping Event Listener
+    participant ShipApp as Shipping Application
+
+    Customer->>OrderAPI: POST /api/orders/{id}/confirm
+    OrderAPI->>OrderApp: confirmOrder(ConfirmOrderCommand)
+    OrderApp->>OrderDB: Update status to PAID / CONFIRMED
+    OrderApp->>SpringBus: Publish OrderConfirmedEvent
+    Note over OrderApp,OrderDB: Transaction Commits (AFTER_COMMIT)
+    
+    par Inventory Context Stock Reduction
+        SpringBus-->>InvListener: onOrderConfirmed(OrderConfirmedEvent)
+        InvListener->>InvApp: reduceStock(ReduceStockCommand)
+        InvApp->>OrderDB: Pessimistic Lock & Decrement INVENTORY
+    and Shipping Context Shipment Initialization
+        SpringBus-->>ShipListener: onOrderConfirmed(OrderConfirmedEvent)
+        ShipListener->>ShipApp: createShipment(CreateShipmentCommand)
+        ShipApp->>OrderDB: Insert SHIPMENTS record (CREATED)
+    end
+```
 
 ---
 
 ## Bounded Contexts & Database Mapping
 
-The domain model maps to the Oracle `CO` (Customer Orders) sample schema:
+The application maps domain aggregates to the standard Oracle `CO` (Customer Orders) relational schema:
 
-| Bounded Context | Oracle Database Tables | Primary Responsibilities |
-|---|---|---|
-| **Order** | `ORDERS`, `ORDER_ITEMS` | Order lifecycle (Pending, Confirmed, Cancelled), totals calculation, checkout processing |
-| **Product** | `PRODUCTS` | Catalog items, product pricing, and product details |
-| **Customer** | `CUSTOMERS` | Customer accounts, authentication context, and ownership |
-| **Inventory** | `INVENTORY`, `STORES` | Stock levels, reservations, and multi-store warehouse distribution |
-| **Shipping** | `SHIPMENTS` | Fulfillment, shipping tracking, and delivery status |
-| **Shared** | *N/A (Kernel)* | Common value objects (`Money`, `Quantity`, IDs) and shared abstractions |
+| Bounded Context | Oracle DB Table(s) | Primary Responsibilities |
+| :--- | :--- | :--- |
+| **`customer`** | `CUSTOMERS` | Customer registration, unique email invariants, profile updates, and customer identity. |
+| **`product`** | `PRODUCTS` | Catalog items, `Money` pricing, JSON details specifications, and BLOB image metadata. |
+| **`order`** | `ORDERS`, `ORDER_ITEMS` | Order lifecycle (`PENDING`, `CONFIRMED`, `CANCELLED`), line items, total calculations, idempotent transitions. |
+| **`inventory`** | `STORES`, `INVENTORY` | Store management (logos, coordinates), multi-store stock tracking, pessimistic lock allocation/replenishment. |
+| **`shipping`** | `SHIPMENTS` | Delivery tracking lifecycle (`CREATED` &rarr; `SHIPPED` &rarr; `IN_TRANSIT` &rarr; `DELIVERED`), carrier address validation. |
+| **`shared`** | *N/A (Kernel)* | Generic Domain Building Blocks (`Money`, `Quantity`, Typed Identifiers). |
 
 ---
 
-## Project Structure
+## Project Directory Structure
 
 ```text
-ecommerce-ddd-monolith/
+ecommerce-monolith/
 ├── src/
 │   ├── main/
 │   │   ├── java/com/ecommerce/
 │   │   │   ├── EcommerceDddMonolithApplication.java
-│   │   │   │
-│   │   │   ├── order/                  # Order Bounded Context
-│   │   │   │   ├── domain/             # Aggregates, Value Objects, Events
-│   │   │   │   ├── application/        # Commands, Queries, Application Services
-│   │   │   │   ├── infrastructure/     # Spring Data JPA Repositories & Adapters
-│   │   │   │   └── api/                # REST Controllers & DTOs
-│   │   │   │
-│   │   │   ├── product/                # Product Catalog Bounded Context
-│   │   │   ├── customer/               # Customer Bounded Context
-│   │   │   ├── inventory/              # Inventory Bounded Context
-│   │   │   ├── shipping/               # Shipping Bounded Context
-│   │   │   └── shared/                 # Shared Kernel (Value Objects, Base IDs)
-│   │   │
+│   │   │   ├── customer/                      # Customer Bounded Context
+│   │   │   │   ├── domain/
+│   │   │   │   ├── application/
+│   │   │   │   ├── infrastructure/
+│   │   │   │   └── api/
+│   │   │   ├── product/                       # Product Catalog Context
+│   │   │   ├── order/                         # Order Management Context
+│   │   │   ├── inventory/                     # Inventory & Store Context
+│   │   │   ├── shipping/                      # Shipping & Fulfillment Context
+│   │   │   └── shared/                        # Shared Kernel
 │   │   └── resources/
-│   │       └── application.properties  # App & Oracle DB Configuration
-│   │
+│   │       ├── application.properties
+│   │       └── application.properties.example
 │   └── test/
-│       └── java/com/ecommerce/         # Unit and Integration Tests (TDD)
+│       └── java/com/ecommerce/                # Comprehensive Unit, Slice & Integration Tests
 │
-├── docs/                               # Business rules, use cases & architecture ADRs
-│   ├── order-business-rules.md
-│   ├── order-use-cases.md
-│   └── project-setup-chat.md
-│
+├── docs/                                      # Complete Architecture & Layer Specifications
+│   ├── architecture/
+│   │   └── domain-events-choreography.md
+│   ├── customer/
+│   ├── product/
+│   ├── order/
+│   ├── inventory/
+│   └── shipping/
 └── pom.xml
 ```
 
 ---
 
-## Configuration Reference
+## Master Documentation Index (21 Guides)
 
-Configure the Oracle database connection and runtime properties in `src/main/resources/application.properties` (or copy from `application.properties.example`):
+Every layer and cross-cutting workflow is thoroughly documented with business rules, schemas, contracts, and test plans:
 
-| Property | Default / Example Value | Description |
-|---|---|---|
-| `spring.application.name` | `ecommerce-monolith` | Spring Boot application name |
-| `server.port` | `8080` | Application HTTP port |
-| `spring.datasource.url` | `jdbc:oracle:thin:@localhost:1521/FREEPDB1` | JDBC URL for Oracle database connection |
-| `spring.datasource.username` | `CO` | Oracle schema username |
-| `spring.datasource.password` | `co` | Oracle schema password |
-| `spring.datasource.driver-class-name` | `oracle.jdbc.OracleDriver` | JDBC driver class name |
-| `spring.jpa.database-platform` | `org.hibernate.dialect.OracleDialect` | Hibernate dialect for Oracle |
-| `spring.jpa.hibernate.ddl-auto` | `validate` | Hibernate schema validation mode |
-| `spring.jpa.show-sql` | `true` | Enables SQL statement output in console |
-| `spring.jpa.properties.hibernate.format_sql` | `true` | Formats generated SQL logs |
-| `logging.level.org.hibernate.SQL` | `DEBUG` | Logs SQL queries |
-| `logging.level.org.hibernate.type.descriptor.sql.BasicBinder` | `TRACE` | Logs SQL bind parameter values |
+### 1. Cross-Context Architecture
+- [Domain Events Choreography](docs/architecture/domain-events-choreography.md) &mdash; *Cross-context event publisher/listener contracts and choreography flow.*
+
+### 2. Customer Bounded Context
+- [Customer Domain Rules](docs/customer/customer-domain.md) &mdash; *Aggregate invariants, EmailAddress validation, and entity identity.*
+- [Customer Application Layer](docs/customer/customer-application.md) &mdash; *Use cases, commands, queries, and duplicate email prevention.*
+- [Customer Infrastructure Layer](docs/customer/customer-infrastructure.md) &mdash; *Oracle `CUSTOMERS` table mapping, JPA entities, and repository adapters.*
+- [Customer API Layer](docs/customer/customer-api.md) &mdash; *REST endpoints (`/api/customers`), request validation, and RFC 7807 responses.*
+
+### 3. Product Catalog Bounded Context
+- [Product Domain Rules](docs/product/product-domain.md) &mdash; *Product aggregate, Money value objects, JSON specification invariants, and images.*
+- [Product Application Layer](docs/product/product-application.md) &mdash; *Catalog management use cases and cross-context bulk lookup contracts.*
+- [Product Infrastructure Layer](docs/product/product-infrastructure.md) &mdash; *Oracle `PRODUCTS` table mapping, BLOB storage, and JSON converters.*
+- [Product API Layer](docs/product/product-api.md) &mdash; *REST endpoints (`/api/products`), multipart image uploads, and price update contracts.*
+
+### 4. Order Management Bounded Context
+- [Order Domain Rules](docs/order/order-domain.md) &mdash; *Order aggregate lifecycle, line item calculations, and state transition idempotency.*
+- [Order Application Layer](docs/order/order-application.md) &mdash; *Checkout use cases, authorization, event dispatching, and pricing integration.*
+- [Order Infrastructure Layer](docs/order/order-infrastructure.md) &mdash; *Oracle `ORDERS` / `ORDER_ITEMS` schema mapping, cascade persistence, and pagination.*
+- [Order API Layer](docs/order/order-api.md) &mdash; *REST endpoints (`/api/orders`), order placement, cancel/confirm actions, and query endpoints.*
+
+### 5. Inventory & Store Bounded Context
+- [Inventory Domain Rules](docs/inventory/inventory-domain.md) &mdash; *Store invariants (addresses, coordinates), Inventory aggregate, and stock rules.*
+- [Inventory Application Layer](docs/inventory/inventory-application.md) &mdash; *Store lifecycle, stock initialization, replenishment, and reduction services.*
+- [Inventory Infrastructure Layer](docs/inventory/inventory-infrastructure.md) &mdash; *Oracle `STORES` / `INVENTORY` mapping, BLOB logos, and pessimistic locking.*
+- [Inventory API Layer](docs/inventory/inventory-api.md) &mdash; *REST endpoints (`/api/stores`, `/api/inventory`), logo upload/download, and stock availability.*
+
+### 6. Shipping & Fulfillment Bounded Context
+- [Shipping Domain Rules](docs/shipping/shipping-domain.md) &mdash; *Shipment aggregate, delivery address invariants, and forward status lifecycle.*
+- [Shipping Application Layer](docs/shipping/shipping-application.md) &mdash; *Shipment creation, dispatch tracking, delivery progression, and query handlers.*
+- [Shipping Infrastructure Layer](docs/shipping/shipping-infrastructure.md) &mdash; *Oracle `SHIPMENTS` mapping, enum-to-column constraints, and store/customer queries.*
+- [Shipping API Layer](docs/shipping/shipping-api.md) &mdash; *REST endpoints (`/api/shipments`), state transition actions, and query endpoints.*
 
 ---
 
-## Example Configuration
+## Technical Stack & Tooling
 
-Copy `src/main/resources/application.properties.example` to `src/main/resources/application.properties`:
+| Component | Technology / Library | Description |
+| :--- | :--- | :--- |
+| **Language** | Java 17 | LTS release utilizing Records, Pattern Matching, and Sealed Types |
+| **Framework** | Spring Boot 4.x | Core framework (`webmvc`, `validation`, `data-jpa`) |
+| **Persistence** | Hibernate / JPA | Object-Relational Mapping & Attribute Converters |
+| **Database** | Oracle Database (23c / 21c Free) | Relational engine using `ojdbc11` driver and `CO` schema |
+| **Event Bus** | Spring Application Events | In-process transactional event bus (`@TransactionalEventListener`) |
+| **Validation** | Jakarta Validation 3.x | Input constraint annotations (`@Valid`, `@NotBlank`, etc.) |
+| **Productivity** | Project Lombok | Boilerplate elimination for DTOs and internal constructors |
+| **Testing** | JUnit 5, AssertJ, Mockito | 100% green test pyramid (Unit, WebMvc slices, DataJpa slices) |
+| **IDE & Tooling** | IntelliJ IDEA | Compilation, test runners, database tool window, and AI Assistant |
 
+---
+
+## Getting Started
+
+### Prerequisites
+- **JDK 17+** installed and configured (`JAVA_HOME`)
+- **Apache Maven 3.8+**
+- **Oracle Database instance** (e.g., Oracle Free `FREEPDB1` via Docker or local installation)
+- **IntelliJ IDEA** (Recommended) or any modern Java IDE
+
+### Configuration
+
+Copy the sample environment properties file:
+```bash
+cp src/main/resources/application.properties.example src/main/resources/application.properties
+```
+
+Verify your Oracle connection parameters in `src/main/resources/application.properties`:
 ```properties
-# Application Name
 spring.application.name=ecommerce-monolith
-
-# Server Configuration
 server.port=8080
 
-# Oracle Database Configuration
+# Oracle Datasource
 spring.datasource.url=jdbc:oracle:thin:@localhost:1521/FREEPDB1
 spring.datasource.username=CO
 spring.datasource.password=co
 spring.datasource.driver-class-name=oracle.jdbc.OracleDriver
 
-# JPA/Hibernate Configuration
+# JPA & Hibernate Settings
 spring.jpa.database-platform=org.hibernate.dialect.OracleDialect
 spring.jpa.hibernate.ddl-auto=validate
 spring.jpa.show-sql=true
 spring.jpa.properties.hibernate.format_sql=true
-
-# Logging
-logging.level.org.hibernate.SQL=DEBUG
-logging.level.org.hibernate.type.descriptor.sql.BasicBinder=TRACE
-```
----
-
-## Building and Testing
-
-### Run Tests
-To run domain and application unit tests:
-``` bash 
-mvn test
 ```
 
-## Running the Application
+### Build & Run
 
-### Start the Application
-To start the application, run the following command:
-``` bash 
+To compile and package the modular monolith executable JAR:
+```bash
+mvn clean package
+```
+
+To run the application locally:
+```bash
 mvn spring-boot:run
 ```
 
-### Build Application
-To compile and package the modular monolith into an executable JAR:
-``` bash
-bash mvn clean package
+The application starts on `http://localhost:8080`.
+
+### Running the Test Suite
+
+Execute all Unit, Domain Invariant, Application Service, Repository Slice (`@DataJpaTest`), and Controller Slice (`@WebMvcTest`) tests:
+```bash
+mvn clean test
 ```
-
-
-### Run Application
-To start the Spring Boot application:
-``` bash 
-mvn spring-boot:run
-```
----
-
-## Documentation Links
-- [Order Domain Business Rules](docs/order-business-rules.md)
-- [Order Application Use Cases](docs/order-use-cases.md)
