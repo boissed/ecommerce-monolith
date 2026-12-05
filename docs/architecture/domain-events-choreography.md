@@ -64,7 +64,7 @@ Communication between bounded contexts follows an asynchronous event-driven chor
 | 2.1 - Order Confirmed -> Shipment Created | 🟢 Done | ✅ `should_create_shipment_when_order_confirmed()` | `ShippingEventListener.handleOrderConfirmed(...)` |
 | **Category 3: Shipping & Inventory Notification Listeners** | | | |
 | 3.1 - Inventory Audit Listener | 🟢 Done | ✅ `should_handle_stock_reduced_event()`<br>✅ `should_handle_stock_replenished_event()` | `InventoryAuditEventListener` |
-| 3.2 - Shipping Notification Listener | 🔴 TODO | ⬜ `should_handle_shipment_shipped_event()`<br>⬜ `should_handle_shipment_in_transit_event()`<br>⬜ `should_handle_shipment_delivered_event()` | `ShippingNotificationEventListener` |
+| 3.2 - Shipping Notification Listener | 🟢 Done | ✅ `should_handle_shipment_created_event()`<br>✅ `should_handle_shipment_shipped_event()`<br>✅ `should_handle_shipment_in_transit_event()`<br>✅ `should_handle_shipment_delivered_event()` | `ShippingNotificationEventListener` |
 
 *Legend: 🔴 TODO | 🟡 In Progress | 🟢 Done*
 
