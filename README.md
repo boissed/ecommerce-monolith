@@ -40,7 +40,7 @@ An enterprise-grade **Modular Monolith** e-commerce backend built with **Java 17
 - **Asynchronous Domain Event Choreography:** Contexts communicate across transactional boundaries via Spring's `ApplicationEventPublisher` and `@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)`.
 - **Relational Integrity on Oracle Schema:** Mapped to the Oracle `CO` (Customer Orders) schema with transactional consistency, pessimistic row-level locking for inventory allocation, and BLOB/JSON type handling.
 - **100% Green TDD Test Suite:** Unit, integration, slice (`@WebMvcTest`, `@DataJpaTest`), and transactional choreography tests.
-- **Modern Developer Tooling:** Developed and tested using IntelliJ IDEA (Maven tool window, Database explorer, in-editor test execution) and AI Assistant for iterative TDD implementation and comprehensive architecture documentation.
+- **Modern Developer Tooling:** Developed and tested using IntelliJ IDEA (Maven tool window, Database tool window, in-editor test runners) and AI Assistant for iterative TDD implementation and comprehensive architecture documentation.
 
 ---
 
