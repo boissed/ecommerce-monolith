@@ -225,5 +225,5 @@ The concrete persistence implementation will be provided in the Customer Infrast
 ## Related Documentation
 
 - [Customer Domain Business Rules](customer-domain.md)
-- [Customer Infrastructure Layer](customer-infrastructure.md) *(Upcoming)*
-- [Customer API Layer](customer-api.md) *(Upcoming)*
+- [Customer Infrastructure Layer](customer-infrastructure.md)
+- [Customer API Layer](customer-api.md)

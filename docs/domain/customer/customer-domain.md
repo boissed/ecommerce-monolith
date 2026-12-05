@@ -126,6 +126,6 @@ It encapsulates personal identification and contact information, mapping directl
 ---
 
 ## Related Documentation
-- [Customer Application Layer](customer-application.md) *(Upcoming)*
-- [Customer Infrastructure Layer](customer-infrastructure.md) *(Upcoming)*
-- [Customer API Layer](customer-api.md) *(Upcoming)*
+- [Customer Application Layer](customer-application.md)
+- [Customer Infrastructure Layer](customer-infrastructure.md)
+- [Customer API Layer](customer-api.md)

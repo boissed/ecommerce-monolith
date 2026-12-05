@@ -116,4 +116,4 @@ create table CUSTOMERS (
 
 - [Customer Domain Business Rules](customer-domain.md)
 - [Customer Application Layer](customer-application.md)
-- [Customer API Layer](customer-api.md) *(Upcoming)*
+- [Customer API Layer](customer-api.md)
