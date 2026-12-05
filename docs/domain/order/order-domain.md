@@ -11,6 +11,37 @@ It contains order items and manages the order lifecycle from creation to fulfill
 
 ---
 
+## Database Schema Mapping
+
+### `ORDERS` Table
+
+| Column Name | DB Type | Domain Representation | Nullable | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `ORDER_ID` | `NUMBER` | `OrderId` (VO) | PK (Auto) | Unique order identifier |
+| `ORDER_TMS` | `TIMESTAMP(6)` | `Instant` / `LocalDateTime` | NO | Timestamp when the order was placed |
+| `CUSTOMER_ID` | `NUMBER` | `CustomerId` (VO) | NO (FK) | Reference to `CUSTOMERS` table |
+| `ORDER_STATUS` | `VARCHAR2(10)` | `OrderStatus` (Enum) | NO | Order status (`CANCELLED`, `COMPLETE`, `OPEN`, `PAID`, `REFUNDED`, `SHIPPED`) |
+| `STORE_ID` | `NUMBER` | `StoreId` (VO) | NO (FK) | Reference to `STORES` table |
+
+*Constraint:* `ORDERS_STATUS_C` (`ORDER_STATUS IN ('CANCELLED', 'COMPLETE', 'OPEN', 'PAID', 'REFUNDED', 'SHIPPED')`)
+
+### `ORDER_ITEMS` Table
+
+| Column Name | DB Type | Domain Representation | Nullable | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `ORDER_ID` | `NUMBER` | Part of Composite PK / `OrderId` | PK (FK) | Reference to parent `ORDERS` |
+| `LINE_ITEM_ID` | `NUMBER` | `LineItemId` / `int` | PK | Sequential line item identifier within the order |
+| `PRODUCT_ID` | `NUMBER` | `ProductId` (VO) | NO (FK) | Reference to `PRODUCTS` (Shared Kernel) |
+| `UNIT_PRICE` | `NUMBER(10,2)` | `Money` / `BigDecimal` | NO | Price per unit at purchase time |
+| `QUANTITY` | `NUMBER` | `Quantity` / `int` | NO | Ordered quantity (positive) |
+| `SHIPMENT_ID` | `NUMBER` | `ShipmentId` (VO) | YES (FK) | Reference to `SHIPMENTS` (Fulfillment context) |
+
+*Constraints:*
+- `ORDER_ITEMS_PK`: Composite primary key on (`ORDER_ID`, `LINE_ITEM_ID`)
+- `ORDER_ITEMS_PRODUCT_U`: Unique constraint on (`PRODUCT_ID`, `ORDER_ID`)
+
+---
+
 ## Business Rules
 
 ### Category 1: Order Creation
@@ -289,7 +320,6 @@ The underlying Oracle `CO` database schema supports additional fulfillment statu
 ---
 
 ## Related Documentation
-- [Order Application Layer](order-application.md) - Use cases and orchestration
-- [Order Infrastructure Layer](order-infrastructure.md) - Database mappings and persistence adapters
+- [Order Application Layer](order-application.md)
+- [Order Infrastructure Layer](order-infrastructure.md)
 - [Order API Layer](order-api.md)
----

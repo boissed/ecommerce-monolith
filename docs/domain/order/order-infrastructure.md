@@ -2,8 +2,7 @@
 
 **Bounded Context:** Order Management  
 **Layer:** Infrastructure Layer  
-**Database Schema:** Oracle (`CO` Sample Schema)  
-**Status:** In Development
+**Database Schema:** Oracle (`CO` Sample Schema)
 
 ---
 
@@ -169,6 +168,6 @@ create table ORDER_ITEMS (
 ---
 
 ## Related Documentation
-- [Order Domain Rules](order-domain.md) - Domain layer business rules and invariants
-- [Order Application Layer](order-application.md) - Use cases and orchestration
+- [Order Domain Rules](order-domain.md)
+- [Order Application Layer](order-application.md)
 - [Order API Layer](order-api.md)

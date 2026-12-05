@@ -1,11 +1,7 @@
----
-
 # Order Application Layer - Use Cases
 
 **Bounded Context:** Order Management  
-**Layer:** Application Layer  
-**Last Updated:** 2026-05-24  
-**Status:** In Development
+**Layer:** Application Layer
 
 ---
 

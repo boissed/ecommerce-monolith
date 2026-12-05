@@ -1,14 +1,30 @@
 # Order API Layer - REST Endpoints Specification
 
 **Bounded Context:** Order Management  
-**Layer:** API Layer (REST / Web MVC)  
-**Status:** In Development
+**Layer:** API Layer (REST / Web MVC)
 
 ---
 
 ## Overview
 
 The Order API Layer exposes RESTful endpoints for order placement, cancellation, confirmation, and order retrieval. It interacts with the `OrderService` application interface, handles JSON serialization/deserialization, applies validation via Jakarta Validation (`jakarta.validation`), and converts domain/application exceptions into standardized RFC 7807 Problem Details responses.
+
+---
+
+## API Layer Responsibilities
+
+- **REST Controller Mapping:**
+  - `OrderController` mounted under `/api/orders`
+- **Request Validation:** Enforce syntactic and boundary validation on incoming payloads using Jakarta Validation constraints (`@Valid`, `@NotNull`, `@NotEmpty`, `@Positive`, `@Min`).
+- **Application Coordination:** Delegate use cases to `OrderService` via commands (`PlaceOrderCommand`, `ConfirmOrderCommand`, `CancelOrderCommand`) and queries (`GetOrderQuery`, `ListCustomerOrdersQuery`).
+- **Pagination & Filtering:** Support query parameters (`customerId`, `status`, `page`, `size`) and map Spring Data `Page<OrderSummaryDTO>` to `Page<OrderSummaryResponse>`.
+- **Response Serialization:** Return clean DTO projections, headers (`Location`, `Content-Type`), and HTTP status codes (`201 Created`, `200 OK`, `204 No Content`).
+- **Exception & Error Handling:** Map domain and application exceptions into standardized RFC 7807 `ProblemDetail` responses:
+  - `OrderNotFoundException` -> `404 Not Found`
+  - `OrderAccessDeniedException` -> `403 Forbidden`
+  - `OrderStateException` -> `409 Conflict`
+  - `ProductNotFoundException` -> `400 Bad Request`
+  - `MethodArgumentNotValidException`, `IllegalArgumentException` -> `400 Bad Request`
 
 ---
 
@@ -122,21 +138,25 @@ All errors return `application/problem+json`:
 | `MethodArgumentNotValidException` | `400 Bad Request` | Bad Request | Request payload validation failed |
 
 ---
-## TDD Implementation Plan
 
-| Step | Test Case | Target Component | Status |
-| :--- | :--- | :--- |:-------|
-| **API-1** | `should_return_201_when_place_order_is_valid()` | `OrderController.placeOrder` | ✅     |
-| **API-2** | `should_return_400_when_place_order_request_is_invalid()` | Validation Handler / DTO annotations | ✅     |
-| **API-3** | `should_return_200_and_order_details_when_order_exists()` | `OrderController.getOrder` | ✅     |
-| **API-4** | `should_return_404_when_order_not_found()` | Exception Advice (`OrderNotFoundException`) | ✅     |
-| **API-5** | `should_return_403_when_customer_access_denied()` | Exception Advice (`OrderAccessDeniedException`) | ✅     |
-| **API-6** | `should_return_204_when_cancelling_order()` | `OrderController.cancelOrder` | ✅     |
-| **API-7** | `should_return_409_when_cancelling_confirmed_order()` | Exception Advice (`OrderStateException`) | ✅     |
-| **API-8** | `should_return_204_when_confirming_order()` | `OrderController.confirmOrder` | ✅     |
-| **API-9** | `should_return_200_paginated_customer_orders()` | `OrderController.listCustomerOrders` | ✅     |
+## Implementation Status
+
+| Rule | Status | Test Case | Target / Implementation |
+| :--- | :---: | :--- | :--- |
+| **Category 1: Order Placement Endpoint** | | | |
+| 1.1 - Place Order | 🟢 Done | ✅ `should_return_201_when_place_order_is_valid()`<br>✅ `should_return_400_when_customer_id_is_missing()`<br>✅ `should_return_400_when_items_list_is_empty()`<br>✅ `should_return_400_when_quantity_is_invalid()` | `OrderController.placeOrder(...)` |
+| **Category 2: Order Retrieval Endpoints** | | | |
+| 2.1 - Get Order Details | 🟢 Done | ✅ `should_return_200_and_order_details_when_order_exists()`<br>✅ `should_return_404_when_order_not_found()`<br>✅ `should_return_403_when_customer_access_denied()` | `OrderController.getOrderDetails(...)` |
+| 2.2 - List Customer Orders | 🟢 Done | ✅ `should_return_200_paginated_customer_orders()`<br>✅ `should_filter_customer_orders_by_status()` | `OrderController.listCustomerOrders(...)` |
+| **Category 3: Order Lifecycle Management Endpoints** | | | |
+| 3.1 - Cancel Order | 🟢 Done | ✅ `should_return_204_when_cancelling_order()`<br>✅ `should_return_409_when_cancelling_confirmed_order()` | `OrderController.cancelOrder(...)` |
+| 3.2 - Confirm Order | 🟢 Done | ✅ `should_return_204_when_confirming_order()` | `OrderController.confirmOrder(...)` |
+
+*Legend: 🔴 TODO | 🟡 In Progress | 🟢 Done*
+
+---
 
 ## Related Documentation
-- [Order Domain Rules](order-domain.md) - Domain layer business rules and invariants
-- [Order Application Layer](order-application.md) - Use cases, commands, queries, and orchestration
-- [Order Infrastructure Layer](order-infrastructure.md) - Oracle database schema mapping and persistence adapters
+- [Order Domain Rules](order-domain.md) 
+- [Order Application Layer](order-application.md)
+- [Order Infrastructure Layer](order-infrastructure.md)

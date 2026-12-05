@@ -137,8 +137,8 @@ The Customer API Layer exposes RESTful HTTP endpoints for customer operations, h
 
 *Legend: 🔴 TODO | 🟡 In Progress | 🟢 Done*
 
----
 
+---
 ## Test Strategy (API Slice Tests)
 
 - **Test Slice:** `@WebMvcTest(CustomerController.class)` using `MockMvc`.
