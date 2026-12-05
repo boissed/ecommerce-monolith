@@ -170,33 +170,78 @@ ecommerce-monolith/
 │   ├── main/
 │   │   ├── java/com/ecommerce/
 │   │   │   ├── EcommerceDddMonolithApplication.java
+│   │   │   │
 │   │   │   ├── customer/                      # Customer Bounded Context
-│   │   │   │   ├── domain/
-│   │   │   │   ├── application/
-│   │   │   │   ├── infrastructure/
-│   │   │   │   └── api/
-│   │   │   ├── product/                       # Product Catalog Context
-│   │   │   ├── order/                         # Order Management Context
-│   │   │   ├── inventory/                     # Inventory & Store Context
-│   │   │   ├── shipping/                      # Shipping & Fulfillment Context
+│   │   │   │   ├── domain/                    # Aggregate Roots, Value Objects, Port Interfaces
+│   │   │   │   ├── application/               # Application Services, Commands, Queries, DTOs
+│   │   │   │   ├── infrastructure/            # JPA Entities, Spring Data Repositories, Adapters
+│   │   │   │   └── api/                       # REST Controllers, Request/Response Payloads
+│   │   │   │
+│   │   │   ├── product/                       # Product Catalog Bounded Context
+│   │   │   │   ├── domain/                    # Product Aggregate, Money VO, Details, Image VO
+│   │   │   │   ├── application/               # Product Application Service, Catalog Use Cases
+│   │   │   │   ├── infrastructure/            # JPA Entities, BLOB Mappers, JSON Converters
+│   │   │   │   └── api/                       # Product REST Endpoints, Multipart Uploads
+│   │   │   │
+│   │   │   ├── order/                         # Order Management Bounded Context
+│   │   │   │   ├── domain/                    # Order Aggregate, OrderItem Entity, Domain Events
+│   │   │   │   ├── application/               # Order Application Service, Checkout Orchestration
+│   │   │   │   ├── infrastructure/            # Order JPA Entities, Spring Data Repositories
+│   │   │   │   └── api/                       # Order REST Endpoints, RFC 7807 Exception Advice
+│   │   │   │
+│   │   │   ├── inventory/                     # Inventory & Store Bounded Context
+│   │   │   │   ├── domain/                    # Store Aggregate, Inventory Aggregate, Domain Events
+│   │   │   │   ├── application/               # Store & Stock Application Services
+│   │   │   │   ├── infrastructure/            # Pessimistic Locking Repositories, Event Listeners
+│   │   │   │   └── api/                       # Store & Inventory REST Controllers
+│   │   │   │
+│   │   │   ├── shipping/                      # Shipping & Fulfillment Bounded Context
+│   │   │   │   ├── domain/                    # Shipment Aggregate, Status Lifecycles, Events
+│   │   │   │   ├── application/               # Shipment Application Service, Tracking Use Cases
+│   │   │   │   ├── infrastructure/            # Shipment JPA Repositories, Messaging Listeners
+│   │   │   │   └── api/                       # Shipment REST Controllers, Status Endpoints
+│   │   │   │
 │   │   │   └── shared/                        # Shared Kernel
+│   │   │       ├── api/                       # GlobalExceptionHandler
+│   │   │       └── domain/                    # DomainEvent, CustomerId, Money, ProductId, Quantity
+│   │   │
 │   │   └── resources/
 │   │       ├── application.properties
 │   │       └── application.properties.example
 │   └── test/
-│       └── java/com/ecommerce/                # Comprehensive Unit, Slice & Integration Tests
+│       └── java/com/ecommerce/                # 100% Green Unit, Slice & Integration Test Suite
 │
 ├── docs/                                      # Complete Architecture & Layer Specifications
 │   ├── architecture/
 │   │   └── domain-events-choreography.md
-│   ├── customer/
-│   ├── product/
-│   ├── order/
-│   ├── inventory/
-│   └── shipping/
+│   └── domain/
+│       ├── customer/
+│       │   ├── customer-domain.md
+│       │   ├── customer-application.md
+│       │   ├── customer-infrastructure.md
+│       │   └── customer-api.md
+│       ├── product/
+│       │   ├── product-domain.md
+│       │   ├── product-application.md
+│       │   ├── product-infrastructure.md
+│       │   └── product-api.md
+│       ├── order/
+│       │   ├── order-domain.md
+│       │   ├── order-application.md
+│       │   ├── order-infrastructure.md
+│       │   └── order-api.md
+│       ├── inventory/
+│       │   ├── inventory-domain.md
+│       │   ├── inventory-application.md
+│       │   ├── inventory-infrastructure.md
+│       │   └── inventory-api.md
+│       └── shipping/
+│           ├── shipping-domain.md
+│           ├── shipping-application.md
+│           ├── shipping-infrastructure.md
+│           └── shipping-api.md
 └── pom.xml
 ```
-
 ---
 
 ## Master Documentation Index (21 Guides)
@@ -207,34 +252,34 @@ Every layer and cross-cutting workflow is thoroughly documented with business ru
 - [Domain Events Choreography](docs/architecture/domain-events-choreography.md) &mdash; *Cross-context event publisher/listener contracts and choreography flow.*
 
 ### 2. Customer Bounded Context
-- [Customer Domain Rules](docs/customer/customer-domain.md) &mdash; *Aggregate invariants, EmailAddress validation, and entity identity.*
-- [Customer Application Layer](docs/customer/customer-application.md) &mdash; *Use cases, commands, queries, and duplicate email prevention.*
-- [Customer Infrastructure Layer](docs/customer/customer-infrastructure.md) &mdash; *Oracle `CUSTOMERS` table mapping, JPA entities, and repository adapters.*
-- [Customer API Layer](docs/customer/customer-api.md) &mdash; *REST endpoints (`/api/customers`), request validation, and RFC 7807 responses.*
+- [Customer Domain Rules](docs/domain/customer/customer-domain.md) &mdash; *Aggregate invariants, EmailAddress validation, and entity identity.*
+- [Customer Application Layer](docs/domain/customer/customer-application.md) &mdash; *Use cases, commands, queries, and duplicate email prevention.*
+- [Customer Infrastructure Layer](docs/domain/customer/customer-infrastructure.md) &mdash; *Oracle `CUSTOMERS` table mapping, JPA entities, and repository adapters.*
+- [Customer API Layer](docs/domain/customer/customer-api.md) &mdash; *REST endpoints (`/api/customers`), request validation, and RFC 7807 responses.*
 
 ### 3. Product Catalog Bounded Context
-- [Product Domain Rules](docs/product/product-domain.md) &mdash; *Product aggregate, Money value objects, JSON specification invariants, and images.*
-- [Product Application Layer](docs/product/product-application.md) &mdash; *Catalog management use cases and cross-context bulk lookup contracts.*
-- [Product Infrastructure Layer](docs/product/product-infrastructure.md) &mdash; *Oracle `PRODUCTS` table mapping, BLOB storage, and JSON converters.*
-- [Product API Layer](docs/product/product-api.md) &mdash; *REST endpoints (`/api/products`), multipart image uploads, and price update contracts.*
+- [Product Domain Rules](docs/domain/product/product-domain.md) &mdash; *Product aggregate, Money value objects, JSON specification invariants, and images.*
+- [Product Application Layer](docs/domain/product/product-application.md) &mdash; *Catalog management use cases and cross-context bulk lookup contracts.*
+- [Product Infrastructure Layer](docs/domain/product/product-infrastructure.md) &mdash; *Oracle `PRODUCTS` table mapping, BLOB storage, and JSON converters.*
+- [Product API Layer](docs/domain/product/product-api.md) &mdash; *REST endpoints (`/api/products`), multipart image uploads, and price update contracts.*
 
 ### 4. Order Management Bounded Context
-- [Order Domain Rules](docs/order/order-domain.md) &mdash; *Order aggregate lifecycle, line item calculations, and state transition idempotency.*
-- [Order Application Layer](docs/order/order-application.md) &mdash; *Checkout use cases, authorization, event dispatching, and pricing integration.*
-- [Order Infrastructure Layer](docs/order/order-infrastructure.md) &mdash; *Oracle `ORDERS` / `ORDER_ITEMS` schema mapping, cascade persistence, and pagination.*
-- [Order API Layer](docs/order/order-api.md) &mdash; *REST endpoints (`/api/orders`), order placement, cancel/confirm actions, and query endpoints.*
+- [Order Domain Rules](docs/domain/order/order-domain.md) &mdash; *Order aggregate lifecycle, line item calculations, and state transition idempotency.*
+- [Order Application Layer](docs/domain/order/order-application.md) &mdash; *Checkout use cases, authorization, event dispatching, and pricing integration.*
+- [Order Infrastructure Layer](docs/domain/order/order-infrastructure.md) &mdash; *Oracle `ORDERS` / `ORDER_ITEMS` schema mapping, cascade persistence, and pagination.*
+- [Order API Layer](docs/domain/order/order-api.md) &mdash; *REST endpoints (`/api/orders`), order placement, cancel/confirm actions, and query endpoints.*
 
 ### 5. Inventory & Store Bounded Context
-- [Inventory Domain Rules](docs/inventory/inventory-domain.md) &mdash; *Store invariants (addresses, coordinates), Inventory aggregate, and stock rules.*
-- [Inventory Application Layer](docs/inventory/inventory-application.md) &mdash; *Store lifecycle, stock initialization, replenishment, and reduction services.*
-- [Inventory Infrastructure Layer](docs/inventory/inventory-infrastructure.md) &mdash; *Oracle `STORES` / `INVENTORY` mapping, BLOB logos, and pessimistic locking.*
-- [Inventory API Layer](docs/inventory/inventory-api.md) &mdash; *REST endpoints (`/api/stores`, `/api/inventory`), logo upload/download, and stock availability.*
+- [Inventory Domain Rules](docs/domain/inventory/inventory-domain.md) &mdash; *Store invariants (addresses, coordinates), Inventory aggregate, and stock rules.*
+- [Inventory Application Layer](docs/domain/inventory-application.md) &mdash; *Store lifecycle, stock initialization, replenishment, and reduction services.*
+- [Inventory Infrastructure Layer](docs/domain/inventory-infrastructure.md) &mdash; *Oracle `STORES` / `INVENTORY` mapping, BLOB logos, and pessimistic locking.*
+- [Inventory API Layer](docs/domain/inventory-api.md) &mdash; *REST endpoints (`/api/stores`, `/api/inventory`), logo upload/download, and stock availability.*
 
 ### 6. Shipping & Fulfillment Bounded Context
-- [Shipping Domain Rules](docs/shipping/shipping-domain.md) &mdash; *Shipment aggregate, delivery address invariants, and forward status lifecycle.*
-- [Shipping Application Layer](docs/shipping/shipping-application.md) &mdash; *Shipment creation, dispatch tracking, delivery progression, and query handlers.*
-- [Shipping Infrastructure Layer](docs/shipping/shipping-infrastructure.md) &mdash; *Oracle `SHIPMENTS` mapping, enum-to-column constraints, and store/customer queries.*
-- [Shipping API Layer](docs/shipping/shipping-api.md) &mdash; *REST endpoints (`/api/shipments`), state transition actions, and query endpoints.*
+- [Shipping Domain Rules](docs/domain/shipping/shipping-domain.md) &mdash; *Shipment aggregate, delivery address invariants, and forward status lifecycle.*
+- [Shipping Application Layer](docs/domain/shipping/shipping-application.md) &mdash; *Shipment creation, dispatch tracking, delivery progression, and query handlers.*
+- [Shipping Infrastructure Layer](docs/domain/shipping/shipping-infrastructure.md) &mdash; *Oracle `SHIPMENTS` mapping, enum-to-column constraints, and store/customer queries.*
+- [Shipping API Layer](docs/domain/shipping/shipping-api.md) &mdash; *REST endpoints (`/api/shipments`), state transition actions, and query endpoints.*
 
 ---
 
