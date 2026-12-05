@@ -160,7 +160,7 @@ The application maps domain aggregates to the standard Oracle `CO` (Customer Ord
 | **`order`** | `ORDERS`, `ORDER_ITEMS` | Order lifecycle (`PENDING`, `CONFIRMED`, `CANCELLED`), line items, total calculations, idempotent transitions. |
 | **`inventory`** | `STORES`, `INVENTORY` | Store management (logos, coordinates), multi-store stock tracking, pessimistic lock allocation/replenishment. |
 | **`shipping`** | `SHIPMENTS` | Delivery tracking lifecycle (`CREATED` &rarr; `SHIPPED` &rarr; `IN_TRANSIT` &rarr; `DELIVERED`), carrier address validation. |
-| **`shared`** | *N/A (Kernel)* | Generic Domain Building Blocks (`Money`, `Quantity`, Typed Identifiers). |
+| **`shared`** | *N/A (Kernel)* | Generic Domain Building Blocks (`DomainEvent`, `CustomerId`, `Money`, `ProductId`, `Quantity`) and cross-cutting `GlobalExceptionHandler`. |
 
 ---
 
@@ -334,23 +334,20 @@ spring.jpa.show-sql=true
 spring.jpa.properties.hibernate.format_sql=true
 ```
 
-### Build & Run
+### Build & Test Workflow
+
+#### 1. In IntelliJ IDEA (Recommended)
+- **Run the Complete Test Suite:** Open the Maven Tool Window (`View` -> `Tool Windows` -> `Maven`), expand `Lifecycle`, select both `clean` and `test` goals (Ctrl/Cmd+click), and click the green **Run Maven Build (▶)** icon at the top of the Maven window.
+- **Run a Specific Test Class:** Right-click any test class in the Project explorer (e.g., `ShipmentApplicationServiceTest`) and select **Run 'ShipmentApplicationServiceTest'**.
+- **Run an Individual Test Case:** Click the green **Run (▶)** gutter icon directly next to any `@Test` method inside the editor window.
+
+#### 2. Via Maven CLI
+To execute all Unit, Domain Invariant, Application Service, Repository Slice (`@DataJpaTest`), and Controller Slice (`@WebMvcTest`) tests:
+```bash
+mvn clean test
+```
 
 To compile and package the modular monolith executable JAR:
 ```bash
 mvn clean package
-```
-
-To run the application locally:
-```bash
-mvn spring-boot:run
-```
-
-The application starts on `http://localhost:8080`.
-
-### Running the Test Suite
-
-Execute all Unit, Domain Invariant, Application Service, Repository Slice (`@DataJpaTest`), and Controller Slice (`@WebMvcTest`) tests:
-```bash
-mvn clean test
 ```
