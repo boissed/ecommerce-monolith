@@ -250,38 +250,38 @@ ecommerce-monolith/
 
 Every layer and cross-cutting workflow is thoroughly documented with business rules, schemas, contracts, and test plans:
 
-### 1. Cross-Context Architecture
-- [Domain Events Choreography](docs/architecture/domain-events-choreography.md) &mdash; *Cross-context event publisher/listener contracts and choreography flow.*
-
-### 2. Customer Bounded Context
+### 1. Customer Bounded Context
 - [Customer Domain Rules](docs/domain/customer/customer-domain.md) &mdash; *Aggregate invariants, EmailAddress validation, and entity identity.*
 - [Customer Application Layer](docs/domain/customer/customer-application.md) &mdash; *Use cases, commands, queries, and duplicate email prevention.*
 - [Customer Infrastructure Layer](docs/domain/customer/customer-infrastructure.md) &mdash; *Oracle `CUSTOMERS` table mapping, JPA entities, and repository adapters.*
 - [Customer API Layer](docs/domain/customer/customer-api.md) &mdash; *REST endpoints (`/api/customers`), request validation, and RFC 7807 responses.*
 
-### 3. Product Catalog Bounded Context
+### 2. Product Catalog Bounded Context
 - [Product Domain Rules](docs/domain/product/product-domain.md) &mdash; *Product aggregate, Money value objects, JSON specification invariants, and images.*
 - [Product Application Layer](docs/domain/product/product-application.md) &mdash; *Catalog management use cases and cross-context bulk lookup contracts.*
 - [Product Infrastructure Layer](docs/domain/product/product-infrastructure.md) &mdash; *Oracle `PRODUCTS` table mapping, BLOB storage, and JSON converters.*
 - [Product API Layer](docs/domain/product/product-api.md) &mdash; *REST endpoints (`/api/products`), multipart image uploads, and price update contracts.*
 
-### 4. Order Management Bounded Context
+### 3. Order Management Bounded Context
 - [Order Domain Rules](docs/domain/order/order-domain.md) &mdash; *Order aggregate lifecycle, line item calculations, and state transition idempotency.*
 - [Order Application Layer](docs/domain/order/order-application.md) &mdash; *Checkout use cases, authorization, event dispatching, and pricing integration.*
 - [Order Infrastructure Layer](docs/domain/order/order-infrastructure.md) &mdash; *Oracle `ORDERS` / `ORDER_ITEMS` schema mapping, cascade persistence, and pagination.*
 - [Order API Layer](docs/domain/order/order-api.md) &mdash; *REST endpoints (`/api/orders`), order placement, cancel/confirm actions, and query endpoints.*
 
-### 5. Inventory & Store Bounded Context
+### 4. Inventory & Store Bounded Context
 - [Inventory Domain Rules](docs/domain/inventory/inventory-domain.md) &mdash; *Store invariants (addresses, coordinates), Inventory aggregate, and stock rules.*
-- [Inventory Application Layer](docs/domain/inventory-application.md) &mdash; *Store lifecycle, stock initialization, replenishment, and reduction services.*
-- [Inventory Infrastructure Layer](docs/domain/inventory-infrastructure.md) &mdash; *Oracle `STORES` / `INVENTORY` mapping, BLOB logos, and pessimistic locking.*
-- [Inventory API Layer](docs/domain/inventory-api.md) &mdash; *REST endpoints (`/api/stores`, `/api/inventory`), logo upload/download, and stock availability.*
+- [Inventory Application Layer](docs/domain/inventory/inventory-application.md) &mdash; *Store lifecycle, stock initialization, replenishment, and reduction services.*
+- [Inventory Infrastructure Layer](docs/domain/inventory/inventory-infrastructure.md) &mdash; *Oracle `STORES` / `INVENTORY` mapping, BLOB logos, and pessimistic locking.*
+- [Inventory API Layer](docs/domain/inventory/inventory-api.md) &mdash; *REST endpoints (`/api/stores`, `/api/inventory`), logo upload/download, and stock availability.*
 
-### 6. Shipping & Fulfillment Bounded Context
+### 5. Shipping & Fulfillment Bounded Context
 - [Shipping Domain Rules](docs/domain/shipping/shipping-domain.md) &mdash; *Shipment aggregate, delivery address invariants, and forward status lifecycle.*
 - [Shipping Application Layer](docs/domain/shipping/shipping-application.md) &mdash; *Shipment creation, dispatch tracking, delivery progression, and query handlers.*
 - [Shipping Infrastructure Layer](docs/domain/shipping/shipping-infrastructure.md) &mdash; *Oracle `SHIPMENTS` mapping, enum-to-column constraints, and store/customer queries.*
 - [Shipping API Layer](docs/domain/shipping/shipping-api.md) &mdash; *REST endpoints (`/api/shipments`), state transition actions, and query endpoints.*
+
+### 6. Cross-Context Architecture
+- [Domain Events Choreography](docs/architecture/domain-events-choreography.md) &mdash; *Cross-context event publisher/listener contracts and choreography flow.*
 
 ---
 
