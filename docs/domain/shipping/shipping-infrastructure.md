@@ -124,6 +124,6 @@ The Shipping Infrastructure Layer provides persistence implementations for the S
 ---
 
 ## Related Documentation
-- [Shipping Domain Aggregate](../domain/shipping/shipping-domain.md)
+- [Shipping Domain Aggregate](shipping-domain.md)
 - [Shipping Application Layer](shipping-application.md)
-- [Shipping API Layer](shipping-api.md) *(Upcoming)*
+- [Shipping API Layer](shipping-api.md)

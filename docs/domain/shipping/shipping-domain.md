@@ -170,6 +170,6 @@ The Shipping bounded context is responsible for package fulfillment, dispatch tr
 ---
 
 ## Related Documentation
-- [Shipping Application Layer](shipping-application.md) *(Upcoming)*
-- [Shipping Infrastructure Layer](shipping-infrastructure.md) *(Upcoming)*
-- [Shipping API Layer](shipping-api.md) *(Upcoming)*
+- [Shipping Application Layer](shipping-application.md)
+- [Shipping Infrastructure Layer](shipping-infrastructure.md)
+- [Shipping API Layer](shipping-api.md)

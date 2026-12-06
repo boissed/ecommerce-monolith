@@ -184,5 +184,5 @@ The Shipping Application Layer orchestrates domain operations on the `Shipment` 
 
 ## Related Documentation
 - [Shipping Domain Aggregate](../domain/shipping/shipping-domain.md)
-- [Shipping Infrastructure Layer](shipping-infrastructure.md) *(Upcoming)*
-- [Shipping API Layer](shipping-api.md) *(Upcoming)*
+- [Shipping Infrastructure Layer](shipping-infrastructure.md)
+- [Shipping API Layer](shipping-api.md)
