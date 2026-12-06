@@ -147,6 +147,6 @@ create table PRODUCTS (
 
 ## Related Documentation
 
-- [Product Domain Business Rules](product-domain.md) - Domain layer business rules and invariants
-- [Product Application Layer](product-application.md) - Use cases and orchestration
-- [Product API Layer](product-api.md) *(Upcoming)*
+- [Product Domain Business Rules](product-domain.md)
+- [Product Application Layer](product-application.md)
+- [Product API Layer](product-api.md)

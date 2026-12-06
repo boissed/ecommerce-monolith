@@ -2,7 +2,6 @@
 
 **Bounded Context:** Product Catalog  
 **Layer:** API Layer (REST / Web MVC)  
-**Status:** In Development
 
 ---
 
@@ -12,15 +11,18 @@ The Product API Layer exposes RESTful endpoints for creating products, retrievin
 
 ---
 
-## REST Endpoints Overview
+## API Layer Responsibilities
 
-| Operation | HTTP Method | Endpoint | Success Status | Request Body / Multipart | Response Body |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Create Product** | `POST` | `/api/products` | `201 Created` | `CreateProductRequest` | `ProductIdResponse` + `Location` header |
-| **Get Product Details** | `GET` | `/api/products/{id}` | `200 OK` | None | `ProductResponse` |
-| **Update Price** | `PATCH` | `/api/products/{id}/price` | `204 No Content` | `UpdateProductPriceRequest` | None |
-| **Update Details** | `PUT` | `/api/products/{id}/details` | `204 No Content` | `UpdateProductDetailsRequest` | None |
-| **Upload Product Image** | `POST` | `/api/products/{id}/image` | `204 No Content` | `multipart/form-data` (`file`) | None |
+- **REST Controller Mapping:**
+  - `ProductController` mounted under `/api/products`
+- **Request Validation:** Enforce syntactic and boundary validation on incoming payloads using Jakarta Validation constraints (`@Valid`, `@NotBlank`, `@NotNull`, `@Positive`, `@Size`).
+- **Application Coordination:** Delegate use cases to `ProductApplicationService` via commands (`CreateProductCommand`, `ChangeProductPriceCommand`, `UpdateProductDetailsCommand`, `AttachProductImageCommand`) and queries (`GetProductQuery`).
+- **Multipart Media Ingestion:** Receive `multipart/form-data` uploads, extract binary payload, MIME type, filename, and character set, and map them to domain commands.
+- **Response Serialization:** Return clean DTO projections (`ProductIdResponse`, `ProductDetailsResponse`), response headers (`Location`, `Content-Type`), and HTTP status codes (`201 Created`, `200 OK`, `204 No Content`).
+- **Exception & Error Handling:** Map domain and application exceptions into standardized RFC 7807 `ProblemDetail` responses:
+  - `ProductNotFoundException` -> `404 Not Found`
+  - `ProductValidationException` -> `400 Bad Request`
+  - `MethodArgumentNotValidException`, `IllegalArgumentException` -> `400 Bad Request`
 
 ---
 
@@ -119,22 +121,21 @@ All errors return `application/problem+json`:
 | `ProductNotFoundException` | `404 Not Found` | Not Found | Requested product was not found |
 | `ProductValidationException` | `400 Bad Request` | Bad Request | Domain validation failure |
 | `MethodArgumentNotValidException` | `400 Bad Request` | Bad Request | Request body validation failed |
-| `MissingServletRequestPartException` | `400 Bad Request` | Bad Request | Missing multipart file |
 
 
 ## Implementation Status
 
-| Step | Test Case | Target Component | Status |
-| :--- | :--- | :--- | :--- |
-| **API-1** | `should_return_201_when_create_product_is_valid()` | `ProductController.createProduct` | 🟢 Done |
-| **API-2** | `should_return_400_when_create_product_request_is_invalid()` | Validation Handler / Request DTO | 🟢 Done |
-| **API-3** | `should_return_200_and_product_details_when_product_exists()` | `ProductController.getProduct` | 🟢 Done |
-| **API-4** | `should_return_404_when_product_not_found()` | Exception Advice (`ProductNotFoundException`) | 🟢 Done |
-| **API-5** | `should_return_204_when_changing_product_price()` | `ProductController.changePrice` | 🟢 Done |
-| **API-6** | `should_return_400_when_change_price_request_is_invalid()` | Validation Handler / Request DTO | 🟢 Done |
-| **API-7** | `should_return_204_when_updating_product_details()` | `ProductController.updateDetails` | 🟢 Done |
-| **API-8** | `should_return_204_when_uploading_product_image()` | `ProductController.attachImage` | 🟢 Done |
-| **API-9** | `should_return_400_when_domain_validation_fails()` | Exception Advice (`ProductValidationException`) | 🟢 Done |
+| Rule | Status | Test Case | Target / Implementation |
+| :--- | :---: | :--- | :--- |
+| **Category 1: Product Creation Endpoint** | | | |
+| 1.1 - Create Product | 🟢 Done | ✅ `should_return_201_when_create_product_is_valid()`<br>✅ `should_return_400_when_name_is_blank()`<br>✅ `should_return_400_when_unit_price_is_null()`<br>✅ `should_return_400_when_unit_price_is_not_positive()` | `ProductController.createProduct(...)` |
+| **Category 2: Product Retrieval Endpoint** | | | |
+| 2.1 - Get Product by ID | 🟢 Done | ✅ `should_return_200_and_product_details_when_product_exists()`<br>✅ `should_return_404_when_product_not_found()` | `ProductController.getProduct(...)` |
+| **Category 3: Product Pricing & Details Management Endpoints** | | | |
+| 3.1 - Change Product Price | 🟢 Done | ✅ `should_return_204_when_changing_product_price()`<br>✅ `should_return_400_when_unit_price_is_null()`<br>✅ `should_return_400_when_unit_price_is_not_positive()` | `ProductController.changePrice(...)` |
+| 3.2 - Update Product Details | 🟢 Done | ✅ `should_return_204_when_updating_product_details()`<br>✅ `should_return_204_when_clearing_product_details()`<br>✅ `should_return_400_when_domain_validation_fails()` | `ProductController.updateDetails(...)` |
+| **Category 4: Product Image Management Endpoint** | | | |
+| 4.1 - Attach Product Image | 🟢 Done | ✅ `should_return_204_when_uploading_product_image()` | `ProductController.attachImage(...)` |
 
 *Legend: 🔴 TODO | 🟡 In Progress | 🟢 Done*
 

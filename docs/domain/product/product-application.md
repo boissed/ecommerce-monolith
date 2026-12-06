@@ -207,5 +207,5 @@ void
 
 ## Related Documentation
 - [Product Domain Business Rules](product-domain.md)
-- [Product Infrastructure Layer](product-infrastructure.md) *(Upcoming)*
-- [Product API Layer](product-api.md) *(Upcoming)*
+- [Product Infrastructure Layer](product-infrastructure.md)
+- [Product API Layer](product-api.md)
