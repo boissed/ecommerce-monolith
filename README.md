@@ -267,3 +267,6 @@ To compile and package the modular monolith executable JAR:
 ```bash
 mvn clean package
 ```
+
+---
+*Authored and maintained by Denis Boissé (2026).*
